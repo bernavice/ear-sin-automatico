@@ -7601,10 +7601,10 @@
         "data": "2026-11-16",
         "subsistema": "N",
         "horas": 24,
-        "total": 2886.869,
+        "total": 2887.029,
         "merito": 537.871,
         "inflexibilidade": 1964.057,
-        "eletrica": 75.431,
+        "eletrica": 75.59,
         "gsub": 0.0,
         "gfom": 0.0,
         "reposicao": 0.0,
@@ -7617,10 +7617,10 @@
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 8797.127,
+      "total": 8797.287,
       "merito": 604.919,
       "inflexibilidade": 7344.178,
-      "eletrica": 425.845,
+      "eletrica": 426.004,
       "gsub": 0.0,
       "gfom": 0.0,
       "reposicao": 0.0,
@@ -7765,7 +7765,7 @@
         "data": "2026-11-17",
         "subsistema": "N",
         "horas": 24,
-        "total": 3286.07,
+        "total": 3286.085,
         "merito": 653.953,
         "inflexibilidade": 1851.712,
         "eletrica": 43.391,
@@ -7775,13 +7775,13 @@
         "garantia": 0.0,
         "exportacao": 0.0,
         "reservapotencia": 0.0,
-        "unitcommitment": 737.015,
+        "unitcommitment": 737.029,
         "outros": 0.001
       }
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 10225.753,
+      "total": 10225.768,
       "merito": 1218.707,
       "inflexibilidade": 7568.035,
       "eletrica": 318.312,
@@ -7791,7 +7791,7 @@
       "garantia": 0.0,
       "exportacao": 0.0,
       "reservapotencia": 60.761,
-      "unitcommitment": 1059.94,
+      "unitcommitment": 1059.954,
       "outros": 0.001
     },
     "motivos": [
@@ -7929,10 +7929,10 @@
         "data": "2026-11-18",
         "subsistema": "N",
         "horas": 24,
-        "total": 3324.287,
+        "total": 3324.476,
         "merito": 676.451,
         "inflexibilidade": 1861.06,
-        "eletrica": 71.792,
+        "eletrica": 71.981,
         "gsub": 0.0,
         "gfom": 0.0,
         "reposicao": 0.0,
@@ -7945,10 +7945,10 @@
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 10206.296,
+      "total": 10206.485,
       "merito": 745.819,
       "inflexibilidade": 7643.489,
-      "eletrica": 886.604,
+      "eletrica": 886.793,
       "gsub": 0.0,
       "gfom": 0.0,
       "reposicao": 0.0,
@@ -8076,17 +8076,17 @@
         "data": "2026-11-19",
         "subsistema": "NE",
         "horas": 24,
-        "total": 557.372,
-        "merito": 5.331,
-        "inflexibilidade": 122.833,
-        "eletrica": 311.74,
+        "total": 557.063,
+        "merito": 5.477,
+        "inflexibilidade": 122.346,
+        "eletrica": 311.743,
         "gsub": 0.0,
         "gfom": 0.0,
         "reposicao": 0.0,
         "garantia": 0.0,
         "exportacao": 0.0,
         "reservapotencia": 0.0,
-        "unitcommitment": 117.468,
+        "unitcommitment": 117.497,
         "outros": 0.0
       },
       {
@@ -8109,17 +8109,17 @@
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 10897.485,
-      "merito": 923.219,
-      "inflexibilidade": 7724.167,
-      "eletrica": 1186.306,
+      "total": 10897.176,
+      "merito": 923.365,
+      "inflexibilidade": 7723.68,
+      "eletrica": 1186.309,
       "gsub": 0.0,
       "gfom": 0.0,
       "reposicao": 0.0,
       "garantia": 0.0,
       "exportacao": 0.0,
       "reservapotencia": 0.0,
-      "unitcommitment": 1059.838,
+      "unitcommitment": 1059.867,
       "outros": 3.956
     },
     "motivos": [
@@ -8240,17 +8240,17 @@
         "data": "2026-11-20",
         "subsistema": "NE",
         "horas": 24,
-        "total": 120.719,
+        "total": 121.488,
         "merito": 0.0,
-        "inflexibilidade": 113.988,
-        "eletrica": 2.605,
+        "inflexibilidade": 113.483,
+        "eletrica": 2.839,
         "gsub": 0.0,
         "gfom": 0.0,
         "reposicao": 0.0,
         "garantia": 0.0,
         "exportacao": 0.0,
         "reservapotencia": 0.0,
-        "unitcommitment": 4.126,
+        "unitcommitment": 5.166,
         "outros": 0.0
       },
       {
@@ -8273,17 +8273,17 @@
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 9010.134,
+      "total": 9010.903,
       "merito": 524.901,
-      "inflexibilidade": 7614.89,
-      "eletrica": 80.048,
+      "inflexibilidade": 7614.385,
+      "eletrica": 80.282,
       "gsub": 0.0,
       "gfom": 0.0,
       "reposicao": 0.0,
       "garantia": 0.0,
       "exportacao": 0.0,
       "reservapotencia": 0.0,
-      "unitcommitment": 790.294,
+      "unitcommitment": 791.334,
       "outros": 0.001
     },
     "motivos": [
@@ -9342,6 +9342,170 @@
         "usina": "Novo Tempo Barcarena",
         "subsistema": "N",
         "mwmed": 610.43
+      }
+    ],
+    "cobertura_horaria_minima": 24,
+    "metodo": "media horaria verificada das usinas por subsistema; classes exclusivas sem dupla contagem"
+  },
+  {
+    "data": "2026-11-27",
+    "submercados": [
+      {
+        "data": "2026-11-27",
+        "subsistema": "SE/CO",
+        "horas": 24,
+        "total": 3622.592,
+        "merito": 0.0,
+        "inflexibilidade": 3521.059,
+        "eletrica": 0.0,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 101.533,
+        "outros": 0.0
+      },
+      {
+        "data": "2026-11-27",
+        "subsistema": "SUL",
+        "horas": 24,
+        "total": 1210.59,
+        "merito": 0.0,
+        "inflexibilidade": 1210.59,
+        "eletrica": 0.0,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 0.0,
+        "outros": 0.0
+      },
+      {
+        "data": "2026-11-27",
+        "subsistema": "NE",
+        "horas": 24,
+        "total": 81.314,
+        "merito": 0.0,
+        "inflexibilidade": 81.314,
+        "eletrica": 0.0,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 0.0,
+        "outros": 0.0
+      },
+      {
+        "data": "2026-11-27",
+        "subsistema": "N",
+        "horas": 24,
+        "total": 3394.49,
+        "merito": 486.048,
+        "inflexibilidade": 1837.581,
+        "eletrica": 300.34,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 759.645,
+        "outros": 10.877
+      }
+    ],
+    "sin": {
+      "subsistema": "SIN",
+      "total": 8308.986,
+      "merito": 486.048,
+      "inflexibilidade": 6650.544,
+      "eletrica": 300.34,
+      "gsub": 0.0,
+      "gfom": 0.0,
+      "reposicao": 0.0,
+      "garantia": 0.0,
+      "exportacao": 0.0,
+      "reservapotencia": 0.0,
+      "unitcommitment": 861.178,
+      "outros": 10.877
+    },
+    "motivos": [
+      {
+        "nome": "Ordem de mérito",
+        "campo": "merito",
+        "cor": "#1767a4"
+      },
+      {
+        "nome": "Inflexibilidade",
+        "campo": "inflexibilidade",
+        "cor": "#21a398"
+      },
+      {
+        "nome": "Restrição elétrica",
+        "campo": "eletrica",
+        "cor": "#db8445"
+      },
+      {
+        "nome": "Substituição de mérito",
+        "campo": "gsub",
+        "cor": "#6a79c9"
+      },
+      {
+        "nome": "Geração fora de mérito",
+        "campo": "gfom",
+        "cor": "#c15c81"
+      },
+      {
+        "nome": "Energia de reposição",
+        "campo": "reposicao",
+        "cor": "#a7b84e"
+      },
+      {
+        "nome": "Garantia energética",
+        "campo": "garantia",
+        "cor": "#8d64c0"
+      },
+      {
+        "nome": "Exportação",
+        "campo": "exportacao",
+        "cor": "#b7833f"
+      },
+      {
+        "nome": "Reserva de potência",
+        "campo": "reservapotencia",
+        "cor": "#56adc0"
+      },
+      {
+        "nome": "Unit commitment",
+        "campo": "unitcommitment",
+        "cor": "#5b84d7"
+      },
+      {
+        "nome": "Não classificada",
+        "campo": "outros",
+        "cor": "#8996a5"
+      }
+    ],
+    "top3_usinas": [
+      {
+        "usina": "Angra II",
+        "subsistema": "SE/CO",
+        "mwmed": 1347.77
+      },
+      {
+        "usina": "GNA II",
+        "subsistema": "SE/CO",
+        "mwmed": 1027.7
+      },
+      {
+        "usina": "Novo Tempo Barcarena",
+        "subsistema": "N",
+        "mwmed": 610.38
       }
     ],
     "cobertura_horaria_minima": 24,
