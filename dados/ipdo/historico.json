@@ -2092,5 +2092,225 @@
       "novo_recorde": false,
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     }
+  },
+  {
+    "data": "2026-12-02",
+    "origem": "pdf-ons",
+    "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/IPDO-02-12-2026.pdf",
+    "balanco": [
+      {
+        "fonte": "Hidro Nacional",
+        "programado": 47091,
+        "verificado": 46510
+      },
+      {
+        "fonte": "Itaipu Binacional",
+        "programado": 7153,
+        "verificado": 7062
+      },
+      {
+        "fonte": "Termo Nuclear",
+        "programado": 1350,
+        "verificado": 1351
+      },
+      {
+        "fonte": "Termo Convencional",
+        "programado": 9270,
+        "verificado": 8834
+      },
+      {
+        "fonte": "Eólica",
+        "programado": 13904,
+        "verificado": 14877
+      },
+      {
+        "fonte": "Solar",
+        "programado": 16895,
+        "verificado": 17366
+      },
+      {
+        "fonte": "Total SIN",
+        "programado": 95663,
+        "verificado": 96000
+      },
+      {
+        "fonte": "Carga",
+        "programado": 95663,
+        "verificado": 96000
+      }
+    ],
+    "reservatorios": [
+      {
+        "subsistema": "SIN",
+        "ear": 59.1
+      },
+      {
+        "subsistema": "SUL",
+        "ear": 83.9
+      },
+      {
+        "subsistema": "SE/CO",
+        "ear": 57.8
+      },
+      {
+        "subsistema": "N",
+        "ear": 50.0
+      },
+      {
+        "subsistema": "NE",
+        "ear": 57.5
+      }
+    ],
+    "destaques": [],
+    "restricoes": [],
+    "ocorrencias": [],
+    "status_destaques": "Não foi possível recuperar destaques completos; consulte a seção 4 do PDF.",
+    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
+    "diagnostico_texto": {
+      "secao4_encontrada": true,
+      "paginas": [
+        3,
+        4
+      ],
+      "subsecoes_detectadas": [],
+      "destaques_extraidos": 0,
+      "restricoes_extraidas": 0,
+      "outras_ocorrencias_extraidas": 0
+    },
+    "capacidade_55": {
+      "total": {
+        "usina": "Total",
+        "instalada_mw": 27257.0,
+        "disponivel_mw": 23299.0,
+        "diferenca_mw": 3958.0
+      },
+      "grupos": [
+        {
+          "motivo": "Por Manutenção",
+          "instalada_mw": 941.0,
+          "disponivel_mw": 119.0,
+          "diferenca_mw": 822.0
+        },
+        {
+          "motivo": "Por Restrição Operativa",
+          "instalada_mw": 5363.0,
+          "disponivel_mw": 3330.0,
+          "diferenca_mw": 2033.0
+        },
+        {
+          "motivo": "Por Restrição Operativa e Manutenção",
+          "instalada_mw": 2339.0,
+          "disponivel_mw": 1417.0,
+          "diferenca_mw": 922.0
+        },
+        {
+          "motivo": "Demais Restrições Agregadas",
+          "instalada_mw": 18614.0,
+          "disponivel_mw": 18433.0,
+          "diferenca_mw": 181.0
+        }
+      ],
+      "top3": [
+        {
+          "usina": "Angra I",
+          "instalada_mw": 640.0,
+          "disponivel_mw": 0.0,
+          "diferenca_mw": 640.0,
+          "motivo": "Manutenção"
+        },
+        {
+          "usina": "GNA II",
+          "instalada_mw": 1673.0,
+          "disponivel_mw": 1080.0,
+          "diferenca_mw": 593.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Do Atlântico",
+          "instalada_mw": 490.0,
+          "disponivel_mw": 220.0,
+          "diferenca_mw": 270.0,
+          "motivo": "Restrição operativa e manutenção"
+        }
+      ],
+      "status": "extraído da seção 5.5"
+    },
+    "termicas_6": {
+      "destaques": [],
+      "top3": [
+        {
+          "usina": "Termorio",
+          "programado_mwmed": 600.0,
+          "verificado_mwmed": 483.0,
+          "diferenca_mwmed": -117.0,
+          "motivo": "geradoras",
+          "justificativa": "Variação diária (verificado − programado): -117 MWmed. Motivo informado pelo ONS: geradoras."
+        },
+        {
+          "usina": "Termomacaé",
+          "programado_mwmed": 270.0,
+          "verificado_mwmed": 381.0,
+          "diferenca_mwmed": 111.0,
+          "motivo": "Controle da malha de gás",
+          "justificativa": "Variação diária (verificado − programado): +111 MWmed. Motivo informado pelo ONS: Controle da malha de gás."
+        },
+        {
+          "usina": "Baixada Fluminense",
+          "programado_mwmed": 320.0,
+          "verificado_mwmed": 238.0,
+          "diferenca_mwmed": -82.0,
+          "motivo": "geradoras",
+          "justificativa": "Variação diária (verificado − programado): -82 MWmed. Motivo informado pelo ONS: geradoras."
+        }
+      ],
+      "tabela_diferencas": [
+        {
+          "usina": "Baixada Fluminense",
+          "programado_mwmed": 320.0,
+          "verificado_mwmed": 238.0,
+          "diferenca_mwmed": -82.0,
+          "motivo": "geradoras",
+          "justificativa": "Variação diária (verificado − programado): -82 MWmed. Motivo informado pelo ONS: geradoras."
+        },
+        {
+          "usina": "J. Lacerda B",
+          "programado_mwmed": 58.0,
+          "verificado_mwmed": 0.0,
+          "diferenca_mwmed": -58.0,
+          "motivo": "geradora",
+          "justificativa": "Variação diária (verificado − programado): -58 MWmed. Motivo informado pelo ONS: geradora."
+        },
+        {
+          "usina": "Termomacaé",
+          "programado_mwmed": 270.0,
+          "verificado_mwmed": 381.0,
+          "diferenca_mwmed": 111.0,
+          "motivo": "Controle da malha de gás",
+          "justificativa": "Variação diária (verificado − programado): +111 MWmed. Motivo informado pelo ONS: Controle da malha de gás."
+        },
+        {
+          "usina": "Termorio",
+          "programado_mwmed": 600.0,
+          "verificado_mwmed": 483.0,
+          "diferenca_mwmed": -117.0,
+          "motivo": "geradoras",
+          "justificativa": "Variação diária (verificado − programado): -117 MWmed. Motivo informado pelo ONS: geradoras."
+        }
+      ],
+      "status": "4 diferenças da tabela 6.1 validadas; top3 por desvio absoluto em MWmed.",
+      "paginas": [
+        11,
+        12,
+        13
+      ]
+    },
+    "demanda_7": {
+      "verificada_mw": 106907,
+      "hora": "11:25",
+      "recorde_mw": 108186,
+      "recorde_data": "25/11/2026",
+      "novo_recorde": false,
+      "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
+    }
   }
 ]
