@@ -10658,5 +10658,169 @@
     ],
     "cobertura_horaria_minima": 24,
     "metodo": "media horaria verificada das usinas por subsistema; classes exclusivas sem dupla contagem"
+  },
+  {
+    "data": "2026-12-05",
+    "submercados": [
+      {
+        "data": "2026-12-05",
+        "subsistema": "SE/CO",
+        "horas": 24,
+        "total": 3487.232,
+        "merito": 0.0,
+        "inflexibilidade": 3399.541,
+        "eletrica": 0.0,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 87.691,
+        "outros": 0.0
+      },
+      {
+        "data": "2026-12-05",
+        "subsistema": "SUL",
+        "horas": 24,
+        "total": 887.793,
+        "merito": 0.0,
+        "inflexibilidade": 887.793,
+        "eletrica": 0.0,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 0.0,
+        "outros": 0.0
+      },
+      {
+        "data": "2026-12-05",
+        "subsistema": "NE",
+        "horas": 24,
+        "total": 194.93,
+        "merito": 0.0,
+        "inflexibilidade": 194.93,
+        "eletrica": 0.0,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 0.0,
+        "outros": 0.0
+      },
+      {
+        "data": "2026-12-05",
+        "subsistema": "N",
+        "horas": 24,
+        "total": 2171.807,
+        "merito": 473.751,
+        "inflexibilidade": 1635.424,
+        "eletrica": 22.84,
+        "gsub": 0.0,
+        "gfom": 0.0,
+        "reposicao": 0.0,
+        "garantia": 0.0,
+        "exportacao": 0.0,
+        "reservapotencia": 0.0,
+        "unitcommitment": 39.792,
+        "outros": 0.001
+      }
+    ],
+    "sin": {
+      "subsistema": "SIN",
+      "total": 6741.762,
+      "merito": 473.751,
+      "inflexibilidade": 6117.688,
+      "eletrica": 22.84,
+      "gsub": 0.0,
+      "gfom": 0.0,
+      "reposicao": 0.0,
+      "garantia": 0.0,
+      "exportacao": 0.0,
+      "reservapotencia": 0.0,
+      "unitcommitment": 127.483,
+      "outros": 0.001
+    },
+    "motivos": [
+      {
+        "nome": "Ordem de mérito",
+        "campo": "merito",
+        "cor": "#1767a4"
+      },
+      {
+        "nome": "Inflexibilidade",
+        "campo": "inflexibilidade",
+        "cor": "#21a398"
+      },
+      {
+        "nome": "Restrição elétrica",
+        "campo": "eletrica",
+        "cor": "#db8445"
+      },
+      {
+        "nome": "Substituição de mérito",
+        "campo": "gsub",
+        "cor": "#6a79c9"
+      },
+      {
+        "nome": "Geração fora de mérito",
+        "campo": "gfom",
+        "cor": "#c15c81"
+      },
+      {
+        "nome": "Energia de reposição",
+        "campo": "reposicao",
+        "cor": "#a7b84e"
+      },
+      {
+        "nome": "Garantia energética",
+        "campo": "garantia",
+        "cor": "#8d64c0"
+      },
+      {
+        "nome": "Exportação",
+        "campo": "exportacao",
+        "cor": "#b7833f"
+      },
+      {
+        "nome": "Reserva de potência",
+        "campo": "reservapotencia",
+        "cor": "#56adc0"
+      },
+      {
+        "nome": "Unit commitment",
+        "campo": "unitcommitment",
+        "cor": "#5b84d7"
+      },
+      {
+        "nome": "Não classificada",
+        "campo": "outros",
+        "cor": "#8996a5"
+      }
+    ],
+    "top3_usinas": [
+      {
+        "usina": "Angra II",
+        "subsistema": "SE/CO",
+        "mwmed": 1354.89
+      },
+      {
+        "usina": "Novo Tempo Barcarena",
+        "subsistema": "N",
+        "mwmed": 610.45
+      },
+      {
+        "usina": "Marlim Azul",
+        "subsistema": "SE/CO",
+        "mwmed": 563.09
+      }
+    ],
+    "cobertura_horaria_minima": 24,
+    "metodo": "media horaria verificada das usinas por subsistema; classes exclusivas sem dupla contagem"
   }
 ]
