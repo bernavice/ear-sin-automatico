@@ -1,4 +1,4 @@
-name: Teste PLD - Contingencia CCEE
+name: Teste PLD - Contingencia CCEE v2
 
 on:
   workflow_dispatch:
@@ -12,14 +12,14 @@ permissions:
 jobs:
   testar-pld:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Instalar dependencias
-        run: python -m pip install requests beautifulsoup4
+        run: python -m pip install --upgrade requests urllib3 certifi beautifulsoup4
       - name: Consultar e validar PLD horario
         shell: bash
         run: |
@@ -27,6 +27,11 @@ jobs:
           python -u - <<'PYTHON'
           """Diagnóstico da fonte pública de PLD. Não modifica a base de produção."""
           import csv
+          import json
+          import ssl
+          import sys
+          import ipaddress
+          from importlib.metadata import version
           import re
           import unicodedata
           from datetime import datetime, timedelta
@@ -36,6 +41,7 @@ jobs:
 
           import requests
           from bs4 import BeautifulSoup
+          from requests.adapters import HTTPAdapter
 
           URL = 'https://www.ccee.org.br/login/pages/pld/'
           OUT = Path('diagnostico_pld/pld_contingencia.csv')
@@ -120,18 +126,91 @@ jobs:
                                                SUBMERCADO=region, PLD_HORA=str(price)))
 
 
+          DIR = OUT.parent
+          HOME = 'https://www.ccee.org.br/'
+          HEADERS = {
+              'User-Agent': 'Painel-PLD/2.0 (integracao-dados-publicos; diagnostico; GitHub-Actions)',
+              'Accept': 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+              'Accept-Language': 'pt-BR,pt;q=0.9',
+              'Accept-Encoding': 'gzip, deflate',
+          }
+
+
+          class TLSAdapter(HTTPAdapter):
+              def init_poolmanager(self, connections, maxsize, block=False, **kwargs):
+                  ctx = ssl.create_default_context()
+                  ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+                  kwargs['ssl_context'] = ctx
+                  return super().init_poolmanager(connections, maxsize, block=block, **kwargs)
+
+
+          def safe_headers(headers):
+              sensitive = {'cookie', 'set-cookie', 'authorization', 'proxy-authorization'}
+              return {k: '[omitido]' if k.lower() in sensitive else v for k, v in headers.items()}
+
+
+          def public_ip():
+              try:
+                  r = requests.get('https://api.ipify.org', timeout=(5, 10))
+                  r.raise_for_status()
+                  ip = str(ipaddress.ip_address(r.text.strip()))
+                  print(f'IP de saida estimado (servico externo): {ip}')
+                  return ip
+              except (requests.RequestException, ValueError) as exc:
+                  print(f'IP indisponivel: {type(exc).__name__}')
+                  return None
+
+
+          def fetch(session, url, label, ip):
+              started = datetime.now(ZoneInfo('America/Sao_Paulo'))
+              meta = {'url': url, 'inicio_brasilia': started.isoformat(),
+                      'inicio_utc': started.astimezone(ZoneInfo('UTC')).isoformat(),
+                      'ip_saida_estimado': ip, 'ip_confirmado_na_ccee': False,
+                      'cookies_sessao_antes': len(session.cookies)}
+              print(f'GET {url} | {started.isoformat()}')
+              try:
+                  with session.get(url, timeout=(10, 30), stream=True) as response:
+                      sock = getattr(getattr(response.raw, 'connection', None), 'sock', None)
+                      tls = sock.version() if sock is not None and hasattr(sock, 'version') else None
+                      cipher = sock.cipher() if sock is not None and hasattr(sock, 'cipher') else None
+                      body = response.content
+                      meta.update({'http_status': response.status_code, 'url_final': response.url,
+                                   'bytes': len(body), 'tls_negociado': tls, 'cifra': cipher,
+                                   'http_versao_raw': getattr(response.raw, 'version', None),
+                                   'request_headers': safe_headers(response.request.headers),
+                                   'response_headers': safe_headers(response.headers),
+                                   'cookies_sessao_depois': len(session.cookies),
+                                   'redirecionamentos': [{'status': h.status_code, 'url': h.url} for h in response.history]})
+                      print(json.dumps(meta, ensure_ascii=False, indent=2))
+                      if response.status_code >= 400:
+                          # Preserva o corpo para o chamado, sem imprimir possiveis tokens no log.
+                          (DIR / f'{label}_erro.html').write_bytes(body)
+                          print(f'Corpo do erro salvo: {label}_erro.html')
+                      response.raise_for_status()
+                      return body
+              except requests.RequestException as exc:
+                  meta['erro'] = str(exc)
+                  raise
+              finally:
+                  meta['fim_brasilia'] = datetime.now(ZoneInfo('America/Sao_Paulo')).isoformat()
+                  (DIR / f'{label}_diagnostico.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
+
+
           def main():
+              DIR.mkdir(parents=True, exist_ok=True)
               now = datetime.now(ZoneInfo('America/Sao_Paulo'))
-              print(f'Horário Brasília: {now.isoformat()}', flush=True)
-              print(f'GET {URL}', flush=True)
-              response = requests.get(URL, timeout=(10, 30), headers={
-                  'User-Agent': 'Painel-PLD/1.0 (diagnostico de fonte publica)',
-                  'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'pt-BR,pt;q=0.9',
-              })
-              print(f'HTTP {response.status_code} | URL final: {response.url} | {len(response.content)} bytes', flush=True)
-              print(f'Content-Type: {response.headers.get("Content-Type", "ausente")}', flush=True)
-              response.raise_for_status()
-              data = parse(response.content)
+              print(f'Horario Brasilia: {now.isoformat()}')
+              print(f'Python: {sys.version.split()[0]} | OpenSSL: {ssl.OPENSSL_VERSION}')
+              print('Bibliotecas:', {name: version(name) for name in ('requests', 'urllib3', 'certifi', 'beautifulsoup4')})
+              ip = public_ip()
+              with requests.Session() as session:
+                  session.headers.update(HEADERS)
+                  session.mount('https://', TLSAdapter(max_retries=0))
+                  # Sessao normal: somente cookies efetivamente enviados pela CCEE.
+                  # Se o portal negar acesso, encerra o teste sem novas tentativas.
+                  fetch(session, HOME, 'portal', ip)
+                  body = fetch(session, URL, 'pld', ip)
+              data = parse(body)
               today = now.date()
               for day, values in sorted(data.items()):
                   print(f'{day}: {len(values)} registros | min={min(values.values())} | max={max(values.values())}')
@@ -148,11 +227,11 @@ jobs:
           if __name__ == '__main__':
               main()
           PYTHON
-      - name: Disponibilizar CSV de diagnostico
+      - name: Disponibilizar diagnosticos e CSV
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pld-contingencia
-          path: diagnostico_pld/pld_contingencia.csv
+          name: pld-contingencia-v2
+          path: diagnostico_pld/
           if-no-files-found: warn
           retention-days: 7
