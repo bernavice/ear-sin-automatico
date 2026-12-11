@@ -1,0 +1,158 @@
+name: Teste PLD - Contingencia CCEE
+
+on:
+  workflow_dispatch:
+  # Depois de validar, descomente para executar diariamente (UTC):
+  # schedule:
+  #   - cron: '17 11,17,23 * * *'  # 08:17, 14:17, 20:17 em Brasilia
+
+permissions:
+  contents: read
+
+jobs:
+  testar-pld:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        run: python -m pip install requests beautifulsoup4
+      - name: Consultar e validar PLD horario
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u - <<'PYTHON'
+          """Diagnóstico da fonte pública de PLD. Não modifica a base de produção."""
+          import csv
+          import re
+          import unicodedata
+          from datetime import datetime, timedelta
+          from decimal import Decimal, InvalidOperation
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          import requests
+          from bs4 import BeautifulSoup
+
+          URL = 'https://www.ccee.org.br/login/pages/pld/'
+          OUT = Path('diagnostico_pld/pld_contingencia.csv')
+          FIELDS = ['DATA', 'HORA', 'SUBMERCADO', 'PLD_HORA']
+          REGIONS = {'sudeste': 'SE/CO', 'sul': 'S', 'nordeste': 'NE', 'norte': 'N'}
+          DATE_RE = re.compile(r'pre[cç]os\s+v[aá]lidos\s+de\s*:\s*(\d{2}/\d{2}/\d{4})', re.I)
+          HOUR_RE = re.compile(r'^(\d{1,2}):00(?::00)?$')
+
+
+          def norm(value):
+              return ''.join(c for c in unicodedata.normalize('NFKD', value.lower()) if not unicodedata.combining(c))
+
+
+          def parse(html):
+              soup = BeautifulSoup(html, 'html.parser')
+              result = {}
+              for table in soup.find_all('table'):
+                  # Busca o rótulo de data mais próximo, inclusive quando dividido em tags.
+                  preceding = list(table.find_all_previous(string=True))
+                  context = ' '.join(str(s).strip() for s in reversed(preceding) if str(s).strip())
+                  dates = DATE_RE.findall(context + ' ' + table.get_text(' ', strip=True))
+                  if not dates:
+                      continue
+                  day = datetime.strptime(dates[-1], '%d/%m/%Y').date()
+                  columns = None
+                  values = {}
+                  for tr in table.find_all('tr'):
+                      cells = [c.get_text(' ', strip=True) for c in tr.find_all(['td', 'th'], recursive=False)]
+                      if len(cells) < 5:
+                          continue
+                      if norm(cells[0]).strip() == 'hora':
+                          columns = {}
+                          for i, label in enumerate(cells[1:], 1):
+                              label = norm(label)
+                              for name, region in REGIONS.items():
+                                  if re.search(r'\b' + name + r'\b', label):
+                                      columns[i] = region
+                          if len(columns) != 4 or set(columns.values()) != set(REGIONS.values()):
+                              raise ValueError(f'Cabeçalho inesperado: {cells}')
+                          continue
+                      hour_match = HOUR_RE.fullmatch(cells[0])
+                      if columns is None or not hour_match:
+                          continue
+                      hour = int(hour_match.group(1))
+                      if hour not in range(24):
+                          raise ValueError(f'Hora inválida: {hour}')
+                      for i, region in columns.items():
+                          raw = cells[i].replace('\xa0', '').strip()
+                          if ',' in raw:
+                              raw = raw.replace('.', '').replace(',', '.')
+                          try:
+                              price = Decimal(raw)
+                          except InvalidOperation as e:
+                              raise ValueError(f'Preço inválido: {raw}') from e
+                          if not price.is_finite() or price < 0:
+                              raise ValueError(f'Preço inválido: {raw}')
+                          key = (hour, region)
+                          if key in values:
+                              raise ValueError(f'Registro duplicado: {day} {key}')
+                          values[key] = price
+                  if columns is None:
+                      continue
+                  expected = {(hour, region) for hour in range(24) for region in REGIONS.values()}
+                  if set(values) != expected:
+                      raise ValueError(f'Dia {day}: {len(values)} de 96 registros; rejeitado')
+                  if day in result and result[day] != values:
+                      raise ValueError(f'Tabelas divergentes para {day}')
+                  result[day] = values
+              if not result:
+                  raise ValueError('Nenhuma tabela de PLD válida localizada no HTML')
+              return result
+
+
+          def write_csv(data):
+              OUT.parent.mkdir(parents=True, exist_ok=True)
+              with OUT.open('w', encoding='utf-8-sig', newline='') as f:
+                  writer = csv.DictWriter(f, fieldnames=FIELDS)
+                  writer.writeheader()
+                  for day, values in sorted(data.items()):
+                      for (hour, region), price in sorted(values.items()):
+                          writer.writerow(dict(DATA=day.isoformat(), HORA=f'{hour:02d}:00',
+                                               SUBMERCADO=region, PLD_HORA=str(price)))
+
+
+          def main():
+              now = datetime.now(ZoneInfo('America/Sao_Paulo'))
+              print(f'Horário Brasília: {now.isoformat()}', flush=True)
+              print(f'GET {URL}', flush=True)
+              response = requests.get(URL, timeout=(10, 30), headers={
+                  'User-Agent': 'Painel-PLD/1.0 (diagnostico de fonte publica)',
+                  'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'pt-BR,pt;q=0.9',
+              })
+              print(f'HTTP {response.status_code} | URL final: {response.url} | {len(response.content)} bytes', flush=True)
+              print(f'Content-Type: {response.headers.get("Content-Type", "ausente")}', flush=True)
+              response.raise_for_status()
+              data = parse(response.content)
+              today = now.date()
+              for day, values in sorted(data.items()):
+                  print(f'{day}: {len(values)} registros | min={min(values.values())} | max={max(values.values())}')
+              if max(data) > today + timedelta(days=1):
+                  raise ValueError('Data futura inesperada; não publicar')
+              write_csv(data)
+              print(f'CSV diagnóstico: {OUT}')
+              if today not in data:
+                  raise ValueError(f'Página desatualizada: não contém o dia {today}; CSV somente para diagnóstico')
+              print(f'SUCESSO: {sum(map(len, data.values()))} registros validados; dia atual presente.')
+              print(f'PLD de amanhã disponível: {today + timedelta(days=1) in data}')
+
+
+          if __name__ == '__main__':
+              main()
+          PYTHON
+      - name: Disponibilizar CSV de diagnostico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pld-contingencia
+          path: diagnostico_pld/pld_contingencia.csv
+          if-no-files-found: warn
+          retention-days: 7
