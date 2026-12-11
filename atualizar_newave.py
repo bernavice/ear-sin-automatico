@@ -317,6 +317,12 @@ def base_descolamento(periodos, mat, ids_series):
     return saida
 
 
+def precos_mensais_descolamento(mat):
+    """Matriz original por ID × mês. Mantém valores ausentes como null no JSON."""
+    return {sub: [[float(v) if np.isfinite(v) else None for v in linha]
+                  for linha in mat[sub]] for sub in SUBMERCADOS}
+
+
 def consolidar(periodos,mat,nseries,ids_series=None):
     # Captura a projeção original antes de substituir os meses realizados.
     # main fornece os IDs reais; fallback mantém a compatibilidade da função.
@@ -326,6 +332,8 @@ def consolidar(periodos,mat,nseries,ids_series=None):
     if len(ids_series)!=nseries or len(set(ids_series.tolist()))!=nseries:
         raise ValueError('IDs de séries inválidos para o descolamento.')
     descolamento_original = base_descolamento(periodos,mat,ids_series)
+    mensais_originais = precos_mensais_descolamento(mat)
+    mensais_realizados = {}
     precos=ler_preco_realizado();ears=ler_ear_realizado()
     # Qual é o último mês com PLD completo nos quatro submercados E EAR de fechamento?
     completos={p for p in ears if all((p[0],p[1],s) in precos for s in SUBMERCADOS)}
@@ -341,6 +349,7 @@ def consolidar(periodos,mat,nseries,ids_series=None):
         if (ano,mes) in completos:
             for s in SUBMERCADOS:
                 mat[s][:,j]=precos[(ano,mes,s)]
+            mensais_realizados[f'{ano}-{mes:02}'] = {s:float(precos[(ano,mes,s)]) for s in SUBMERCADOS}
             mat['EAR SIN'][:,j]=ears[(ano,mes)]
             referencias[f'{ano}-{mes:02}']={'pld':{s:round(precos[(ano,mes,s)],2) for s in SUBMERCADOS},'ear':round(ears[(ano,mes)],2)}
     # GSF -1 em todas as séries nos meses realizados é placeholder do arquivo.
@@ -394,6 +403,8 @@ def consolidar(periodos,mat,nseries,ids_series=None):
         'mercado_anual':mercado,
         'descolamento':{'ids':ids_series.tolist(),
                         'original':descolamento_original,
+                        'mensais_originais':mensais_originais,
+                        'mensais_realizados':mensais_realizados,
                         'consolidada':base_descolamento(periodos,mat,ids_series)},
     }
 
@@ -446,6 +457,17 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 .spread-actions span{font-size:11px;color:#64788a}.spread-chart{height:420px}.spread-prices{height:480px}
 @media(max-width:700px){.spread-cards{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.spread-card{padding:10px}.spread-card[aria-pressed=true]{padding:9px}.spread-controls select{min-width:105px}.spread-chart,.spread-prices{height:420px}}
 @media(max-width:420px){.spread-cards{grid-template-columns:1fr}}
+.spread-table-wrap{overflow:auto;margin:8px 18px 16px;border:1px solid var(--borda);border-radius:9px;max-height:560px}
+.spread-percentiles{border-collapse:separate;border-spacing:0;width:100%;min-width:360px;font-size:12px;font-variant-numeric:tabular-nums}
+.spread-percentiles th,.spread-percentiles td{padding:8px 14px;text-align:right;border-bottom:1px solid #e5ebef;white-space:nowrap}
+.spread-percentiles thead th{position:sticky;top:0;background:#edf5f5;color:#285157;z-index:2}
+.spread-percentiles th:first-child{text-align:left;background:#f5f8fa;position:sticky;left:0;color:#425367;z-index:1}
+.spread-percentiles thead th:first-child{z-index:3;background:#edf5f5}
+.spread-percentiles tbody tr:last-child>*{border-bottom:0}
+.percentile-scale{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 18px;color:#64788a;font-size:11px}
+.percentile-gradient{width:112px;height:10px;border-radius:3px;background:linear-gradient(90deg,#c4e8d7,#f8fafc,#f6c6c6)}
+.monthly-controls{padding-top:10px}.monthly-controls select{min-width:110px}
+
 </style></head><body><main>
 <section class="section"><div class="bar">Projeções Newave — Resumo</div>
 <div class="info"><div class="pill"><small>Referência do estudo</small><b id="refnewave"></b></div>
@@ -476,11 +498,18 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 <label>Base de cálculo<select id="spread-base"><option value="consolidada">Consolidada (realizado + projeção)</option><option value="original">Planilha original (Newave)</option></select></label>
 </div><div id="spread-pair" class="spread-pair"></div><div id="spread-cards" class="cards spread-cards"></div>
 <div class="spread-caption" id="spread-title"></div><div id="spread-chart" class="chart spread-chart"></div>
-<div class="spread-caption" id="spread-price-title"></div><div class="desc">Clique nos nomes da legenda para ocultar ou mostrar submercados. Clique em um ponto do descolamento para destacar o mesmo cenário nos preços.</div>
-<div id="spread-prices" class="chart spread-prices"></div>
-<div class="spread-actions"><button type="button" id="spread-export">Exportar séries do ano (CSV)</button><button type="button" id="spread-clear">Limpar destaque</button><span id="spread-selected" role="status"></span></div>
+<div class="spread-actions"><button type="button" id="spread-export">Exportar séries do ano (CSV)</button><span id="spread-selected" role="status"></span></div>
+<div class="spread-caption" id="spread-percentile-title">Distribuição anual do descolamento — percentis</div>
+<div class="toolbar"><label for="spread-percentile-step">Intervalo de percentis</label><select id="spread-percentile-step"><option value="1">1%</option><option value="5" selected>5%</option><option value="10">10%</option></select><span>Todos os anos · R$/MWh</span></div>
+<div class="percentile-scale"><span>Menor</span><span class="percentile-gradient" aria-hidden="true"></span><span>Maior</span><span>Escala independente por coluna; valores iguais recebem cor neutra.</span></div>
+<div class="spread-table-wrap"><table class="spread-percentiles" id="spread-percentiles" aria-label="Percentis anuais do descolamento"></table></div>
 <div class="caveat">R$/MWh. Média aritmética dos meses disponíveis no horizonte (mesmo critério mensal do Newave). CVaR 95%: média dos maiores 5% dos descolamentos com sinal; EVaR 95%: Entropic Value-at-Risk, cauda superior (não é EPaR). Mínimo e máximo consideram todos os pares válidos. Um cenário com mês ausente em qualquer um dos dois submercados não entra nas estatísticas; o ID é preservado no gráfico. Ano parcial: calculado apenas sobre os meses presentes no horizonte.</div>
 </section>
+<section class="section" id="sec-spread-monthly"><div class="bar">Preços mensais por série — quatro submercados</div>
+<div class="desc">Selecione o ano e o identificador da série abaixo ou clique em um ponto do gráfico de descolamento. O último ponto é a média anual da mesma série. Use a legenda para ocultar ou exibir cada submercado.</div>
+<div class="spread-controls monthly-controls"><label>Ano<select id="spread-month-year"></select></label><label>Série<select id="spread-series"></select></label><span id="spread-month-base" class="spread-n"></span></div>
+<div id="spread-price-title" class="spread-caption"></div><div id="spread-prices" class="chart spread-prices"></div>
+<div class="caveat">Média aritmética dos meses presentes no horizonte. Quando há valores mensais ausentes na série, o consolidado anual do respectivo submercado fica indisponível. Na base consolidada, os meses substituídos por realizados seguem o mesmo critério do painel.</div></section>
 <div class="caveat">Fontes: Processamento do Newave · PLD CCEE e EAR ONS provenientes do histórico do painel.</div>
 </main><script>__PLOTLY__</script><script>
 const D=__DADOS__;
@@ -546,34 +575,77 @@ function spreadState(){
  const base=document.getElementById('spread-base').value;
  return {s1,s2,base,years:D.descolamento[base],pair:spreadNames[s1]+' − '+spreadNames[s2]};
 }
-function spreadValues(st){const d=st.years[String(spreadYear)];return d.precos[st.s1].map((v,i)=>v===null||d.precos[st.s2][i]===null?null:v-d.precos[st.s2][i]);}
+function spreadValues(st,year=spreadYear){const d=st.years[String(year)];return d.precos[st.s1].map((v,i)=>v===null||d.precos[st.s2][i]===null?null:v-d.precos[st.s2][i]);}
 function renderSpreadCards(){
  const st=spreadState();document.getElementById('spread-pair').textContent=st.pair+' · R$/MWh';
  const metrics=[['Média','media'],['CVaR 95%','cvar'],['EVaR 95%','evar'],['Mínimo','minimo'],['Máximo','maximo']];
  document.getElementById('spread-cards').innerHTML=D.anos.map(y=>{const d=st.years[String(y)],p=d.pares[st.s1][st.s2];
  const period=d.meses.length===12?'12 meses':d.meses.length+' meses · parcial';
  return `<button type="button" class="card spread-card" data-year="${y}" aria-pressed="${y===spreadYear}"><div class="year">${y}</div><table><tbody>${metrics.map(([name,key])=>`<tr><td>${name}</td><td>${fmt(p[key])}</td></tr>`).join('')}</tbody></table><div class="spread-n">${p.n.toLocaleString('pt-BR')} / ${D.descolamento.ids.length.toLocaleString('pt-BR')} séries · ${period}</div></button>`;}).join('');
- document.querySelectorAll('.spread-card').forEach(b=>b.addEventListener('click',()=>{spreadYear=Number(b.dataset.year);spreadSelected=null;document.querySelectorAll('.spread-card').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));drawSpread();}));
+ document.querySelectorAll('.spread-card').forEach(b=>b.addEventListener('click',()=>{selectSpreadYear(Number(b.dataset.year));}));
+}
+function selectSpreadYear(y){
+ spreadYear=y;document.getElementById('spread-month-year').value=String(y);
+ document.querySelectorAll('.spread-card').forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.year)===y)));
+ drawSpread();
+}
+function percentile(sorted,p){
+ if(!sorted.length)return null;
+ const h=(sorted.length-1)*p/100,i=Math.floor(h),f=h-i;
+ return sorted[i]+f*(sorted[Math.min(i+1,sorted.length-1)]-sorted[i]);
+}
+function percentileColor(v,lo,hi){
+ if(v===null||lo===hi)return '#f8fafc';
+ const t=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));
+ const mid=[248,250,252],low=[196,232,215],high=[246,198,198];
+ const a=t<=.5?low:mid,b=t<=.5?mid:high,f=t<=.5?2*t:2*t-1;
+ return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*f)).join(',')+')';
+}
+function renderPercentiles(){
+ const st=spreadState(),step=Number(document.getElementById('spread-percentile-step').value)||5;
+ const ps=Array.from({length:100/step+1},(_,i)=>i*step);
+ const cols=D.anos.map(y=>spreadValues(st,y).filter(Number.isFinite).sort((a,b)=>a-b));
+ document.getElementById('spread-percentile-title').textContent='Distribuição anual do descolamento — '+st.pair+' (R$/MWh)';
+ document.getElementById('spread-percentiles').innerHTML='<thead><tr><th scope="col">Percentil</th>'+D.anos.map(y=>`<th scope="col">${y}</th>`).join('')+'</tr></thead><tbody>'+ps.map(p=>`<tr><th scope="row">${p}%</th>${cols.map(c=>{const v=percentile(c,p);return `<td style="background:${percentileColor(v,c[0],c.at(-1))}">${fmt(v)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
 function drawSpread(){
- const st=spreadState(),d=st.years[String(spreadYear)],ids=D.descolamento.ids,delta=spreadValues(st);
+ const st=spreadState(),ids=D.descolamento.ids,delta=spreadValues(st);
  document.getElementById('spread-title').textContent=`${spreadYear} · ${st.pair} · ${ids.length.toLocaleString('pt-BR')} séries`;
- document.getElementById('spread-price-title').textContent=`${spreadYear} · Média anual dos quatro submercados por série`;
  const lay=graphLayout('Descolamento (R$/MWh)');lay.margin.b=65;lay.showlegend=false;lay.xaxis={...lay.xaxis,title:{text:'Identificador da série'},type:'linear'};lay.yaxis={...lay.yaxis,zeroline:true,zerolinecolor:'#8292a2',zerolinewidth:1.4};
  const tr={type:'scatter',mode:'markers',name:'Descolamento',x:ids,y:delta,marker:{size:4,color:delta.map(v=>v===null?'#94a3b8':v<0?'#DC2626':v>0?'#007E80':'#94a3b8'),opacity:.75},hovertemplate:'Série %{x}<br>Diferença: %{y:.2f} R$/MWh<extra></extra>'};
  const el=document.getElementById('spread-chart');
- const layoutP=graphLayout('Preço anual (R$/MWh)');layoutP.margin.b=85;layoutP.xaxis={...layoutP.xaxis,title:{text:'Identificador da série'},type:'linear'};layoutP.legend={...layoutP.legend,y:-.19};layoutP.uirevision='precos-descolamento';
- const trP=spreadSubs.map(k=>({type:'scatter',mode:'markers',name:spreadNames[k],x:ids,y:d.precos[k],marker:{size:4,color:cores[k],opacity:.65},hovertemplate:`Série %{x}<br>${spreadNames[k]}: %{y:.2f} R$/MWh<extra></extra>`}));
- Promise.all([Plotly.react(el,[tr],lay,config),Plotly.react('spread-prices',trP,layoutP,config)]).then(()=>{
-  el.removeAllListeners('plotly_click');el.on('plotly_click',e=>{if(e.points?.length){spreadSelected=e.points[0].x;markSpread();}});
+ Plotly.react(el,[tr],lay,config).then(()=>{
+  el.removeAllListeners('plotly_click');el.on('plotly_click',e=>{if(e.points?.length){selectSpreadSeries(e.points[0].x);}});
   markSpread();ajustarAltura();
  });
+ drawMonthly();
+}
+function selectSpreadSeries(id){
+ spreadSelected=Number(id);document.getElementById('spread-series').value=String(spreadSelected);markSpread();drawMonthly();
 }
 function markSpread(){
- const st=spreadState(),d=st.years[String(spreadYear)],i=D.descolamento.ids.indexOf(spreadSelected);
+ const st=spreadState(),i=D.descolamento.ids.indexOf(spreadSelected);
  const shapes=i<0?[]:[{type:'line',xref:'x',yref:'paper',x0:spreadSelected,x1:spreadSelected,y0:0,y1:1,line:{color:'#475569',width:1.5,dash:'dot'}}];
- ['spread-chart','spread-prices'].forEach(id=>Plotly.relayout(id,{shapes}));
- document.getElementById('spread-selected').textContent=i<0?'Nenhuma série destacada':`Série ${spreadSelected} · ${st.pair}: ${fmt(spreadValues(st)[i])} R$/MWh`;
+ Plotly.relayout('spread-chart',{shapes});
+ document.getElementById('spread-selected').textContent=i<0?'Nenhuma série selecionada':`Série ${spreadSelected} · ${st.pair}: ${fmt(spreadValues(st)[i])} R$/MWh`;
+}
+function drawMonthly(){
+ const st=spreadState(),d=st.years[String(spreadYear)],i=D.descolamento.ids.indexOf(spreadSelected);
+ const cols=D.periodos.map((p,j)=>p.ano===spreadYear?j:-1).filter(j=>j>=0);
+ const labels=cols.map(j=>meses[D.periodos[j].mes-1]).concat('Ano');
+ const old=document.getElementById('spread-prices').data||[];
+ const visibility=Object.fromEntries(old.map(t=>[t.name,t.visible??true]));
+ const traces=spreadSubs.map(k=>{
+  const values=cols.map(j=>{const p=D.periodos[j],key=`${p.ano}-${String(p.mes).padStart(2,'0')}`;
+   const r=st.base==='consolidada'?D.descolamento.mensais_realizados?.[key]:null;
+   return r?r[k]:D.descolamento.mensais_originais[k][i]?.[j]??null;});
+  const y=values.concat(d.precos[k][i]??null);
+  return {type:'scatter',mode:'lines+markers',name:spreadNames[k],x:labels,y,connectgaps:false,visible:visibility[spreadNames[k]]??true,line:{color:cores[k],width:2.3},marker:{color:cores[k],size:labels.map((_,j)=>j===labels.length-1?10:5),symbol:labels.map((_,j)=>j===labels.length-1?'diamond':'circle')},hovertemplate:`${spreadNames[k]} · Série ${spreadSelected}<br>%{x}: %{y:.2f} R$/MWh<extra></extra>`};
+ });
+ const lay=graphLayout('Preço (R$/MWh)');lay.margin.b=85;lay.xaxis={...lay.xaxis,title:{text:'Mês / Consolidado anual'},type:'category',categoryorder:'array',categoryarray:labels};lay.legend={...lay.legend,y:-.19};lay.uirevision='spread-monthly';
+ document.getElementById('spread-price-title').textContent=`${spreadYear} · Série ${spreadSelected} · ${d.meses.length===12?'12 meses':d.meses.length+' meses (parcial)'}`;
+ document.getElementById('spread-month-base').textContent=st.base==='original'?'Planilha original (Newave)':'Consolidada (realizado + projeção)';
+ Plotly.react('spread-prices',traces,lay,config).then(ajustarAltura);
 }
 function exportSpread(){
  const st=spreadState(),d=st.years[String(spreadYear)],delta=spreadValues(st);
@@ -588,10 +660,14 @@ function initSpread(){
  ['spread-sub1','spread-sub2'].forEach(id=>{document.getElementById(id).innerHTML=spreadSubs.map(s=>`<option value="${s}">${spreadNames[s]}</option>`).join('');});
  document.getElementById('spread-sub1').value='SE/CO';document.getElementById('spread-sub2').value='Norte';
  const base=document.getElementById('spread-base');if(!D.descolamento.consolidada){base.querySelector('[value="consolidada"]').disabled=true;base.value='original';}
- spreadYear=D.anos.includes(2027)?2027:D.anos[0];
- ['spread-sub1','spread-sub2','spread-base'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{spreadSelected=null;renderSpreadCards();drawSpread();}));
- document.getElementById('spread-export').addEventListener('click',exportSpread);document.getElementById('spread-clear').addEventListener('click',()=>{spreadSelected=null;markSpread();});
- renderSpreadCards();drawSpread();
+ spreadYear=D.anos.includes(2027)?2027:D.anos[0];spreadSelected=D.descolamento.ids[0];
+ const yearSel=document.getElementById('spread-month-year');yearSel.innerHTML=D.anos.map(y=>`<option value="${y}">${y}</option>`).join('');yearSel.value=String(spreadYear);
+ const seriesSel=document.getElementById('spread-series');seriesSel.innerHTML=D.descolamento.ids.map(id=>`<option value="${id}">${id}</option>`).join('');seriesSel.value=String(spreadSelected);
+ yearSel.addEventListener('change',()=>selectSpreadYear(Number(yearSel.value)));seriesSel.addEventListener('change',()=>selectSpreadSeries(seriesSel.value));
+ ['spread-sub1','spread-sub2','spread-base'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{renderSpreadCards();renderPercentiles();drawSpread();}));
+ document.getElementById('spread-percentile-step').addEventListener('change',renderPercentiles);
+ document.getElementById('spread-export').addEventListener('click',exportSpread);
+ renderSpreadCards();renderPercentiles();drawSpread();
 }
 
 renderCards();populate();drawPrices();drawGSF();drawEAR();drawBox('box-se','SE/CO',cores['SE/CO']);drawBox('box-sul','Sul',cores['Sul']);drawBox('box-ne','Nordeste',cores['Nordeste']);drawBox('box-n','Norte',cores['Norte']);drawBox('box-gsf','GSF','#64748B');drawBox('box-ear','EAR SIN','#64748B');initSpread();
