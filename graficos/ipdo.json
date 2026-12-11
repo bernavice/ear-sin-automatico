@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-11T18:21:50-03:00",
+  "gerado_em": "2026-12-11T20:00:14-03:00",
   "modo": "producao",
   "ipdo": {
     "data": "2026-12-10",
@@ -220,20 +220,8 @@
   },
   "dias_desatualizacao": 1,
   "operacao": {
-    "ultima_data": "2026-12-09",
+    "ultima_data": "2026-12-10",
     "series": [
-      {
-        "data": "2024-11-30",
-        "subsistema": "SIN",
-        "termica": 13099.9,
-        "eolica": 12684.1,
-        "solar": 11268.51,
-        "hidraulica": 44830.74,
-        "intercambio": -0.0,
-        "carga": 81883.24,
-        "carga_liquida_proxy": 57930.63,
-        "pct_carga_liquida": 70.748
-      },
       {
         "data": "2024-12-01",
         "subsistema": "SIN",
@@ -9101,6 +9089,18 @@
         "carga": 94189.63,
         "carga_liquida_proxy": 59239.05,
         "pct_carga_liquida": 62.893
+      },
+      {
+        "data": "2026-12-10",
+        "subsistema": "SIN",
+        "termica": 8463.93,
+        "eolica": 14769.72,
+        "solar": 17711.11,
+        "hidraulica": 54061.78,
+        "intercambio": 0.0,
+        "carga": 95006.54,
+        "carga_liquida_proxy": 62525.71,
+        "pct_carga_liquida": 65.812
       },
       {
         "data": "2025-01-01",
@@ -40253,395 +40253,247 @@
         "solar": 1645.02,
         "carga_liquida_proxy": 14087.69,
         "pct_carga_liquida": 84.018
+      },
+      {
+        "data": "2026-12-10",
+        "subsistema": "N",
+        "carga": 9305.32,
+        "hidraulica": 6162.18,
+        "termica": 2568.73,
+        "eolica": 208.16,
+        "solar": 906.42,
+        "carga_liquida_proxy": 8190.74,
+        "pct_carga_liquida": 88.022
+      },
+      {
+        "data": "2026-12-10",
+        "subsistema": "NE",
+        "carga": 17140.49,
+        "hidraulica": 4064.57,
+        "termica": 610.21,
+        "eolica": 13478.18,
+        "solar": 5753.34,
+        "carga_liquida_proxy": -2091.03,
+        "pct_carga_liquida": -12.199
+      },
+      {
+        "data": "2026-12-10",
+        "subsistema": "SE/CO",
+        "carga": 51574.42,
+        "hidraulica": 30669.72,
+        "termica": 4571.08,
+        "eolica": 170.66,
+        "solar": 8874.88,
+        "carga_liquida_proxy": 42528.88,
+        "pct_carga_liquida": 82.461
+      },
+      {
+        "data": "2026-12-10",
+        "subsistema": "SUL",
+        "carga": 16986.32,
+        "hidraulica": 13165.31,
+        "termica": 713.91,
+        "eolica": 912.71,
+        "solar": 2176.47,
+        "carga_liquida_proxy": 13897.14,
+        "pct_carga_liquida": 81.814
       }
     ],
     "perfil_horario_sin": [
       {
-        "datahora": "2026-12-09T00:00:00",
-        "carga_mw": 87303.12,
-        "eolica_mw": 24041.32,
+        "datahora": "2026-12-10T00:00:00",
+        "carga_mw": 86513.6,
+        "eolica_mw": 21515.59,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 63261.8,
-        "pct_carga_liquida": 72.462
+        "carga_liquida_proxy_mw": 64998.01,
+        "pct_carga_liquida": 75.13
       },
       {
-        "datahora": "2026-12-09T01:00:00",
-        "carga_mw": 83180.95,
-        "eolica_mw": 23712.15,
+        "datahora": "2026-12-10T01:00:00",
+        "carga_mw": 82891.85,
+        "eolica_mw": 20278.62,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 59468.8,
-        "pct_carga_liquida": 71.493
+        "carga_liquida_proxy_mw": 62613.23,
+        "pct_carga_liquida": 75.536
       },
       {
-        "datahora": "2026-12-09T02:00:00",
-        "carga_mw": 80303.79,
-        "eolica_mw": 22665.51,
+        "datahora": "2026-12-10T02:00:00",
+        "carga_mw": 80587.41,
+        "eolica_mw": 18635.32,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 57638.28,
-        "pct_carga_liquida": 71.775
+        "carga_liquida_proxy_mw": 61952.09,
+        "pct_carga_liquida": 76.876
       },
       {
-        "datahora": "2026-12-09T03:00:00",
-        "carga_mw": 78611.94,
-        "eolica_mw": 21421.99,
+        "datahora": "2026-12-10T03:00:00",
+        "carga_mw": 79326.17,
+        "eolica_mw": 18323.09,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 57189.95,
-        "pct_carga_liquida": 72.75
+        "carga_liquida_proxy_mw": 61003.08,
+        "pct_carga_liquida": 76.902
       },
       {
-        "datahora": "2026-12-09T04:00:00",
-        "carga_mw": 78130.64,
-        "eolica_mw": 20988.0,
-        "solar_mw": 13.85,
-        "carga_liquida_proxy_mw": 57128.79,
-        "pct_carga_liquida": 73.12
+        "datahora": "2026-12-10T04:00:00",
+        "carga_mw": 78958.42,
+        "eolica_mw": 18312.92,
+        "solar_mw": 16.38,
+        "carga_liquida_proxy_mw": 60629.12,
+        "pct_carga_liquida": 76.786
       },
       {
-        "datahora": "2026-12-09T05:00:00",
-        "carga_mw": 78795.47,
-        "eolica_mw": 20859.59,
-        "solar_mw": 2272.32,
-        "carga_liquida_proxy_mw": 55663.56,
-        "pct_carga_liquida": 70.643
+        "datahora": "2026-12-10T05:00:00",
+        "carga_mw": 80011.37,
+        "eolica_mw": 18035.19,
+        "solar_mw": 1975.9,
+        "carga_liquida_proxy_mw": 60000.28,
+        "pct_carga_liquida": 74.99
       },
       {
-        "datahora": "2026-12-09T06:00:00",
-        "carga_mw": 82708.28,
-        "eolica_mw": 19486.17,
-        "solar_mw": 14544.77,
-        "carga_liquida_proxy_mw": 48677.34,
-        "pct_carga_liquida": 58.854
+        "datahora": "2026-12-10T06:00:00",
+        "carga_mw": 83806.98,
+        "eolica_mw": 16387.23,
+        "solar_mw": 13220.46,
+        "carga_liquida_proxy_mw": 54199.29,
+        "pct_carga_liquida": 64.672
       },
       {
-        "datahora": "2026-12-09T07:00:00",
-        "carga_mw": 89379.24,
-        "eolica_mw": 17344.83,
-        "solar_mw": 26401.13,
-        "carga_liquida_proxy_mw": 45633.28,
-        "pct_carga_liquida": 51.056
+        "datahora": "2026-12-10T07:00:00",
+        "carga_mw": 90578.83,
+        "eolica_mw": 14789.48,
+        "solar_mw": 24606.96,
+        "carga_liquida_proxy_mw": 51182.39,
+        "pct_carga_liquida": 56.506
       },
       {
-        "datahora": "2026-12-09T08:00:00",
-        "carga_mw": 94980.0,
-        "eolica_mw": 15136.85,
-        "solar_mw": 36802.4,
-        "carga_liquida_proxy_mw": 43040.75,
-        "pct_carga_liquida": 45.316
+        "datahora": "2026-12-10T08:00:00",
+        "carga_mw": 95852.06,
+        "eolica_mw": 12315.33,
+        "solar_mw": 34240.16,
+        "carga_liquida_proxy_mw": 49296.57,
+        "pct_carga_liquida": 51.43
       },
       {
-        "datahora": "2026-12-09T09:00:00",
-        "carga_mw": 98171.28,
-        "eolica_mw": 13739.85,
-        "solar_mw": 41540.76,
-        "carga_liquida_proxy_mw": 42890.67,
-        "pct_carga_liquida": 43.69
+        "datahora": "2026-12-10T09:00:00",
+        "carga_mw": 99042.85,
+        "eolica_mw": 10997.68,
+        "solar_mw": 41256.11,
+        "carga_liquida_proxy_mw": 46789.06,
+        "pct_carga_liquida": 47.241
       },
       {
-        "datahora": "2026-12-09T10:00:00",
-        "carga_mw": 102424.07,
-        "eolica_mw": 11402.75,
-        "solar_mw": 47240.64,
-        "carga_liquida_proxy_mw": 43780.68,
-        "pct_carga_liquida": 42.745
+        "datahora": "2026-12-10T10:00:00",
+        "carga_mw": 102210.17,
+        "eolica_mw": 10402.68,
+        "solar_mw": 47167.48,
+        "carga_liquida_proxy_mw": 44640.01,
+        "pct_carga_liquida": 43.675
       },
       {
-        "datahora": "2026-12-09T11:00:00",
-        "carga_mw": 105313.79,
-        "eolica_mw": 10700.4,
-        "solar_mw": 50513.63,
-        "carga_liquida_proxy_mw": 44099.76,
-        "pct_carga_liquida": 41.875
+        "datahora": "2026-12-10T11:00:00",
+        "carga_mw": 103564.2,
+        "eolica_mw": 9089.15,
+        "solar_mw": 50724.9,
+        "carga_liquida_proxy_mw": 43750.15,
+        "pct_carga_liquida": 42.244
       },
       {
-        "datahora": "2026-12-09T12:00:00",
-        "carga_mw": 103409.22,
-        "eolica_mw": 10032.7,
-        "solar_mw": 49807.73,
-        "carga_liquida_proxy_mw": 43568.79,
-        "pct_carga_liquida": 42.132
+        "datahora": "2026-12-10T12:00:00",
+        "carga_mw": 102311.68,
+        "eolica_mw": 7300.02,
+        "solar_mw": 51387.15,
+        "carga_liquida_proxy_mw": 43624.51,
+        "pct_carga_liquida": 42.639
       },
       {
-        "datahora": "2026-12-09T13:00:00",
-        "carga_mw": 104333.95,
-        "eolica_mw": 11327.15,
-        "solar_mw": 46074.73,
-        "carga_liquida_proxy_mw": 46932.07,
-        "pct_carga_liquida": 44.983
+        "datahora": "2026-12-10T13:00:00",
+        "carga_mw": 104467.82,
+        "eolica_mw": 8453.4,
+        "solar_mw": 49362.42,
+        "carga_liquida_proxy_mw": 46652.0,
+        "pct_carga_liquida": 44.657
       },
       {
-        "datahora": "2026-12-09T14:00:00",
-        "carga_mw": 104295.35,
-        "eolica_mw": 12384.12,
-        "solar_mw": 39664.27,
-        "carga_liquida_proxy_mw": 52246.96,
-        "pct_carga_liquida": 50.095
+        "datahora": "2026-12-10T14:00:00",
+        "carga_mw": 104820.43,
+        "eolica_mw": 9092.01,
+        "solar_mw": 43451.72,
+        "carga_liquida_proxy_mw": 52276.7,
+        "pct_carga_liquida": 49.873
       },
       {
-        "datahora": "2026-12-09T15:00:00",
-        "carga_mw": 103164.67,
-        "eolica_mw": 12889.58,
-        "solar_mw": 32204.74,
-        "carga_liquida_proxy_mw": 58070.35,
-        "pct_carga_liquida": 56.289
+        "datahora": "2026-12-10T15:00:00",
+        "carga_mw": 104174.34,
+        "eolica_mw": 10036.3,
+        "solar_mw": 35349.92,
+        "carga_liquida_proxy_mw": 58788.12,
+        "pct_carga_liquida": 56.432
       },
       {
-        "datahora": "2026-12-09T16:00:00",
-        "carga_mw": 101703.95,
-        "eolica_mw": 14489.94,
-        "solar_mw": 19346.27,
-        "carga_liquida_proxy_mw": 67867.74,
-        "pct_carga_liquida": 66.731
+        "datahora": "2026-12-10T16:00:00",
+        "carga_mw": 102987.45,
+        "eolica_mw": 11644.91,
+        "solar_mw": 22404.84,
+        "carga_liquida_proxy_mw": 68937.7,
+        "pct_carga_liquida": 66.938
       },
       {
-        "datahora": "2026-12-09T17:00:00",
-        "carga_mw": 97969.48,
-        "eolica_mw": 17159.51,
-        "solar_mw": 5675.48,
-        "carga_liquida_proxy_mw": 75134.49,
-        "pct_carga_liquida": 76.692
+        "datahora": "2026-12-10T17:00:00",
+        "carga_mw": 99311.22,
+        "eolica_mw": 13441.06,
+        "solar_mw": 8261.76,
+        "carga_liquida_proxy_mw": 77608.4,
+        "pct_carga_liquida": 78.147
       },
       {
-        "datahora": "2026-12-09T18:00:00",
-        "carga_mw": 98037.09,
-        "eolica_mw": 18236.4,
-        "solar_mw": 430.0,
-        "carga_liquida_proxy_mw": 79370.69,
-        "pct_carga_liquida": 80.96
+        "datahora": "2026-12-10T18:00:00",
+        "carga_mw": 99181.95,
+        "eolica_mw": 15414.65,
+        "solar_mw": 1221.09,
+        "carga_liquida_proxy_mw": 82546.21,
+        "pct_carga_liquida": 83.227
       },
       {
-        "datahora": "2026-12-09T19:00:00",
-        "carga_mw": 100638.66,
-        "eolica_mw": 19796.56,
-        "solar_mw": 18.35,
-        "carga_liquida_proxy_mw": 80823.75,
-        "pct_carga_liquida": 80.311
+        "datahora": "2026-12-10T19:00:00",
+        "carga_mw": 102330.88,
+        "eolica_mw": 17575.85,
+        "solar_mw": 419.44,
+        "carga_liquida_proxy_mw": 84335.59,
+        "pct_carga_liquida": 82.415
       },
       {
-        "datahora": "2026-12-09T20:00:00",
-        "carga_mw": 100146.58,
-        "eolica_mw": 20840.54,
+        "datahora": "2026-12-10T20:00:00",
+        "carga_mw": 101989.32,
+        "eolica_mw": 18304.93,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 79306.04,
-        "pct_carga_liquida": 79.19
+        "carga_liquida_proxy_mw": 83684.39,
+        "pct_carga_liquida": 82.052
       },
       {
-        "datahora": "2026-12-09T21:00:00",
-        "carga_mw": 99611.94,
-        "eolica_mw": 22347.02,
+        "datahora": "2026-12-10T21:00:00",
+        "carga_mw": 101699.3,
+        "eolica_mw": 18162.02,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 77264.92,
-        "pct_carga_liquida": 77.566
+        "carga_liquida_proxy_mw": 83537.28,
+        "pct_carga_liquida": 82.141
       },
       {
-        "datahora": "2026-12-09T22:00:00",
-        "carga_mw": 96364.37,
-        "eolica_mw": 22768.79,
+        "datahora": "2026-12-10T22:00:00",
+        "carga_mw": 98914.07,
+        "eolica_mw": 18254.64,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 73595.58,
-        "pct_carga_liquida": 76.372
+        "carga_liquida_proxy_mw": 80659.43,
+        "pct_carga_liquida": 81.545
       },
       {
-        "datahora": "2026-12-09T23:00:00",
-        "carga_mw": 91573.22,
-        "eolica_mw": 22491.06,
+        "datahora": "2026-12-10T23:00:00",
+        "carga_mw": 94624.65,
+        "eolica_mw": 17711.12,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 69082.16,
-        "pct_carga_liquida": 75.439
+        "carga_liquida_proxy_mw": 76913.53,
+        "pct_carga_liquida": 81.283
       }
     ],
     "perfis_horarios_sin": [
-      {
-        "datahora": "2026-10-12T00:00:00",
-        "carga_mw": 73568.72,
-        "eolica_mw": 21917.14,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 51651.58,
-        "pct_carga_liquida": 70.209
-      },
-      {
-        "datahora": "2026-10-12T01:00:00",
-        "carga_mw": 70627.06,
-        "eolica_mw": 22103.65,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 48523.41,
-        "pct_carga_liquida": 68.704
-      },
-      {
-        "datahora": "2026-10-12T02:00:00",
-        "carga_mw": 68455.14,
-        "eolica_mw": 21793.44,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 46661.7,
-        "pct_carga_liquida": 68.164
-      },
-      {
-        "datahora": "2026-10-12T03:00:00",
-        "carga_mw": 66898.45,
-        "eolica_mw": 21272.72,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 45625.73,
-        "pct_carga_liquida": 68.201
-      },
-      {
-        "datahora": "2026-10-12T04:00:00",
-        "carga_mw": 66307.07,
-        "eolica_mw": 21057.75,
-        "solar_mw": 4.68,
-        "carga_liquida_proxy_mw": 45244.64,
-        "pct_carga_liquida": 68.235
-      },
-      {
-        "datahora": "2026-10-12T05:00:00",
-        "carga_mw": 65973.12,
-        "eolica_mw": 20574.56,
-        "solar_mw": 1549.81,
-        "carga_liquida_proxy_mw": 43848.75,
-        "pct_carga_liquida": 66.465
-      },
-      {
-        "datahora": "2026-10-12T06:00:00",
-        "carga_mw": 66337.13,
-        "eolica_mw": 16638.6,
-        "solar_mw": 10050.12,
-        "carga_liquida_proxy_mw": 39648.41,
-        "pct_carga_liquida": 59.768
-      },
-      {
-        "datahora": "2026-10-12T07:00:00",
-        "carga_mw": 68297.47,
-        "eolica_mw": 10507.57,
-        "solar_mw": 20054.69,
-        "carga_liquida_proxy_mw": 37735.21,
-        "pct_carga_liquida": 55.251
-      },
-      {
-        "datahora": "2026-10-12T08:00:00",
-        "carga_mw": 71251.99,
-        "eolica_mw": 6764.67,
-        "solar_mw": 27936.49,
-        "carga_liquida_proxy_mw": 36550.83,
-        "pct_carga_liquida": 51.298
-      },
-      {
-        "datahora": "2026-10-12T09:00:00",
-        "carga_mw": 74257.16,
-        "eolica_mw": 4526.23,
-        "solar_mw": 33282.45,
-        "carga_liquida_proxy_mw": 36448.48,
-        "pct_carga_liquida": 49.084
-      },
-      {
-        "datahora": "2026-10-12T10:00:00",
-        "carga_mw": 77446.24,
-        "eolica_mw": 3857.45,
-        "solar_mw": 37403.94,
-        "carga_liquida_proxy_mw": 36184.85,
-        "pct_carga_liquida": 46.723
-      },
-      {
-        "datahora": "2026-10-12T11:00:00",
-        "carga_mw": 79544.49,
-        "eolica_mw": 3530.68,
-        "solar_mw": 39619.77,
-        "carga_liquida_proxy_mw": 36394.04,
-        "pct_carga_liquida": 45.753
-      },
-      {
-        "datahora": "2026-10-12T12:00:00",
-        "carga_mw": 79573.71,
-        "eolica_mw": 3778.34,
-        "solar_mw": 39443.07,
-        "carga_liquida_proxy_mw": 36352.3,
-        "pct_carga_liquida": 45.684
-      },
-      {
-        "datahora": "2026-10-12T13:00:00",
-        "carga_mw": 78017.8,
-        "eolica_mw": 4602.39,
-        "solar_mw": 36803.93,
-        "carga_liquida_proxy_mw": 36611.48,
-        "pct_carga_liquida": 46.927
-      },
-      {
-        "datahora": "2026-10-12T14:00:00",
-        "carga_mw": 76445.35,
-        "eolica_mw": 6282.0,
-        "solar_mw": 32879.26,
-        "carga_liquida_proxy_mw": 37284.09,
-        "pct_carga_liquida": 48.772
-      },
-      {
-        "datahora": "2026-10-12T15:00:00",
-        "carga_mw": 75020.13,
-        "eolica_mw": 8900.87,
-        "solar_mw": 27256.99,
-        "carga_liquida_proxy_mw": 38862.27,
-        "pct_carga_liquida": 51.802
-      },
-      {
-        "datahora": "2026-10-12T16:00:00",
-        "carga_mw": 76743.76,
-        "eolica_mw": 12972.71,
-        "solar_mw": 15597.38,
-        "carga_liquida_proxy_mw": 48173.67,
-        "pct_carga_liquida": 62.772
-      },
-      {
-        "datahora": "2026-10-12T17:00:00",
-        "carga_mw": 79743.22,
-        "eolica_mw": 15810.71,
-        "solar_mw": 3135.14,
-        "carga_liquida_proxy_mw": 60797.37,
-        "pct_carga_liquida": 76.241
-      },
-      {
-        "datahora": "2026-10-12T18:00:00",
-        "carga_mw": 85667.02,
-        "eolica_mw": 17100.75,
-        "solar_mw": 93.65,
-        "carga_liquida_proxy_mw": 68472.62,
-        "pct_carga_liquida": 79.929
-      },
-      {
-        "datahora": "2026-10-12T19:00:00",
-        "carga_mw": 87972.13,
-        "eolica_mw": 18999.25,
-        "solar_mw": 4.24,
-        "carga_liquida_proxy_mw": 68968.64,
-        "pct_carga_liquida": 78.398
-      },
-      {
-        "datahora": "2026-10-12T20:00:00",
-        "carga_mw": 87607.58,
-        "eolica_mw": 19430.7,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 68176.88,
-        "pct_carga_liquida": 77.821
-      },
-      {
-        "datahora": "2026-10-12T21:00:00",
-        "carga_mw": 86718.87,
-        "eolica_mw": 20137.24,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 66581.63,
-        "pct_carga_liquida": 76.779
-      },
-      {
-        "datahora": "2026-10-12T22:00:00",
-        "carga_mw": 84343.5,
-        "eolica_mw": 20909.62,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 63433.88,
-        "pct_carga_liquida": 75.209
-      },
-      {
-        "datahora": "2026-10-12T23:00:00",
-        "carga_mw": 80469.24,
-        "eolica_mw": 21743.42,
-        "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 58725.82,
-        "pct_carga_liquida": 72.979
-      },
       {
         "datahora": "2026-10-13T00:00:00",
         "carga_mw": 76231.65,
@@ -51777,80 +51629,245 @@
         "solar_mw": 0.0,
         "carga_liquida_proxy_mw": 69082.16,
         "pct_carga_liquida": 75.439
+      },
+      {
+        "datahora": "2026-12-10T00:00:00",
+        "carga_mw": 86513.6,
+        "eolica_mw": 21515.59,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 64998.01,
+        "pct_carga_liquida": 75.13
+      },
+      {
+        "datahora": "2026-12-10T01:00:00",
+        "carga_mw": 82891.85,
+        "eolica_mw": 20278.62,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 62613.23,
+        "pct_carga_liquida": 75.536
+      },
+      {
+        "datahora": "2026-12-10T02:00:00",
+        "carga_mw": 80587.41,
+        "eolica_mw": 18635.32,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 61952.09,
+        "pct_carga_liquida": 76.876
+      },
+      {
+        "datahora": "2026-12-10T03:00:00",
+        "carga_mw": 79326.17,
+        "eolica_mw": 18323.09,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 61003.08,
+        "pct_carga_liquida": 76.902
+      },
+      {
+        "datahora": "2026-12-10T04:00:00",
+        "carga_mw": 78958.42,
+        "eolica_mw": 18312.92,
+        "solar_mw": 16.38,
+        "carga_liquida_proxy_mw": 60629.12,
+        "pct_carga_liquida": 76.786
+      },
+      {
+        "datahora": "2026-12-10T05:00:00",
+        "carga_mw": 80011.37,
+        "eolica_mw": 18035.19,
+        "solar_mw": 1975.9,
+        "carga_liquida_proxy_mw": 60000.28,
+        "pct_carga_liquida": 74.99
+      },
+      {
+        "datahora": "2026-12-10T06:00:00",
+        "carga_mw": 83806.98,
+        "eolica_mw": 16387.23,
+        "solar_mw": 13220.46,
+        "carga_liquida_proxy_mw": 54199.29,
+        "pct_carga_liquida": 64.672
+      },
+      {
+        "datahora": "2026-12-10T07:00:00",
+        "carga_mw": 90578.83,
+        "eolica_mw": 14789.48,
+        "solar_mw": 24606.96,
+        "carga_liquida_proxy_mw": 51182.39,
+        "pct_carga_liquida": 56.506
+      },
+      {
+        "datahora": "2026-12-10T08:00:00",
+        "carga_mw": 95852.06,
+        "eolica_mw": 12315.33,
+        "solar_mw": 34240.16,
+        "carga_liquida_proxy_mw": 49296.57,
+        "pct_carga_liquida": 51.43
+      },
+      {
+        "datahora": "2026-12-10T09:00:00",
+        "carga_mw": 99042.85,
+        "eolica_mw": 10997.68,
+        "solar_mw": 41256.11,
+        "carga_liquida_proxy_mw": 46789.06,
+        "pct_carga_liquida": 47.241
+      },
+      {
+        "datahora": "2026-12-10T10:00:00",
+        "carga_mw": 102210.17,
+        "eolica_mw": 10402.68,
+        "solar_mw": 47167.48,
+        "carga_liquida_proxy_mw": 44640.01,
+        "pct_carga_liquida": 43.675
+      },
+      {
+        "datahora": "2026-12-10T11:00:00",
+        "carga_mw": 103564.2,
+        "eolica_mw": 9089.15,
+        "solar_mw": 50724.9,
+        "carga_liquida_proxy_mw": 43750.15,
+        "pct_carga_liquida": 42.244
+      },
+      {
+        "datahora": "2026-12-10T12:00:00",
+        "carga_mw": 102311.68,
+        "eolica_mw": 7300.02,
+        "solar_mw": 51387.15,
+        "carga_liquida_proxy_mw": 43624.51,
+        "pct_carga_liquida": 42.639
+      },
+      {
+        "datahora": "2026-12-10T13:00:00",
+        "carga_mw": 104467.82,
+        "eolica_mw": 8453.4,
+        "solar_mw": 49362.42,
+        "carga_liquida_proxy_mw": 46652.0,
+        "pct_carga_liquida": 44.657
+      },
+      {
+        "datahora": "2026-12-10T14:00:00",
+        "carga_mw": 104820.43,
+        "eolica_mw": 9092.01,
+        "solar_mw": 43451.72,
+        "carga_liquida_proxy_mw": 52276.7,
+        "pct_carga_liquida": 49.873
+      },
+      {
+        "datahora": "2026-12-10T15:00:00",
+        "carga_mw": 104174.34,
+        "eolica_mw": 10036.3,
+        "solar_mw": 35349.92,
+        "carga_liquida_proxy_mw": 58788.12,
+        "pct_carga_liquida": 56.432
+      },
+      {
+        "datahora": "2026-12-10T16:00:00",
+        "carga_mw": 102987.45,
+        "eolica_mw": 11644.91,
+        "solar_mw": 22404.84,
+        "carga_liquida_proxy_mw": 68937.7,
+        "pct_carga_liquida": 66.938
+      },
+      {
+        "datahora": "2026-12-10T17:00:00",
+        "carga_mw": 99311.22,
+        "eolica_mw": 13441.06,
+        "solar_mw": 8261.76,
+        "carga_liquida_proxy_mw": 77608.4,
+        "pct_carga_liquida": 78.147
+      },
+      {
+        "datahora": "2026-12-10T18:00:00",
+        "carga_mw": 99181.95,
+        "eolica_mw": 15414.65,
+        "solar_mw": 1221.09,
+        "carga_liquida_proxy_mw": 82546.21,
+        "pct_carga_liquida": 83.227
+      },
+      {
+        "datahora": "2026-12-10T19:00:00",
+        "carga_mw": 102330.88,
+        "eolica_mw": 17575.85,
+        "solar_mw": 419.44,
+        "carga_liquida_proxy_mw": 84335.59,
+        "pct_carga_liquida": 82.415
+      },
+      {
+        "datahora": "2026-12-10T20:00:00",
+        "carga_mw": 101989.32,
+        "eolica_mw": 18304.93,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 83684.39,
+        "pct_carga_liquida": 82.052
+      },
+      {
+        "datahora": "2026-12-10T21:00:00",
+        "carga_mw": 101699.3,
+        "eolica_mw": 18162.02,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 83537.28,
+        "pct_carga_liquida": 82.141
+      },
+      {
+        "datahora": "2026-12-10T22:00:00",
+        "carga_mw": 98914.07,
+        "eolica_mw": 18254.64,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 80659.43,
+        "pct_carga_liquida": 81.545
+      },
+      {
+        "datahora": "2026-12-10T23:00:00",
+        "carga_mw": 94624.65,
+        "eolica_mw": 17711.12,
+        "solar_mw": 0.0,
+        "carga_liquida_proxy_mw": 76913.53,
+        "pct_carga_liquida": 81.283
       }
     ],
     "variacoes_relevantes": [
       {
         "subsistema": "SIN",
         "variavel": "eolica",
-        "atual": 17760.95,
-        "anterior": 15884.72,
-        "variacao_mwm": 1876.2,
-        "variacao_pct": 11.8,
-        "data": "2026-12-09"
+        "atual": 14769.72,
+        "anterior": 17760.95,
+        "variacao_mwm": -2991.2,
+        "variacao_pct": -16.8,
+        "data": "2026-12-10"
+      },
+      {
+        "subsistema": "NE",
+        "variavel": "eolica",
+        "atual": 13478.18,
+        "anterior": 16248.35,
+        "variacao_mwm": -2770.2,
+        "variacao_pct": -17.0,
+        "data": "2026-12-10"
       },
       {
         "subsistema": "SE/CO",
-        "variavel": "carga",
-        "atual": 50904.15,
-        "anterior": 49157.75,
-        "variacao_mwm": 1746.4,
-        "variacao_pct": 3.6,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "SUL",
-        "variavel": "solar",
-        "atual": 1645.02,
-        "anterior": 2996.09,
-        "variacao_mwm": -1351.1,
-        "variacao_pct": -45.1,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "NE",
-        "variavel": "eolica",
-        "atual": 16248.35,
-        "anterior": 14984.07,
-        "variacao_mwm": 1264.3,
-        "variacao_pct": 8.4,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "SUL",
-        "variavel": "carga",
-        "atual": 16767.44,
-        "anterior": 17605.31,
-        "variacao_mwm": -837.9,
-        "variacao_pct": -4.8,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "N",
-        "variavel": "termica",
-        "atual": 2350.13,
-        "anterior": 1755.0,
-        "variacao_mwm": 595.1,
-        "variacao_pct": 33.9,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "SUL",
-        "variavel": "eolica",
-        "atual": 1034.73,
-        "anterior": 558.82,
-        "variacao_mwm": 475.9,
-        "variacao_pct": 85.2,
-        "data": "2026-12-09"
+        "variavel": "hidraulica",
+        "atual": 30669.72,
+        "anterior": 27993.74,
+        "variacao_mwm": 2676.0,
+        "variacao_pct": 9.6,
+        "data": "2026-12-10"
       },
       {
         "subsistema": "NE",
         "variavel": "solar",
-        "atual": 6285.15,
-        "anterior": 5818.62,
-        "variacao_mwm": 466.5,
-        "variacao_pct": 8.0,
-        "data": "2026-12-09"
+        "atual": 5753.34,
+        "anterior": 6285.15,
+        "variacao_mwm": -531.8,
+        "variacao_pct": -8.5,
+        "data": "2026-12-10"
+      },
+      {
+        "subsistema": "SUL",
+        "variavel": "solar",
+        "atual": 2176.47,
+        "anterior": 1645.02,
+        "variacao_mwm": 531.4,
+        "variacao_pct": 32.3,
+        "data": "2026-12-10"
       }
     ],
     "metodo": "Média dos valores horários disponíveis por dia; comparação com dia anterior para cada submercado."
@@ -56612,20 +56629,20 @@
       {
         "data": "2026-12-03",
         "fonte": "Eólica",
-        "mwh": 27809.489,
-        "mwmed": 1158.729,
-        "geracao_verificada_mwh": 57854.568,
-        "geracao_potencial_mwh": 85664.057,
-        "percentual_corte": 32.463
+        "mwh": 28599.169,
+        "mwmed": 1191.632,
+        "geracao_verificada_mwh": 57815.578,
+        "geracao_potencial_mwh": 86414.747,
+        "percentual_corte": 33.095
       },
       {
         "data": "2026-12-03",
         "fonte": "Solar",
-        "mwh": 9731.638,
-        "mwmed": 405.485,
-        "geracao_verificada_mwh": 91245.71,
-        "geracao_potencial_mwh": 100977.348,
-        "percentual_corte": 9.637
+        "mwh": 10860.624,
+        "mwmed": 452.526,
+        "geracao_verificada_mwh": 91062.785,
+        "geracao_potencial_mwh": 101923.409,
+        "percentual_corte": 10.656
       },
       {
         "data": "2026-12-04",
@@ -56684,74 +56701,74 @@
       {
         "data": "2026-12-07",
         "fonte": "Eólica",
-        "mwh": 42789.11,
-        "mwmed": 1782.88,
-        "geracao_verificada_mwh": 121313.339,
-        "geracao_potencial_mwh": 164102.449,
-        "percentual_corte": 26.075
+        "mwh": 43748.553,
+        "mwmed": 1822.856,
+        "geracao_verificada_mwh": 120944.399,
+        "geracao_potencial_mwh": 164692.952,
+        "percentual_corte": 26.564
       },
       {
         "data": "2026-12-07",
         "fonte": "Solar",
-        "mwh": 28084.521,
-        "mwmed": 1170.188,
-        "geracao_verificada_mwh": 89835.118,
-        "geracao_potencial_mwh": 117919.639,
-        "percentual_corte": 23.817
+        "mwh": 31054.699,
+        "mwmed": 1293.946,
+        "geracao_verificada_mwh": 89859.323,
+        "geracao_potencial_mwh": 120914.022,
+        "percentual_corte": 25.683
       },
       {
         "data": "2026-12-08",
         "fonte": "Eólica",
-        "mwh": 66633.187,
-        "mwmed": 2776.383,
-        "geracao_verificada_mwh": 115723.021,
-        "geracao_potencial_mwh": 182356.208,
-        "percentual_corte": 36.54
+        "mwh": 69330.77,
+        "mwmed": 2888.782,
+        "geracao_verificada_mwh": 114302.326,
+        "geracao_potencial_mwh": 183633.096,
+        "percentual_corte": 37.755
       },
       {
         "data": "2026-12-08",
         "fonte": "Solar",
-        "mwh": 20083.596,
-        "mwmed": 836.817,
-        "geracao_verificada_mwh": 104701.261,
-        "geracao_potencial_mwh": 124784.857,
-        "percentual_corte": 16.095
+        "mwh": 22510.812,
+        "mwmed": 937.951,
+        "geracao_verificada_mwh": 105085.977,
+        "geracao_potencial_mwh": 127596.789,
+        "percentual_corte": 17.642
       },
       {
         "data": "2026-12-09",
         "fonte": "Eólica",
-        "mwh": 63605.088,
-        "mwmed": 2650.212,
-        "geracao_verificada_mwh": 136095.36,
-        "geracao_potencial_mwh": 199700.448,
-        "percentual_corte": 31.85
+        "mwh": 72824.288,
+        "mwmed": 3034.345,
+        "geracao_verificada_mwh": 135387.098,
+        "geracao_potencial_mwh": 208211.386,
+        "percentual_corte": 34.976
       },
       {
         "data": "2026-12-09",
         "fonte": "Solar",
-        "mwh": 16006.075,
-        "mwmed": 666.92,
-        "geracao_verificada_mwh": 95721.966,
-        "geracao_potencial_mwh": 111728.041,
-        "percentual_corte": 14.326
+        "mwh": 18179.299,
+        "mwmed": 757.471,
+        "geracao_verificada_mwh": 95594.268,
+        "geracao_potencial_mwh": 113773.567,
+        "percentual_corte": 15.978
       },
       {
         "data": "2026-12-10",
         "fonte": "Eólica",
-        "mwh": 17847.593,
-        "mwmed": 743.65,
-        "geracao_verificada_mwh": 81180.459,
-        "geracao_potencial_mwh": 99028.052,
-        "percentual_corte": 18.023
+        "mwh": 19073.125,
+        "mwmed": 794.714,
+        "geracao_verificada_mwh": 80854.945,
+        "geracao_potencial_mwh": 99928.07,
+        "percentual_corte": 19.087
       },
       {
         "data": "2026-12-10",
         "fonte": "Solar",
-        "mwh": 5852.44,
-        "mwmed": 243.852,
-        "geracao_verificada_mwh": 65014.505,
-        "geracao_potencial_mwh": 70866.945,
-        "percentual_corte": 8.258
+        "mwh": 6344.723,
+        "mwmed": 264.363,
+        "geracao_verificada_mwh": 65013.834,
+        "geracao_potencial_mwh": 71358.557,
+        "percentual_corte": 8.891
       }
     ],
     "cobertura_inicio": "2024-11-01",
@@ -56948,9 +56965,9 @@
           "data": "2026-12-10",
           "subsistema": "NE",
           "horas": 24,
-          "total": 223.694,
+          "total": 222.254,
           "merito": 0.0,
-          "inflexibilidade": 223.694,
+          "inflexibilidade": 222.254,
           "eletrica": 0.0,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -56965,10 +56982,10 @@
           "data": "2026-12-10",
           "subsistema": "N",
           "horas": 24,
-          "total": 2377.977,
-          "merito": 470.452,
-          "inflexibilidade": 1643.82,
-          "eletrica": 147.212,
+          "total": 2377.984,
+          "merito": 470.489,
+          "inflexibilidade": 1643.787,
+          "eletrica": 147.215,
           "gsub": 0.0,
           "gfom": 0.0,
           "reposicao": 0.0,
@@ -56981,10 +56998,10 @@
       ],
       "sin": {
         "subsistema": "SIN",
-        "total": 6243.351,
-        "merito": 486.048,
-        "inflexibilidade": 5343.996,
-        "eletrica": 189.344,
+        "total": 6241.918,
+        "merito": 486.085,
+        "inflexibilidade": 5342.523,
+        "eletrica": 189.347,
         "gsub": 0.0,
         "gfom": 0.0,
         "reposicao": 0.0,
@@ -67085,8 +67102,8 @@
             "horas": 24,
             "total": 3801.811,
             "merito": 0.13,
-            "inflexibilidade": 3776.946,
-            "eletrica": 24.736,
+            "inflexibilidade": 3770.392,
+            "eletrica": 31.289,
             "gsub": 0.0,
             "gfom": 0.0,
             "reposicao": 0.0,
@@ -67152,8 +67169,8 @@
           "subsistema": "SIN",
           "total": 7298.436,
           "merito": 572.364,
-          "inflexibilidade": 6675.225,
-          "eletrica": 50.848,
+          "inflexibilidade": 6668.671,
+          "eletrica": 57.401,
           "gsub": 0.0,
           "gfom": 0.0,
           "reposicao": 0.0,
@@ -67247,9 +67264,9 @@
             "data": "2026-12-02",
             "subsistema": "SE/CO",
             "horas": 24,
-            "total": 3912.587,
+            "total": 3914.027,
             "merito": 0.197,
-            "inflexibilidade": 3864.887,
+            "inflexibilidade": 3866.327,
             "eletrica": 9.247,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67314,9 +67331,9 @@
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 7489.783,
+          "total": 7491.223,
           "merito": 368.631,
-          "inflexibilidade": 6731.496,
+          "inflexibilidade": 6732.936,
           "eletrica": 179.873,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -67411,9 +67428,9 @@
             "data": "2026-12-03",
             "subsistema": "SE/CO",
             "horas": 24,
-            "total": 4737.796,
+            "total": 4739.218,
             "merito": 0.094,
-            "inflexibilidade": 4589.252,
+            "inflexibilidade": 4590.674,
             "eletrica": 0.0,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67462,9 +67479,9 @@
             "data": "2026-12-03",
             "subsistema": "N",
             "horas": 24,
-            "total": 2255.794,
-            "merito": 388.492,
-            "inflexibilidade": 1641.602,
+            "total": 2264.538,
+            "merito": 388.5,
+            "inflexibilidade": 1650.278,
             "eletrica": 45.113,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67472,15 +67489,15 @@
             "garantia": 0.0,
             "exportacao": 0.0,
             "reservapotencia": 0.0,
-            "unitcommitment": 180.587,
+            "unitcommitment": 180.647,
             "outros": 0.001
           }
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 8197.622,
-          "merito": 388.586,
-          "inflexibilidade": 7434.886,
+          "total": 8207.788,
+          "merito": 388.594,
+          "inflexibilidade": 7444.984,
           "eletrica": 45.113,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -67488,7 +67505,7 @@
           "garantia": 0.0,
           "exportacao": 0.0,
           "reservapotencia": 0.0,
-          "unitcommitment": 329.037,
+          "unitcommitment": 329.097,
           "outros": 0.001
         },
         "motivos": [
@@ -67575,9 +67592,9 @@
             "data": "2026-12-04",
             "subsistema": "SE/CO",
             "horas": 24,
-            "total": 4253.203,
+            "total": 4254.615,
             "merito": 0.595,
-            "inflexibilidade": 4104.289,
+            "inflexibilidade": 4105.701,
             "eletrica": 0.0,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67626,9 +67643,9 @@
             "data": "2026-12-04",
             "subsistema": "N",
             "horas": 24,
-            "total": 2256.546,
-            "merito": 367.754,
-            "inflexibilidade": 1688.91,
+            "total": 2257.903,
+            "merito": 367.756,
+            "inflexibilidade": 1690.211,
             "eletrica": 49.192,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67636,15 +67653,15 @@
             "garantia": 0.0,
             "exportacao": 0.0,
             "reservapotencia": 0.0,
-            "unitcommitment": 150.707,
+            "unitcommitment": 150.761,
             "outros": 0.0
           }
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 7552.633,
-          "merito": 368.349,
-          "inflexibilidade": 6836.083,
+          "total": 7555.402,
+          "merito": 368.351,
+          "inflexibilidade": 6838.796,
           "eletrica": 49.192,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -67652,7 +67669,7 @@
           "garantia": 0.0,
           "exportacao": 0.0,
           "reservapotencia": 0.0,
-          "unitcommitment": 299.026,
+          "unitcommitment": 299.08,
           "outros": 0.0
         },
         "motivos": [
@@ -67790,9 +67807,9 @@
             "data": "2026-12-05",
             "subsistema": "N",
             "horas": 24,
-            "total": 2175.103,
-            "merito": 473.728,
-            "inflexibilidade": 1638.397,
+            "total": 2176.883,
+            "merito": 474.463,
+            "inflexibilidade": 1639.441,
             "eletrica": 23.196,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67806,9 +67823,9 @@
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 6740.344,
-          "merito": 473.728,
-          "inflexibilidade": 6115.947,
+          "total": 6742.124,
+          "merito": 474.463,
+          "inflexibilidade": 6116.991,
           "eletrica": 23.196,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -67903,9 +67920,9 @@
             "data": "2026-12-06",
             "subsistema": "SE/CO",
             "horas": 24,
-            "total": 3249.254,
+            "total": 3250.846,
             "merito": 0.0,
-            "inflexibilidade": 3249.254,
+            "inflexibilidade": 3250.846,
             "eletrica": 0.0,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67954,9 +67971,9 @@
             "data": "2026-12-06",
             "subsistema": "N",
             "horas": 24,
-            "total": 2172.764,
-            "merito": 380.448,
-            "inflexibilidade": 1619.776,
+            "total": 2172.94,
+            "merito": 380.449,
+            "inflexibilidade": 1619.851,
             "eletrica": 31.931,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -67964,15 +67981,15 @@
             "garantia": 0.0,
             "exportacao": 0.0,
             "reservapotencia": 0.0,
-            "unitcommitment": 140.61,
+            "unitcommitment": 140.71,
             "outros": 0.0
           }
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 6392.988,
-          "merito": 380.448,
-          "inflexibilidade": 5840.0,
+          "total": 6394.756,
+          "merito": 380.449,
+          "inflexibilidade": 5841.667,
           "eletrica": 31.931,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -67980,7 +67997,7 @@
           "garantia": 0.0,
           "exportacao": 0.0,
           "reservapotencia": 0.0,
-          "unitcommitment": 140.61,
+          "unitcommitment": 140.71,
           "outros": 0.0
         },
         "motivos": [
@@ -68067,9 +68084,9 @@
             "data": "2026-12-07",
             "subsistema": "SE/CO",
             "horas": 24,
-            "total": 3208.163,
+            "total": 3209.515,
             "merito": 0.138,
-            "inflexibilidade": 3178.585,
+            "inflexibilidade": 3179.937,
             "eletrica": 12.336,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -68118,9 +68135,9 @@
             "data": "2026-12-07",
             "subsistema": "N",
             "horas": 24,
-            "total": 1936.714,
+            "total": 1937.486,
             "merito": 536.916,
-            "inflexibilidade": 1379.287,
+            "inflexibilidade": 1380.06,
             "eletrica": 6.472,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -68134,9 +68151,9 @@
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 6223.575,
+          "total": 6225.699,
           "merito": 537.054,
-          "inflexibilidade": 5636.57,
+          "inflexibilidade": 5638.695,
           "eletrica": 18.808,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -68231,9 +68248,9 @@
             "data": "2026-12-08",
             "subsistema": "SE/CO",
             "horas": 24,
-            "total": 3287.307,
+            "total": 3288.78,
             "merito": 0.209,
-            "inflexibilidade": 3138.533,
+            "inflexibilidade": 3140.005,
             "eletrica": 0.0,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -68282,9 +68299,9 @@
             "data": "2026-12-08",
             "subsistema": "N",
             "horas": 24,
-            "total": 1560.258,
-            "merito": 509.894,
-            "inflexibilidade": 1031.019,
+            "total": 1560.345,
+            "merito": 509.694,
+            "inflexibilidade": 1031.305,
             "eletrica": 4.116,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -68298,9 +68315,9 @@
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 5924.08,
-          "merito": 510.103,
-          "inflexibilidade": 5246.067,
+          "total": 5925.64,
+          "merito": 509.903,
+          "inflexibilidade": 5247.825,
           "eletrica": 4.116,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -68395,9 +68412,9 @@
             "data": "2026-12-09",
             "subsistema": "SE/CO",
             "horas": 24,
-            "total": 3028.077,
+            "total": 3029.451,
             "merito": 0.077,
-            "inflexibilidade": 2879.782,
+            "inflexibilidade": 2881.157,
             "eletrica": 0.0,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -68446,9 +68463,9 @@
             "data": "2026-12-09",
             "subsistema": "N",
             "horas": 24,
-            "total": 2161.373,
-            "merito": 560.392,
-            "inflexibilidade": 1530.247,
+            "total": 2165.286,
+            "merito": 562.621,
+            "inflexibilidade": 1531.93,
             "eletrica": 68.776,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -68462,9 +68479,9 @@
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 5992.943,
-          "merito": 560.469,
-          "inflexibilidade": 5213.522,
+          "total": 5998.23,
+          "merito": 562.698,
+          "inflexibilidade": 5216.58,
           "eletrica": 68.776,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -68593,9 +68610,9 @@
             "data": "2026-12-10",
             "subsistema": "NE",
             "horas": 24,
-            "total": 223.694,
+            "total": 222.254,
             "merito": 0.0,
-            "inflexibilidade": 223.694,
+            "inflexibilidade": 222.254,
             "eletrica": 0.0,
             "gsub": 0.0,
             "gfom": 0.0,
@@ -68610,10 +68627,10 @@
             "data": "2026-12-10",
             "subsistema": "N",
             "horas": 24,
-            "total": 2377.977,
-            "merito": 470.452,
-            "inflexibilidade": 1643.82,
-            "eletrica": 147.212,
+            "total": 2377.984,
+            "merito": 470.489,
+            "inflexibilidade": 1643.787,
+            "eletrica": 147.215,
             "gsub": 0.0,
             "gfom": 0.0,
             "reposicao": 0.0,
@@ -68626,10 +68643,10 @@
         ],
         "sin": {
           "subsistema": "SIN",
-          "total": 6243.351,
-          "merito": 486.048,
-          "inflexibilidade": 5343.996,
-          "eletrica": 189.344,
+          "total": 6241.918,
+          "merito": 486.085,
+          "inflexibilidade": 5342.523,
+          "eletrica": 189.347,
           "gsub": 0.0,
           "gfom": 0.0,
           "reposicao": 0.0,
@@ -68872,7 +68889,7 @@
   "demanda_ons": null,
   "panorama_insumos": {
     "ipdo_data": "2026-12-10",
-    "operacao_data": "2026-12-09",
+    "operacao_data": "2026-12-10",
     "balanco": [
       {
         "fonte": "Hidro Nacional",
@@ -68921,268 +68938,241 @@
       {
         "subsistema": "SIN",
         "variavel": "eolica",
-        "atual": 17760.95,
-        "anterior": 15884.72,
-        "variacao_mwm": 1876.2,
-        "variacao_pct": 11.8,
-        "data": "2026-12-09"
+        "atual": 14769.72,
+        "anterior": 17760.95,
+        "variacao_mwm": -2991.2,
+        "variacao_pct": -16.8,
+        "data": "2026-12-10"
+      },
+      {
+        "subsistema": "NE",
+        "variavel": "eolica",
+        "atual": 13478.18,
+        "anterior": 16248.35,
+        "variacao_mwm": -2770.2,
+        "variacao_pct": -17.0,
+        "data": "2026-12-10"
       },
       {
         "subsistema": "SE/CO",
-        "variavel": "carga",
-        "atual": 50904.15,
-        "anterior": 49157.75,
-        "variacao_mwm": 1746.4,
-        "variacao_pct": 3.6,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "SUL",
-        "variavel": "solar",
-        "atual": 1645.02,
-        "anterior": 2996.09,
-        "variacao_mwm": -1351.1,
-        "variacao_pct": -45.1,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "NE",
-        "variavel": "eolica",
-        "atual": 16248.35,
-        "anterior": 14984.07,
-        "variacao_mwm": 1264.3,
-        "variacao_pct": 8.4,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "SUL",
-        "variavel": "carga",
-        "atual": 16767.44,
-        "anterior": 17605.31,
-        "variacao_mwm": -837.9,
-        "variacao_pct": -4.8,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "N",
-        "variavel": "termica",
-        "atual": 2350.13,
-        "anterior": 1755.0,
-        "variacao_mwm": 595.1,
-        "variacao_pct": 33.9,
-        "data": "2026-12-09"
-      },
-      {
-        "subsistema": "SUL",
-        "variavel": "eolica",
-        "atual": 1034.73,
-        "anterior": 558.82,
-        "variacao_mwm": 475.9,
-        "variacao_pct": 85.2,
-        "data": "2026-12-09"
+        "variavel": "hidraulica",
+        "atual": 30669.72,
+        "anterior": 27993.74,
+        "variacao_mwm": 2676.0,
+        "variacao_pct": 9.6,
+        "data": "2026-12-10"
       },
       {
         "subsistema": "NE",
         "variavel": "solar",
-        "atual": 6285.15,
-        "anterior": 5818.62,
-        "variacao_mwm": 466.5,
-        "variacao_pct": 8.0,
-        "data": "2026-12-09"
+        "atual": 5753.34,
+        "anterior": 6285.15,
+        "variacao_mwm": -531.8,
+        "variacao_pct": -8.5,
+        "data": "2026-12-10"
+      },
+      {
+        "subsistema": "SUL",
+        "variavel": "solar",
+        "atual": 2176.47,
+        "anterior": 1645.02,
+        "variacao_mwm": 531.4,
+        "variacao_pct": 32.3,
+        "data": "2026-12-10"
       }
     ],
     "perfil_carga_liquida": [
       {
-        "datahora": "2026-12-09T00:00:00",
-        "carga_mw": 87303.12,
-        "eolica_mw": 24041.32,
+        "datahora": "2026-12-10T00:00:00",
+        "carga_mw": 86513.6,
+        "eolica_mw": 21515.59,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 63261.8,
-        "pct_carga_liquida": 72.462
+        "carga_liquida_proxy_mw": 64998.01,
+        "pct_carga_liquida": 75.13
       },
       {
-        "datahora": "2026-12-09T01:00:00",
-        "carga_mw": 83180.95,
-        "eolica_mw": 23712.15,
+        "datahora": "2026-12-10T01:00:00",
+        "carga_mw": 82891.85,
+        "eolica_mw": 20278.62,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 59468.8,
-        "pct_carga_liquida": 71.493
+        "carga_liquida_proxy_mw": 62613.23,
+        "pct_carga_liquida": 75.536
       },
       {
-        "datahora": "2026-12-09T02:00:00",
-        "carga_mw": 80303.79,
-        "eolica_mw": 22665.51,
+        "datahora": "2026-12-10T02:00:00",
+        "carga_mw": 80587.41,
+        "eolica_mw": 18635.32,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 57638.28,
-        "pct_carga_liquida": 71.775
+        "carga_liquida_proxy_mw": 61952.09,
+        "pct_carga_liquida": 76.876
       },
       {
-        "datahora": "2026-12-09T03:00:00",
-        "carga_mw": 78611.94,
-        "eolica_mw": 21421.99,
+        "datahora": "2026-12-10T03:00:00",
+        "carga_mw": 79326.17,
+        "eolica_mw": 18323.09,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 57189.95,
-        "pct_carga_liquida": 72.75
+        "carga_liquida_proxy_mw": 61003.08,
+        "pct_carga_liquida": 76.902
       },
       {
-        "datahora": "2026-12-09T04:00:00",
-        "carga_mw": 78130.64,
-        "eolica_mw": 20988.0,
-        "solar_mw": 13.85,
-        "carga_liquida_proxy_mw": 57128.79,
-        "pct_carga_liquida": 73.12
+        "datahora": "2026-12-10T04:00:00",
+        "carga_mw": 78958.42,
+        "eolica_mw": 18312.92,
+        "solar_mw": 16.38,
+        "carga_liquida_proxy_mw": 60629.12,
+        "pct_carga_liquida": 76.786
       },
       {
-        "datahora": "2026-12-09T05:00:00",
-        "carga_mw": 78795.47,
-        "eolica_mw": 20859.59,
-        "solar_mw": 2272.32,
-        "carga_liquida_proxy_mw": 55663.56,
-        "pct_carga_liquida": 70.643
+        "datahora": "2026-12-10T05:00:00",
+        "carga_mw": 80011.37,
+        "eolica_mw": 18035.19,
+        "solar_mw": 1975.9,
+        "carga_liquida_proxy_mw": 60000.28,
+        "pct_carga_liquida": 74.99
       },
       {
-        "datahora": "2026-12-09T06:00:00",
-        "carga_mw": 82708.28,
-        "eolica_mw": 19486.17,
-        "solar_mw": 14544.77,
-        "carga_liquida_proxy_mw": 48677.34,
-        "pct_carga_liquida": 58.854
+        "datahora": "2026-12-10T06:00:00",
+        "carga_mw": 83806.98,
+        "eolica_mw": 16387.23,
+        "solar_mw": 13220.46,
+        "carga_liquida_proxy_mw": 54199.29,
+        "pct_carga_liquida": 64.672
       },
       {
-        "datahora": "2026-12-09T07:00:00",
-        "carga_mw": 89379.24,
-        "eolica_mw": 17344.83,
-        "solar_mw": 26401.13,
-        "carga_liquida_proxy_mw": 45633.28,
-        "pct_carga_liquida": 51.056
+        "datahora": "2026-12-10T07:00:00",
+        "carga_mw": 90578.83,
+        "eolica_mw": 14789.48,
+        "solar_mw": 24606.96,
+        "carga_liquida_proxy_mw": 51182.39,
+        "pct_carga_liquida": 56.506
       },
       {
-        "datahora": "2026-12-09T08:00:00",
-        "carga_mw": 94980.0,
-        "eolica_mw": 15136.85,
-        "solar_mw": 36802.4,
-        "carga_liquida_proxy_mw": 43040.75,
-        "pct_carga_liquida": 45.316
+        "datahora": "2026-12-10T08:00:00",
+        "carga_mw": 95852.06,
+        "eolica_mw": 12315.33,
+        "solar_mw": 34240.16,
+        "carga_liquida_proxy_mw": 49296.57,
+        "pct_carga_liquida": 51.43
       },
       {
-        "datahora": "2026-12-09T09:00:00",
-        "carga_mw": 98171.28,
-        "eolica_mw": 13739.85,
-        "solar_mw": 41540.76,
-        "carga_liquida_proxy_mw": 42890.67,
-        "pct_carga_liquida": 43.69
+        "datahora": "2026-12-10T09:00:00",
+        "carga_mw": 99042.85,
+        "eolica_mw": 10997.68,
+        "solar_mw": 41256.11,
+        "carga_liquida_proxy_mw": 46789.06,
+        "pct_carga_liquida": 47.241
       },
       {
-        "datahora": "2026-12-09T10:00:00",
-        "carga_mw": 102424.07,
-        "eolica_mw": 11402.75,
-        "solar_mw": 47240.64,
-        "carga_liquida_proxy_mw": 43780.68,
-        "pct_carga_liquida": 42.745
+        "datahora": "2026-12-10T10:00:00",
+        "carga_mw": 102210.17,
+        "eolica_mw": 10402.68,
+        "solar_mw": 47167.48,
+        "carga_liquida_proxy_mw": 44640.01,
+        "pct_carga_liquida": 43.675
       },
       {
-        "datahora": "2026-12-09T11:00:00",
-        "carga_mw": 105313.79,
-        "eolica_mw": 10700.4,
-        "solar_mw": 50513.63,
-        "carga_liquida_proxy_mw": 44099.76,
-        "pct_carga_liquida": 41.875
+        "datahora": "2026-12-10T11:00:00",
+        "carga_mw": 103564.2,
+        "eolica_mw": 9089.15,
+        "solar_mw": 50724.9,
+        "carga_liquida_proxy_mw": 43750.15,
+        "pct_carga_liquida": 42.244
       },
       {
-        "datahora": "2026-12-09T12:00:00",
-        "carga_mw": 103409.22,
-        "eolica_mw": 10032.7,
-        "solar_mw": 49807.73,
-        "carga_liquida_proxy_mw": 43568.79,
-        "pct_carga_liquida": 42.132
+        "datahora": "2026-12-10T12:00:00",
+        "carga_mw": 102311.68,
+        "eolica_mw": 7300.02,
+        "solar_mw": 51387.15,
+        "carga_liquida_proxy_mw": 43624.51,
+        "pct_carga_liquida": 42.639
       },
       {
-        "datahora": "2026-12-09T13:00:00",
-        "carga_mw": 104333.95,
-        "eolica_mw": 11327.15,
-        "solar_mw": 46074.73,
-        "carga_liquida_proxy_mw": 46932.07,
-        "pct_carga_liquida": 44.983
+        "datahora": "2026-12-10T13:00:00",
+        "carga_mw": 104467.82,
+        "eolica_mw": 8453.4,
+        "solar_mw": 49362.42,
+        "carga_liquida_proxy_mw": 46652.0,
+        "pct_carga_liquida": 44.657
       },
       {
-        "datahora": "2026-12-09T14:00:00",
-        "carga_mw": 104295.35,
-        "eolica_mw": 12384.12,
-        "solar_mw": 39664.27,
-        "carga_liquida_proxy_mw": 52246.96,
-        "pct_carga_liquida": 50.095
+        "datahora": "2026-12-10T14:00:00",
+        "carga_mw": 104820.43,
+        "eolica_mw": 9092.01,
+        "solar_mw": 43451.72,
+        "carga_liquida_proxy_mw": 52276.7,
+        "pct_carga_liquida": 49.873
       },
       {
-        "datahora": "2026-12-09T15:00:00",
-        "carga_mw": 103164.67,
-        "eolica_mw": 12889.58,
-        "solar_mw": 32204.74,
-        "carga_liquida_proxy_mw": 58070.35,
-        "pct_carga_liquida": 56.289
+        "datahora": "2026-12-10T15:00:00",
+        "carga_mw": 104174.34,
+        "eolica_mw": 10036.3,
+        "solar_mw": 35349.92,
+        "carga_liquida_proxy_mw": 58788.12,
+        "pct_carga_liquida": 56.432
       },
       {
-        "datahora": "2026-12-09T16:00:00",
-        "carga_mw": 101703.95,
-        "eolica_mw": 14489.94,
-        "solar_mw": 19346.27,
-        "carga_liquida_proxy_mw": 67867.74,
-        "pct_carga_liquida": 66.731
+        "datahora": "2026-12-10T16:00:00",
+        "carga_mw": 102987.45,
+        "eolica_mw": 11644.91,
+        "solar_mw": 22404.84,
+        "carga_liquida_proxy_mw": 68937.7,
+        "pct_carga_liquida": 66.938
       },
       {
-        "datahora": "2026-12-09T17:00:00",
-        "carga_mw": 97969.48,
-        "eolica_mw": 17159.51,
-        "solar_mw": 5675.48,
-        "carga_liquida_proxy_mw": 75134.49,
-        "pct_carga_liquida": 76.692
+        "datahora": "2026-12-10T17:00:00",
+        "carga_mw": 99311.22,
+        "eolica_mw": 13441.06,
+        "solar_mw": 8261.76,
+        "carga_liquida_proxy_mw": 77608.4,
+        "pct_carga_liquida": 78.147
       },
       {
-        "datahora": "2026-12-09T18:00:00",
-        "carga_mw": 98037.09,
-        "eolica_mw": 18236.4,
-        "solar_mw": 430.0,
-        "carga_liquida_proxy_mw": 79370.69,
-        "pct_carga_liquida": 80.96
+        "datahora": "2026-12-10T18:00:00",
+        "carga_mw": 99181.95,
+        "eolica_mw": 15414.65,
+        "solar_mw": 1221.09,
+        "carga_liquida_proxy_mw": 82546.21,
+        "pct_carga_liquida": 83.227
       },
       {
-        "datahora": "2026-12-09T19:00:00",
-        "carga_mw": 100638.66,
-        "eolica_mw": 19796.56,
-        "solar_mw": 18.35,
-        "carga_liquida_proxy_mw": 80823.75,
-        "pct_carga_liquida": 80.311
+        "datahora": "2026-12-10T19:00:00",
+        "carga_mw": 102330.88,
+        "eolica_mw": 17575.85,
+        "solar_mw": 419.44,
+        "carga_liquida_proxy_mw": 84335.59,
+        "pct_carga_liquida": 82.415
       },
       {
-        "datahora": "2026-12-09T20:00:00",
-        "carga_mw": 100146.58,
-        "eolica_mw": 20840.54,
+        "datahora": "2026-12-10T20:00:00",
+        "carga_mw": 101989.32,
+        "eolica_mw": 18304.93,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 79306.04,
-        "pct_carga_liquida": 79.19
+        "carga_liquida_proxy_mw": 83684.39,
+        "pct_carga_liquida": 82.052
       },
       {
-        "datahora": "2026-12-09T21:00:00",
-        "carga_mw": 99611.94,
-        "eolica_mw": 22347.02,
+        "datahora": "2026-12-10T21:00:00",
+        "carga_mw": 101699.3,
+        "eolica_mw": 18162.02,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 77264.92,
-        "pct_carga_liquida": 77.566
+        "carga_liquida_proxy_mw": 83537.28,
+        "pct_carga_liquida": 82.141
       },
       {
-        "datahora": "2026-12-09T22:00:00",
-        "carga_mw": 96364.37,
-        "eolica_mw": 22768.79,
+        "datahora": "2026-12-10T22:00:00",
+        "carga_mw": 98914.07,
+        "eolica_mw": 18254.64,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 73595.58,
-        "pct_carga_liquida": 76.372
+        "carga_liquida_proxy_mw": 80659.43,
+        "pct_carga_liquida": 81.545
       },
       {
-        "datahora": "2026-12-09T23:00:00",
-        "carga_mw": 91573.22,
-        "eolica_mw": 22491.06,
+        "datahora": "2026-12-10T23:00:00",
+        "carga_mw": 94624.65,
+        "eolica_mw": 17711.12,
         "solar_mw": 0.0,
-        "carga_liquida_proxy_mw": 69082.16,
-        "pct_carga_liquida": 75.439
+        "carga_liquida_proxy_mw": 76913.53,
+        "pct_carga_liquida": 81.283
       }
     ],
     "termicas_por_motivo": {
@@ -69226,9 +69216,9 @@
           "data": "2026-12-10",
           "subsistema": "NE",
           "horas": 24,
-          "total": 223.694,
+          "total": 222.254,
           "merito": 0.0,
-          "inflexibilidade": 223.694,
+          "inflexibilidade": 222.254,
           "eletrica": 0.0,
           "gsub": 0.0,
           "gfom": 0.0,
@@ -69243,10 +69233,10 @@
           "data": "2026-12-10",
           "subsistema": "N",
           "horas": 24,
-          "total": 2377.977,
-          "merito": 470.452,
-          "inflexibilidade": 1643.82,
-          "eletrica": 147.212,
+          "total": 2377.984,
+          "merito": 470.489,
+          "inflexibilidade": 1643.787,
+          "eletrica": 147.215,
           "gsub": 0.0,
           "gfom": 0.0,
           "reposicao": 0.0,
@@ -69259,10 +69249,10 @@
       ],
       "sin": {
         "subsistema": "SIN",
-        "total": 6243.351,
-        "merito": 486.048,
-        "inflexibilidade": 5343.996,
-        "eletrica": 189.344,
+        "total": 6241.918,
+        "merito": 486.085,
+        "inflexibilidade": 5342.523,
+        "eletrica": 189.347,
         "gsub": 0.0,
         "gfom": 0.0,
         "reposicao": 0.0,
@@ -69349,7 +69339,7 @@
       "cobertura_horaria_minima": 24,
       "metodo": "media horaria verificada das usinas por subsistema; classes exclusivas sem dupla contagem"
     },
-    "carga_liquida_proxy": 59239.05,
+    "carga_liquida_proxy": 62525.71,
     "demanda_maxima": {
       "verificada_mw": null,
       "recorde_mw": null,
@@ -69883,20 +69873,20 @@
       {
         "data": "2026-12-03",
         "fonte": "Eólica",
-        "mwh": 27809.489,
-        "mwmed": 1158.729,
-        "geracao_verificada_mwh": 57854.568,
-        "geracao_potencial_mwh": 85664.057,
-        "percentual_corte": 32.463
+        "mwh": 28599.169,
+        "mwmed": 1191.632,
+        "geracao_verificada_mwh": 57815.578,
+        "geracao_potencial_mwh": 86414.747,
+        "percentual_corte": 33.095
       },
       {
         "data": "2026-12-03",
         "fonte": "Solar",
-        "mwh": 9731.638,
-        "mwmed": 405.485,
-        "geracao_verificada_mwh": 91245.71,
-        "geracao_potencial_mwh": 100977.348,
-        "percentual_corte": 9.637
+        "mwh": 10860.624,
+        "mwmed": 452.526,
+        "geracao_verificada_mwh": 91062.785,
+        "geracao_potencial_mwh": 101923.409,
+        "percentual_corte": 10.656
       },
       {
         "data": "2026-12-04",
@@ -69955,74 +69945,74 @@
       {
         "data": "2026-12-07",
         "fonte": "Eólica",
-        "mwh": 42789.11,
-        "mwmed": 1782.88,
-        "geracao_verificada_mwh": 121313.339,
-        "geracao_potencial_mwh": 164102.449,
-        "percentual_corte": 26.075
+        "mwh": 43748.553,
+        "mwmed": 1822.856,
+        "geracao_verificada_mwh": 120944.399,
+        "geracao_potencial_mwh": 164692.952,
+        "percentual_corte": 26.564
       },
       {
         "data": "2026-12-07",
         "fonte": "Solar",
-        "mwh": 28084.521,
-        "mwmed": 1170.188,
-        "geracao_verificada_mwh": 89835.118,
-        "geracao_potencial_mwh": 117919.639,
-        "percentual_corte": 23.817
+        "mwh": 31054.699,
+        "mwmed": 1293.946,
+        "geracao_verificada_mwh": 89859.323,
+        "geracao_potencial_mwh": 120914.022,
+        "percentual_corte": 25.683
       },
       {
         "data": "2026-12-08",
         "fonte": "Eólica",
-        "mwh": 66633.187,
-        "mwmed": 2776.383,
-        "geracao_verificada_mwh": 115723.021,
-        "geracao_potencial_mwh": 182356.208,
-        "percentual_corte": 36.54
+        "mwh": 69330.77,
+        "mwmed": 2888.782,
+        "geracao_verificada_mwh": 114302.326,
+        "geracao_potencial_mwh": 183633.096,
+        "percentual_corte": 37.755
       },
       {
         "data": "2026-12-08",
         "fonte": "Solar",
-        "mwh": 20083.596,
-        "mwmed": 836.817,
-        "geracao_verificada_mwh": 104701.261,
-        "geracao_potencial_mwh": 124784.857,
-        "percentual_corte": 16.095
+        "mwh": 22510.812,
+        "mwmed": 937.951,
+        "geracao_verificada_mwh": 105085.977,
+        "geracao_potencial_mwh": 127596.789,
+        "percentual_corte": 17.642
       },
       {
         "data": "2026-12-09",
         "fonte": "Eólica",
-        "mwh": 63605.088,
-        "mwmed": 2650.212,
-        "geracao_verificada_mwh": 136095.36,
-        "geracao_potencial_mwh": 199700.448,
-        "percentual_corte": 31.85
+        "mwh": 72824.288,
+        "mwmed": 3034.345,
+        "geracao_verificada_mwh": 135387.098,
+        "geracao_potencial_mwh": 208211.386,
+        "percentual_corte": 34.976
       },
       {
         "data": "2026-12-09",
         "fonte": "Solar",
-        "mwh": 16006.075,
-        "mwmed": 666.92,
-        "geracao_verificada_mwh": 95721.966,
-        "geracao_potencial_mwh": 111728.041,
-        "percentual_corte": 14.326
+        "mwh": 18179.299,
+        "mwmed": 757.471,
+        "geracao_verificada_mwh": 95594.268,
+        "geracao_potencial_mwh": 113773.567,
+        "percentual_corte": 15.978
       },
       {
         "data": "2026-12-10",
         "fonte": "Eólica",
-        "mwh": 17847.593,
-        "mwmed": 743.65,
-        "geracao_verificada_mwh": 81180.459,
-        "geracao_potencial_mwh": 99028.052,
-        "percentual_corte": 18.023
+        "mwh": 19073.125,
+        "mwmed": 794.714,
+        "geracao_verificada_mwh": 80854.945,
+        "geracao_potencial_mwh": 99928.07,
+        "percentual_corte": 19.087
       },
       {
         "data": "2026-12-10",
         "fonte": "Solar",
-        "mwh": 5852.44,
-        "mwmed": 243.852,
-        "geracao_verificada_mwh": 65014.505,
-        "geracao_potencial_mwh": 70866.945,
-        "percentual_corte": 8.258
+        "mwh": 6344.723,
+        "mwmed": 264.363,
+        "geracao_verificada_mwh": 65013.834,
+        "geracao_potencial_mwh": 71358.557,
+        "percentual_corte": 8.891
       }
     ],
     "alertas_vazoes": [
