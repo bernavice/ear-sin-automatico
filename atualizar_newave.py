@@ -468,6 +468,18 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 .percentile-gradient{width:112px;height:10px;border-radius:3px;background:linear-gradient(90deg,#c4e8d7,#f8fafc,#f6c6c6)}
 .monthly-controls{padding-top:10px}.monthly-controls select{min-width:110px}
 
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:10px 14px 14px}
+.metric-box{border:1px solid var(--borda);border-radius:12px;background:#f9fbfc;overflow:hidden}
+.metric-box h3{margin:0;padding:11px 14px;background:#f2f7f7;color:#1f4d53;font-size:14px}
+.metric-box .mini-note{padding:8px 14px 0;color:#6b7c8d;font-size:10px}
+.metric-table-wrap{padding:8px 12px 12px;overflow:auto}
+.metric-table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
+.metric-table th,.metric-table td{padding:7px 6px;border-bottom:1px solid #e3eaf0;white-space:nowrap}
+.metric-table th{text-align:right;color:#687586;background:#fbfcfd}
+.metric-table th:first-child,.metric-table td:first-child{text-align:left}
+.metric-table tr:last-child td,.metric-table tr:last-child th{border-bottom:0}
+.metric-table tbody tr.total-row td,.metric-table tbody tr.total-row th{font-weight:700;color:#007E80;background:#f3fbfa}
+
 </style></head><body><main>
 <section class="section"><div class="bar">Projeções Newave — Resumo</div>
 <div class="info"><div class="pill"><small>Referência do estudo</small><b id="refnewave"></b></div>
@@ -490,6 +502,16 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 <section class="section"><div class="bar">GSF — Boxplot anual</div><div id="box-gsf" class="chart"></div></section>
 <section class="section"><div class="bar">Armazenamento do SIN — Boxplot de setembro</div><div id="box-ear" class="chart"></div>
 <div class="caveat">EAR: os valores das distribuições correspondem a setembro de cada ano (último mês do período seco de SE/CO). Para o ano já realizado, todos os cenários coincidem com o valor observado.</div></section>
+<section class="section" id="sec-metric-tables"><div class="bar">Tabelas mensais e consolidação anual — preços e GSF</div>
+<div class="toolbar"><label for="metrics-year">Ano</label><select id="metrics-year"></select><span>Valores mensais do painel para o ano selecionado e respectiva consolidação anual.</span></div>
+<div class="metrics-grid">
+<div class="metric-box"><h3>SE/CO</h3><div class="metric-table-wrap"><table class="metric-table" id="table-seco"></table></div></div>
+<div class="metric-box"><h3>Sul</h3><div class="metric-table-wrap"><table class="metric-table" id="table-sul"></table></div></div>
+<div class="metric-box"><h3>Nordeste</h3><div class="metric-table-wrap"><table class="metric-table" id="table-ne"></table></div></div>
+<div class="metric-box"><h3>Norte</h3><div class="metric-table-wrap"><table class="metric-table" id="table-norte"></table></div></div>
+<div class="metric-box"><h3>GSF</h3><div class="mini-note">Média, CVaR 95% e EPaR 95%</div><div class="metric-table-wrap"><table class="metric-table" id="table-gsf"></table></div></div>
+</div>
+<div class="caveat">Preços em R$/MWh. GSF em %. O consolidado anual corresponde ao mesmo critério utilizado nos gráficos: média anual por série para preços e GSF, a partir dos meses disponíveis no horizonte do ano selecionado.</div></section>
 <section class="section" id="sec-descolamento"><div class="bar">Descolamento anual de preços entre submercados</div>
 <div class="desc">Média anual de cada série, pareada pelo identificador do cenário. Diferença com sinal: Submercado 1 − Submercado 2. Selecione um card de ano para explorar todas as séries.</div>
 <div class="spread-controls">
@@ -632,17 +654,22 @@ function markSpread(){
 function drawMonthly(){
  const st=spreadState(),d=st.years[String(spreadYear)],i=D.descolamento.ids.indexOf(spreadSelected);
  const cols=D.periodos.map((p,j)=>p.ano===spreadYear?j:-1).filter(j=>j>=0);
- const labels=cols.map(j=>meses[D.periodos[j].mes-1]).concat('Ano');
+ const monthLabels=cols.map(j=>meses[D.periodos[j].mes-1]);
+ const labels=monthLabels.concat('Ano');
  const old=document.getElementById('spread-prices').data||[];
- const visibility=Object.fromEntries(old.map(t=>[t.name,t.visible??true]));
- const traces=spreadSubs.map(k=>{
+ const visibility=Object.fromEntries(old.filter(t=>t.showlegend!==false).map(t=>[t.name,t.visible??true]));
+ const traces=[];
+ spreadSubs.forEach(k=>{
   const values=cols.map(j=>{const p=D.periodos[j],key=`${p.ano}-${String(p.mes).padStart(2,'0')}`;
    const r=st.base==='consolidada'?D.descolamento.mensais_realizados?.[key]:null;
    return r?r[k]:D.descolamento.mensais_originais[k][i]?.[j]??null;});
-  const y=values.concat(d.precos[k][i]??null);
-  return {type:'scatter',mode:'lines+markers',name:spreadNames[k],x:labels,y,connectgaps:false,visible:visibility[spreadNames[k]]??true,line:{color:cores[k],width:2.3},marker:{color:cores[k],size:labels.map((_,j)=>j===labels.length-1?10:5),symbol:labels.map((_,j)=>j===labels.length-1?'diamond':'circle')},hovertemplate:`${spreadNames[k]} · Série ${spreadSelected}<br>%{x}: %{y:.2f} R$/MWh<extra></extra>`};
+  const annual=d.precos[k][i]??null;
+  const name=spreadNames[k];
+  const vis=visibility[name]??true;
+  traces.push({type:'scatter',mode:'lines+markers',name,x:monthLabels,y:values,connectgaps:false,visible:vis,legendgroup:name,line:{color:cores[k],width:2.8,shape:'spline',smoothing:1},marker:{color:cores[k],size:9,symbol:'circle'},hovertemplate:`${name} · Série ${spreadSelected}<br>%{x}: %{y:.2f} R$/MWh<extra></extra>`});
+  traces.push({type:'scatter',mode:'markers',name,showlegend:false,x:['Ano'],y:[annual],connectgaps:false,visible:vis,legendgroup:name,marker:{color:cores[k],size:15,symbol:'diamond'},hovertemplate:`${name} · Série ${spreadSelected}<br>Consolidado anual: %{y:.2f} R$/MWh<extra></extra>`});
  });
- const lay=graphLayout('Preço (R$/MWh)');lay.margin.b=85;lay.xaxis={...lay.xaxis,title:{text:'Mês / Consolidado anual'},type:'category',categoryorder:'array',categoryarray:labels};lay.legend={...lay.legend,y:-.19};lay.uirevision='spread-monthly';
+ const lay=graphLayout('Preço (R$/MWh)');lay.margin.b=85;lay.xaxis={...lay.xaxis,title:{text:'Mês / Consolidado anual'},type:'category',categoryorder:'array',categoryarray:labels};lay.legend={...lay.legend,y:-.19,groupclick:'togglegroup'};lay.uirevision='spread-monthly';
  document.getElementById('spread-price-title').textContent=`${spreadYear} · Série ${spreadSelected} · ${d.meses.length===12?'12 meses':d.meses.length+' meses (parcial)'}`;
  document.getElementById('spread-month-base').textContent=st.base==='original'?'Planilha original (Newave)':'Consolidada (realizado + projeção)';
  Plotly.react('spread-prices',traces,lay,config).then(ajustarAltura);
@@ -655,6 +682,40 @@ function exportSpread(){
  const url=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'}));
  const a=document.createElement('a');a.href=url;a.download=`newave_descolamento_${spreadYear}_${st.s1.replace('/','-')}_${st.s2.replace('/','-')}_${st.base}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+function metricsMonthRows(year){
+ const cols=D.periodos.map((p,j)=>p.ano===year?j:-1).filter(j=>j>=0);
+ return cols.map(j=>({label:meses[D.periodos[j].mes-1],idx:j}));
+}
+function renderPriceMetricTable(tableId,serie,year){
+ const rows=metricsMonthRows(year);
+ const body=rows.map(r=>`<tr><th scope="row">${r.label}</th><td>${fmt(D.mensal[serie][r.idx]?.media)}</td></tr>`).join('')+
+  `<tr class="total-row"><th scope="row">Ano</th><td>${fmt(D.anual[serie]?.[String(year)]?.media)}</td></tr>`;
+ document.getElementById(tableId).innerHTML=`<thead><tr><th scope="col">Período</th><th scope="col">Preço</th></tr></thead><tbody>${body}</tbody>`;
+}
+function renderGSFMetricTable(year){
+ const rows=metricsMonthRows(year);
+ const body=rows.map(r=>{const v=D.mensal.GSF[r.idx]||{}; return `<tr><th scope="row">${r.label}</th><td>${fmt(v.media)}</td><td>${fmt(v.cvar)}</td><td>${fmt(v.epar)}</td></tr>`;}).join('')+
+  (()=>{const a=D.anual.GSF?.[String(year)]||{}; return `<tr class="total-row"><th scope="row">Ano</th><td>${fmt(a.media)}</td><td>${fmt(a.cvar)}</td><td>${fmt(a.epar)}</td></tr>`;})();
+ document.getElementById('table-gsf').innerHTML=`<thead><tr><th scope="col">Período</th><th scope="col">Média</th><th scope="col">CVaR 95%</th><th scope="col">EPaR 95%</th></tr></thead><tbody>${body}</tbody>`;
+}
+function renderMetricTables(){
+ const year=Number(document.getElementById('metrics-year').value);
+ renderPriceMetricTable('table-seco','SE/CO',year);
+ renderPriceMetricTable('table-sul','Sul',year);
+ renderPriceMetricTable('table-ne','Nordeste',year);
+ renderPriceMetricTable('table-norte','Norte',year);
+ renderGSFMetricTable(year);
+}
+function initMetricTables(){
+ const sel=document.getElementById('metrics-year');
+ if(!sel)return;
+ sel.innerHTML=D.anos.map(y=>`<option value="${y}">${y}</option>`).join('');
+ sel.value=String(D.anos.includes(2027)?2027:D.anos.at(-1));
+ sel.addEventListener('change',renderMetricTables);
+ renderMetricTables();
+}
+
 function initSpread(){
  if(!D.descolamento)return;
  ['spread-sub1','spread-sub2'].forEach(id=>{document.getElementById(id).innerHTML=spreadSubs.map(s=>`<option value="${s}">${spreadNames[s]}</option>`).join('');});
@@ -670,7 +731,7 @@ function initSpread(){
  renderSpreadCards();renderPercentiles();drawSpread();
 }
 
-renderCards();populate();drawPrices();drawGSF();drawEAR();drawBox('box-se','SE/CO',cores['SE/CO']);drawBox('box-sul','Sul',cores['Sul']);drawBox('box-ne','Nordeste',cores['Nordeste']);drawBox('box-n','Norte',cores['Norte']);drawBox('box-gsf','GSF','#64748B');drawBox('box-ear','EAR SIN','#64748B');initSpread();
+renderCards();populate();drawPrices();drawGSF();drawEAR();drawBox('box-se','SE/CO',cores['SE/CO']);drawBox('box-sul','Sul',cores['Sul']);drawBox('box-ne','Nordeste',cores['Nordeste']);drawBox('box-n','Norte',cores['Norte']);drawBox('box-gsf','GSF','#64748B');drawBox('box-ear','EAR SIN','#64748B');initMetricTables();initSpread();
 function ajustarAltura(){if(window.parent!==window)window.parent.postMessage({tipo:'altura-painel-ons',id:'newave',altura:document.body.scrollHeight+24},'*');}
 window.addEventListener('load',ajustarAltura);window.addEventListener('resize',()=>{ajustarAltura();document.querySelectorAll('.js-plotly-plot').forEach(x=>Plotly.Plots.resize(x))});
 if(window.ResizeObserver)new ResizeObserver(ajustarAltura).observe(document.body);
