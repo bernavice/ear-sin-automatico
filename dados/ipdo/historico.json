@@ -3804,5 +3804,222 @@
       "novo_recorde": false,
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     }
+  },
+  {
+    "data": "2026-12-10",
+    "origem": "pdf-ons",
+    "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/IPDO-10-12-2026.pdf",
+    "balanco": [
+      {
+        "fonte": "Hidro Nacional",
+        "programado": 47816,
+        "verificado": 46519
+      },
+      {
+        "fonte": "Itaipu Binacional",
+        "programado": 7409,
+        "verificado": 7550
+      },
+      {
+        "fonte": "Termo Nuclear",
+        "programado": 1350,
+        "verificado": 1356
+      },
+      {
+        "fonte": "Termo Convencional",
+        "programado": 7484,
+        "verificado": 7324
+      },
+      {
+        "fonte": "Eólica",
+        "programado": 14820,
+        "verificado": 14828
+      },
+      {
+        "fonte": "Solar",
+        "programado": 17540,
+        "verificado": 17946
+      },
+      {
+        "fonte": "Total SIN",
+        "programado": 96419,
+        "verificado": 95523
+      },
+      {
+        "fonte": "Carga",
+        "programado": 96419,
+        "verificado": 95523
+      }
+    ],
+    "reservatorios": [
+      {
+        "subsistema": "SIN",
+        "ear": 61.2
+      },
+      {
+        "subsistema": "SUL",
+        "ear": 84.8
+      },
+      {
+        "subsistema": "SE/CO",
+        "ear": 60.4
+      },
+      {
+        "subsistema": "N",
+        "ear": 47.3
+      },
+      {
+        "subsistema": "NE",
+        "ear": 59.3
+      }
+    ],
+    "destaques": [],
+    "restricoes": [],
+    "ocorrencias": [],
+    "status_destaques": "Não foi possível recuperar destaques completos; consulte a seção 4 do PDF.",
+    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
+    "diagnostico_texto": {
+      "secao4_encontrada": true,
+      "paginas": [
+        3,
+        4
+      ],
+      "subsecoes_detectadas": [],
+      "destaques_extraidos": 0,
+      "restricoes_extraidas": 0,
+      "outras_ocorrencias_extraidas": 0
+    },
+    "capacidade_55": {
+      "total": {
+        "usina": "Total",
+        "instalada_mw": 27257.0,
+        "disponivel_mw": 23012.0,
+        "diferenca_mw": 4245.0
+      },
+      "grupos": [
+        {
+          "motivo": "Por Manutenção",
+          "instalada_mw": 2589.0,
+          "disponivel_mw": 1260.0,
+          "diferenca_mw": 1329.0
+        },
+        {
+          "motivo": "Por Restrição Operativa",
+          "instalada_mw": 3792.0,
+          "disponivel_mw": 2108.0,
+          "diferenca_mw": 1684.0
+        },
+        {
+          "motivo": "Por Restrição Operativa e Manutenção",
+          "instalada_mw": 2173.0,
+          "disponivel_mw": 1161.0,
+          "diferenca_mw": 1012.0
+        },
+        {
+          "motivo": "Demais Restrições Agregadas",
+          "instalada_mw": 18703.0,
+          "disponivel_mw": 18483.0,
+          "diferenca_mw": 220.0
+        }
+      ],
+      "top3": [
+        {
+          "usina": "Angra I",
+          "instalada_mw": 640.0,
+          "disponivel_mw": 0.0,
+          "diferenca_mw": 640.0,
+          "motivo": "Manutenção"
+        },
+        {
+          "usina": "GNA II",
+          "instalada_mw": 1673.0,
+          "disponivel_mw": 1080.0,
+          "diferenca_mw": 593.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Do Atlântico",
+          "instalada_mw": 490.0,
+          "disponivel_mw": 75.0,
+          "diferenca_mw": 415.0,
+          "motivo": "Restrição operativa e manutenção"
+        }
+      ],
+      "status": "extraído da seção 5.5"
+    },
+    "termicas_6": {
+      "destaques": [],
+      "top3": [
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 522.0,
+          "verificado_mwmed": 536.0,
+          "diferenca_mwmed": 14.0,
+          "motivo": "Controle de fluxo",
+          "justificativa": "Variação diária (verificado − programado): +14 MWmed. Motivo informado pelo ONS: Controle de fluxo."
+        },
+        {
+          "usina": "Manaus I",
+          "programado_mwmed": 100.0,
+          "verificado_mwmed": 89.0,
+          "diferenca_mwmed": -11.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -11 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Baixada Fluminense",
+          "programado_mwmed": 246.0,
+          "verificado_mwmed": 251.0,
+          "diferenca_mwmed": 5.0,
+          "motivo": "Rendimento",
+          "justificativa": "Variação diária (verificado − programado): +5 MWmed. Motivo informado pelo ONS: Rendimento."
+        }
+      ],
+      "tabela_diferencas": [
+        {
+          "usina": "Baixada Fluminense",
+          "programado_mwmed": 246.0,
+          "verificado_mwmed": 251.0,
+          "diferenca_mwmed": 5.0,
+          "motivo": "Rendimento",
+          "justificativa": "Variação diária (verificado − programado): +5 MWmed. Motivo informado pelo ONS: Rendimento."
+        },
+        {
+          "usina": "Manaus I",
+          "programado_mwmed": 100.0,
+          "verificado_mwmed": 89.0,
+          "diferenca_mwmed": -11.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -11 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 522.0,
+          "verificado_mwmed": 536.0,
+          "diferenca_mwmed": 14.0,
+          "motivo": "Controle de fluxo",
+          "justificativa": "Variação diária (verificado − programado): +14 MWmed. Motivo informado pelo ONS: Controle de fluxo."
+        }
+      ],
+      "status": "3 diferenças da tabela 6.1 validadas; top3 por desvio absoluto em MWmed.",
+      "paginas": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "demanda_7": {
+      "verificada_mw": null,
+      "recorde_mw": null,
+      "novo_recorde": null,
+      "status": "seção 7 não localizada"
+    }
   }
 ]
