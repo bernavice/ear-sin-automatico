@@ -323,6 +323,15 @@ def precos_mensais_descolamento(mat):
                   for linha in mat[sub]] for sub in SUBMERCADOS}
 
 
+def percentis_distribuicao(valores):
+    """P0 a P100 com interpolação linear, excluindo cenários não finitos."""
+    vals = np.asarray(valores, dtype=float)
+    vals = vals[np.isfinite(vals)]
+    if not vals.size:
+        return {'n': 0, 'valores': [None]*101}
+    return {'n': int(vals.size), 'valores': np.percentile(vals, np.arange(101)).tolist()}
+
+
 def consolidar(periodos,mat,nseries,ids_series=None):
     # Captura a projeção original antes de substituir os meses realizados.
     # main fornece os IDs reais; fallback mantém a compatibilidade da função.
@@ -363,11 +372,16 @@ def consolidar(periodos,mat,nseries,ids_series=None):
     mat['GSF']=gsf*100.0 # arquivo usa fração; ex.: -0,08 = -8%
     anos=sorted({a for a,_ in periodos})
     mercado=ler_precos_mercado_anuais(anos)
-    medias_mensais={};resumos_anuais={}; caixas={}
+    medias_mensais={};resumos_anuais={}; caixas={}; percentis_painel={}
     for nome,values in mat.items():
         tipo='preco' if nome in SUBMERCADOS else 'baixa'
         medias_mensais[nome]=[risco(values[:,j],tipo) for j in range(len(periodos))]
         resumos_anuais[nome]={};caixas[nome]={}
+        if nome in SUBMERCADOS or nome=='GSF':
+            percentis_painel[nome] = {
+                'mensal': [percentis_distribuicao(values[:,j]) for j in range(len(periodos))],
+                'anual': {},
+            }
         for a in anos:
             ids=[i for i,(ano,mes) in enumerate(periodos) if ano==a]
             if not ids:continue
@@ -392,6 +406,12 @@ def consolidar(periodos,mat,nseries,ids_series=None):
             out['periodo']=nome_periodo
             resumos_anuais[nome][str(a)]=out
             caixas[nome][str(a)]=arr_json(vals[np.isfinite(vals)])
+            if nome in percentis_painel:
+                dist = percentis_distribuicao(vals)
+                dist['parcial'] = parcial or len(ids)!=12
+                dist['meses_horizonte'] = len(ids)
+                dist['meses_com_dados'] = sum(bool(np.any(np.isfinite(values[:,j]))) for j in ids)
+                percentis_painel[nome]['anual'][str(a)] = dist
     return {
         'periodos': [{'ano':a,'mes':m,'rotulo':f'{MESES[m-1]}/{str(a)[-2:]}','realizado':f'{a}-{m:02}' in referencias} for a,m in periodos],
         'anos':anos,'quantidade_series':nseries,
@@ -401,6 +421,7 @@ def consolidar(periodos,mat,nseries,ids_series=None):
         'gsf_mes_sem_realizado':meses_nao_informados,
         'mensal':medias_mensais,'anual':resumos_anuais,'caixas':caixas,
         'mercado_anual':mercado,
+        'percentis_painel':percentis_painel,
         'descolamento':{'ids':ids_series.tolist(),
                         'original':descolamento_original,
                         'mensais_originais':mensais_originais,
@@ -468,17 +489,16 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 .percentile-gradient{width:112px;height:10px;border-radius:3px;background:linear-gradient(90deg,#c4e8d7,#f8fafc,#f6c6c6)}
 .monthly-controls{padding-top:10px}.monthly-controls select{min-width:110px}
 
-.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:10px 14px 14px}
-.metric-box{border:1px solid var(--borda);border-radius:12px;background:#f9fbfc;overflow:hidden}
+.metrics-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:8px 14px 14px}
+.metric-box{border:1px solid var(--borda);border-radius:12px;background:#fff;overflow:hidden;min-width:0}
 .metric-box h3{margin:0;padding:11px 14px;background:#f2f7f7;color:#1f4d53;font-size:14px}
-.metric-box .mini-note{padding:8px 14px 0;color:#6b7c8d;font-size:10px}
-.metric-table-wrap{padding:8px 12px 12px;overflow:auto}
-.metric-table{border-collapse:collapse;width:100%;font-size:11px;font-variant-numeric:tabular-nums}
-.metric-table th,.metric-table td{padding:7px 6px;border-bottom:1px solid #e3eaf0;white-space:nowrap}
-.metric-table th{text-align:right;color:#687586;background:#fbfcfd}
-.metric-table th:first-child,.metric-table td:first-child{text-align:left}
-.metric-table tr:last-child td,.metric-table tr:last-child th{border-bottom:0}
-.metric-table tbody tr.total-row td,.metric-table tbody tr.total-row th{font-weight:700;color:#007E80;background:#f3fbfa}
+.metric-box .mini-note{padding:8px 14px 0;color:#6b7c8d;font-size:11px;line-height:1.5}
+.metric-box .spread-table-wrap{margin:8px 12px 12px;max-height:560px}
+.metric-table{min-width:950px;font-size:11px}
+.metric-table th,.metric-table td{padding:7px 10px}
+.metric-table td:last-child,.metric-table th:last-child{font-weight:700;border-left:2px solid #a9c6c7}
+.metric-table thead th:last-child{background:#dcecec}
+.metric-table .count-row th,.metric-table .count-row td{font-size:10px;background:#f5f8fa;color:#64788a}
 
 </style></head><body><main>
 <section class="section"><div class="bar">Projeções Newave — Resumo</div>
@@ -502,16 +522,17 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 <section class="section"><div class="bar">GSF — Boxplot anual</div><div id="box-gsf" class="chart"></div></section>
 <section class="section"><div class="bar">Armazenamento do SIN — Boxplot de setembro</div><div id="box-ear" class="chart"></div>
 <div class="caveat">EAR: os valores das distribuições correspondem a setembro de cada ano (último mês do período seco de SE/CO). Para o ano já realizado, todos os cenários coincidem com o valor observado.</div></section>
-<section class="section" id="sec-metric-tables"><div class="bar">Tabelas mensais e consolidação anual — preços e GSF</div>
-<div class="toolbar"><label for="metrics-year">Ano</label><select id="metrics-year"></select><span>Valores mensais do painel para o ano selecionado e respectiva consolidação anual.</span></div>
+<section class="section" id="sec-metric-tables"><div class="bar">Distribuições mensais e anuais — Percentis de PLD e GSF</div>
+<div class="desc">Distribuição dos cenários da base consolidada do painel (realizados + projeções). Selecione o ano e o intervalo de percentis para as cinco tabelas.</div>
+<div class="toolbar"><label for="metrics-year">Ano</label><select id="metrics-year"></select><label for="metrics-step">Intervalo de percentis</label><select id="metrics-step"><option value="1">1%</option><option value="5" selected>5%</option><option value="10">10%</option></select></div>
+<div class="percentile-scale"><span>Menor</span><span class="percentile-gradient" aria-hidden="true"></span><span>Maior</span><span>Escala independente por coluna; valores iguais recebem cor neutra. As cores indicam magnitude, não risco.</span></div>
 <div class="metrics-grid">
-<div class="metric-box"><h3>SE/CO</h3><div class="metric-table-wrap"><table class="metric-table" id="table-seco"></table></div></div>
-<div class="metric-box"><h3>Sul</h3><div class="metric-table-wrap"><table class="metric-table" id="table-sul"></table></div></div>
-<div class="metric-box"><h3>Nordeste</h3><div class="metric-table-wrap"><table class="metric-table" id="table-ne"></table></div></div>
-<div class="metric-box"><h3>Norte</h3><div class="metric-table-wrap"><table class="metric-table" id="table-norte"></table></div></div>
-<div class="metric-box"><h3>GSF</h3><div class="mini-note">Média, CVaR 95% e EPaR 95%</div><div class="metric-table-wrap"><table class="metric-table" id="table-gsf"></table></div></div>
-</div>
-<div class="caveat">Preços em R$/MWh. GSF em %. O consolidado anual corresponde ao mesmo critério utilizado nos gráficos: média anual por série para preços e GSF, a partir dos meses disponíveis no horizonte do ano selecionado.</div></section>
+<div class="metric-box"><h3>SE/CO — PLD (R$/MWh)</h3><div class="mini-note" id="note-seco"></div><div class="spread-table-wrap"><table class="spread-percentiles metric-table" id="table-seco" aria-label="Percentis SE/CO — PLD (R$/MWh)"></table></div></div>
+<div class="metric-box"><h3>Sul — PLD (R$/MWh)</h3><div class="mini-note" id="note-sul"></div><div class="spread-table-wrap"><table class="spread-percentiles metric-table" id="table-sul" aria-label="Percentis Sul — PLD (R$/MWh)"></table></div></div>
+<div class="metric-box"><h3>Nordeste — PLD (R$/MWh)</h3><div class="mini-note" id="note-ne"></div><div class="spread-table-wrap"><table class="spread-percentiles metric-table" id="table-ne" aria-label="Percentis Nordeste — PLD (R$/MWh)"></table></div></div>
+<div class="metric-box"><h3>Norte — PLD (R$/MWh)</h3><div class="mini-note" id="note-norte"></div><div class="spread-table-wrap"><table class="spread-percentiles metric-table" id="table-norte" aria-label="Percentis Norte — PLD (R$/MWh)"></table></div></div>
+<div class="metric-box"><h3>GSF (%)</h3><div class="mini-note" id="note-gsf"></div><div class="spread-table-wrap"><table class="spread-percentiles metric-table" id="table-gsf" aria-label="Percentis GSF (%)"></table></div></div>
+</div><div class="caveat">Percentis empíricos com interpolação linear: 0% = mínimo, 50% = mediana, 100% = máximo. O percentil anual é calculado sobre as médias anuais de cada cenário, e não pela média dos percentis mensais. Meses sem dados válidos ficam em branco (—); o GSF segue o tratamento de ausências do painel. A contagem de cenários válidos e eventuais anos parciais são identificados nas tabelas.</div></section>
 <section class="section" id="sec-descolamento"><div class="bar">Descolamento anual de preços entre submercados</div>
 <div class="desc">Média anual de cada série, pareada pelo identificador do cenário. Diferença com sinal: Submercado 1 − Submercado 2. Selecione um card de ano para explorar todas as séries.</div>
 <div class="spread-controls">
@@ -683,29 +704,29 @@ function exportSpread(){
  const a=document.createElement('a');a.href=url;a.download=`newave_descolamento_${spreadYear}_${st.s1.replace('/','-')}_${st.s2.replace('/','-')}_${st.base}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-function metricsMonthRows(year){
- const cols=D.periodos.map((p,j)=>p.ano===year?j:-1).filter(j=>j>=0);
- return cols.map(j=>({label:meses[D.periodos[j].mes-1],idx:j}));
-}
-function renderPriceMetricTable(tableId,serie,year){
- const rows=metricsMonthRows(year);
- const body=rows.map(r=>`<tr><th scope="row">${r.label}</th><td>${fmt(D.mensal[serie][r.idx]?.media)}</td></tr>`).join('')+
-  `<tr class="total-row"><th scope="row">Ano</th><td>${fmt(D.anual[serie]?.[String(year)]?.media)}</td></tr>`;
- document.getElementById(tableId).innerHTML=`<thead><tr><th scope="col">Período</th><th scope="col">Preço</th></tr></thead><tbody>${body}</tbody>`;
-}
-function renderGSFMetricTable(year){
- const rows=metricsMonthRows(year);
- const body=rows.map(r=>{const v=D.mensal.GSF[r.idx]||{}; return `<tr><th scope="row">${r.label}</th><td>${fmt(v.media)}</td><td>${fmt(v.cvar)}</td><td>${fmt(v.epar)}</td></tr>`;}).join('')+
-  (()=>{const a=D.anual.GSF?.[String(year)]||{}; return `<tr class="total-row"><th scope="row">Ano</th><td>${fmt(a.media)}</td><td>${fmt(a.cvar)}</td><td>${fmt(a.epar)}</td></tr>`;})();
- document.getElementById('table-gsf').innerHTML=`<thead><tr><th scope="col">Período</th><th scope="col">Média</th><th scope="col">CVaR 95%</th><th scope="col">EPaR 95%</th></tr></thead><tbody>${body}</tbody>`;
+function renderDistributionTable(tableId,noteId,serie,year,step){
+ const dist=D.percentis_painel[serie];
+ const yearCols=D.periodos.map((p,j)=>({p,j})).filter(x=>x.p.ano===year);
+ const annual=dist.anual[String(year)];
+ const cols=Array.from({length:12},(_,i)=>{
+  const found=yearCols.find(x=>x.p.mes===i+1);
+  const d=found?dist.mensal[found.j]:null;
+  return {label:meses[i],d};
+ }).concat({label:annual?.parcial?'Ano*':'Ano',d:annual});
+ const ps=Array.from({length:100/step+1},(_,i)=>i*step);
+ const head='<thead><tr><th scope="col">Percentil</th>'+cols.map(c=>`<th scope="col">${c.label}</th>`).join('')+'</tr></thead>';
+ const body=ps.map(p=>`<tr><th scope="row">${p}%</th>${cols.map(c=>{
+  const v=c.d?.valores?.[p]??null,lo=c.d?.valores?.[0]??null,hi=c.d?.valores?.[100]??null;
+  return `<td style="background:${percentileColor(v,lo,hi)}">${fmt(v)}</td>`;
+ }).join('')}</tr>`).join('');
+ const count='<tr class="count-row"><th scope="row">Séries válidas</th>'+cols.map(c=>`<td>${(c.d?.n??0).toLocaleString('pt-BR')}</td>`).join('')+'</tr>';
+ document.getElementById(tableId).innerHTML=head+'<tbody>'+body+count+'</tbody>';
+ document.getElementById(noteId).textContent=annual?.parcial?`${year} · *Ano parcial: ${annual.meses_com_dados} de ${annual.meses_horizonte} meses do horizonte com dados; médias por série dos meses válidos.`:`${year} · ${annual?.meses_horizonte??0} meses no horizonte · consolidado anual por cenário.`;
 }
 function renderMetricTables(){
- const year=Number(document.getElementById('metrics-year').value);
- renderPriceMetricTable('table-seco','SE/CO',year);
- renderPriceMetricTable('table-sul','Sul',year);
- renderPriceMetricTable('table-ne','Nordeste',year);
- renderPriceMetricTable('table-norte','Norte',year);
- renderGSFMetricTable(year);
+ const year=Number(document.getElementById('metrics-year').value),step=Number(document.getElementById('metrics-step').value)||5;
+ [['seco','SE/CO'],['sul','Sul'],['ne','Nordeste'],['norte','Norte'],['gsf','GSF']].forEach(([id,k])=>renderDistributionTable('table-'+id,'note-'+id,k,year,step));
+ ajustarAltura();
 }
 function initMetricTables(){
  const sel=document.getElementById('metrics-year');
@@ -713,6 +734,7 @@ function initMetricTables(){
  sel.innerHTML=D.anos.map(y=>`<option value="${y}">${y}</option>`).join('');
  sel.value=String(D.anos.includes(2027)?2027:D.anos.at(-1));
  sel.addEventListener('change',renderMetricTables);
+ document.getElementById('metrics-step').addEventListener('change',renderMetricTables);
  renderMetricTables();
 }
 
