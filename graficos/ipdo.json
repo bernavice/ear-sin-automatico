@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-11T20:38:53-03:00",
+  "gerado_em": "2026-12-12T09:21:46-03:00",
   "modo": "producao",
   "ipdo": {
     "data": "2026-12-10",
@@ -218,7 +218,7 @@
       "status": "seção 7 não localizada"
     }
   },
-  "dias_desatualizacao": 1,
+  "dias_desatualizacao": 2,
   "operacao": {
     "ultima_data": "2026-12-10",
     "series": [
@@ -56855,69 +56855,33 @@
     "metodo": "GNRa semihoraria MWmed × 0,5 h = MWh; percentual = GNRa / (GNRa + geracao verificada) nas mesmas linhas de fonte e data. MWmed do dia=MWh/24; periodos incompletos sinalizados."
   },
   "hidraulica": {
-    "data": "2026-12-10",
+    "data": "2026-12-11",
     "alertas": [
       {
-        "usina": "TRÊS MARIAS",
-        "bacia": "SAO FRANCISCO  ",
-        "data": "2026-12-10",
-        "vazao_m3s": 1094.19,
-        "mediana_60d_m3s": 370.0,
-        "razao": 2.96,
-        "tipo": "alta"
-      },
-      {
-        "usina": "B. BONITA",
+        "usina": "BILLINGS",
         "bacia": "TIETE          ",
-        "data": "2026-12-10",
-        "vazao_m3s": 2136.02,
-        "mediana_60d_m3s": 760.0,
-        "razao": 2.81,
-        "tipo": "alta"
-      },
-      {
-        "usina": "LIMOEIRO",
-        "bacia": "GRANDE         ",
-        "data": "2026-12-10",
-        "vazao_m3s": 262.0,
-        "mediana_60d_m3s": 93.8,
-        "razao": 2.79,
+        "data": "2026-12-11",
+        "vazao_m3s": 132.024,
+        "mediana_60d_m3s": 21.5,
+        "razao": 6.15,
         "tipo": "alta"
       },
       {
         "usina": "PIMENTAL",
         "bacia": "XINGU          ",
-        "data": "2026-12-10",
-        "vazao_m3s": 2597.66,
-        "mediana_60d_m3s": 938.3,
-        "razao": 2.77,
+        "data": "2026-12-11",
+        "vazao_m3s": 2446.415,
+        "mediana_60d_m3s": 941.6,
+        "razao": 2.6,
         "tipo": "alta"
       },
       {
-        "usina": "E. DA CUNHA",
+        "usina": "LIMOEIRO",
         "bacia": "GRANDE         ",
-        "data": "2026-12-10",
-        "vazao_m3s": 271.44,
-        "mediana_60d_m3s": 99.9,
-        "razao": 2.72,
-        "tipo": "alta"
-      },
-      {
-        "usina": "FOZ DO RIO CLARO",
-        "bacia": "PARANAIBA      ",
-        "data": "2026-12-10",
-        "vazao_m3s": 300.3,
-        "mediana_60d_m3s": 111.4,
-        "razao": 2.7,
-        "tipo": "alta"
-      },
-      {
-        "usina": "EDGARD SOUZA",
-        "bacia": "TIETE          ",
-        "data": "2026-12-10",
-        "vazao_m3s": 414.0,
-        "mediana_60d_m3s": 164.0,
-        "razao": 2.52,
+        "data": "2026-12-11",
+        "vazao_m3s": 236.329,
+        "mediana_60d_m3s": 94.5,
+        "razao": 2.5,
         "tipo": "alta"
       }
     ],
@@ -70017,66 +69981,30 @@
     ],
     "alertas_vazoes": [
       {
-        "usina": "TRÊS MARIAS",
-        "bacia": "SAO FRANCISCO  ",
-        "data": "2026-12-10",
-        "vazao_m3s": 1094.19,
-        "mediana_60d_m3s": 370.0,
-        "razao": 2.96,
-        "tipo": "alta"
-      },
-      {
-        "usina": "B. BONITA",
+        "usina": "BILLINGS",
         "bacia": "TIETE          ",
-        "data": "2026-12-10",
-        "vazao_m3s": 2136.02,
-        "mediana_60d_m3s": 760.0,
-        "razao": 2.81,
-        "tipo": "alta"
-      },
-      {
-        "usina": "LIMOEIRO",
-        "bacia": "GRANDE         ",
-        "data": "2026-12-10",
-        "vazao_m3s": 262.0,
-        "mediana_60d_m3s": 93.8,
-        "razao": 2.79,
+        "data": "2026-12-11",
+        "vazao_m3s": 132.024,
+        "mediana_60d_m3s": 21.5,
+        "razao": 6.15,
         "tipo": "alta"
       },
       {
         "usina": "PIMENTAL",
         "bacia": "XINGU          ",
-        "data": "2026-12-10",
-        "vazao_m3s": 2597.66,
-        "mediana_60d_m3s": 938.3,
-        "razao": 2.77,
+        "data": "2026-12-11",
+        "vazao_m3s": 2446.415,
+        "mediana_60d_m3s": 941.6,
+        "razao": 2.6,
         "tipo": "alta"
       },
       {
-        "usina": "E. DA CUNHA",
+        "usina": "LIMOEIRO",
         "bacia": "GRANDE         ",
-        "data": "2026-12-10",
-        "vazao_m3s": 271.44,
-        "mediana_60d_m3s": 99.9,
-        "razao": 2.72,
-        "tipo": "alta"
-      },
-      {
-        "usina": "FOZ DO RIO CLARO",
-        "bacia": "PARANAIBA      ",
-        "data": "2026-12-10",
-        "vazao_m3s": 300.3,
-        "mediana_60d_m3s": 111.4,
-        "razao": 2.7,
-        "tipo": "alta"
-      },
-      {
-        "usina": "EDGARD SOUZA",
-        "bacia": "TIETE          ",
-        "data": "2026-12-10",
-        "vazao_m3s": 414.0,
-        "mediana_60d_m3s": 164.0,
-        "razao": 2.52,
+        "data": "2026-12-11",
+        "vazao_m3s": 236.329,
+        "mediana_60d_m3s": 94.5,
+        "razao": 2.5,
         "tipo": "alta"
       }
     ],
