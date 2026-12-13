@@ -4912,5 +4912,23 @@
     "geracao_verificada_mwh": 4509.056,
     "geracao_potencial_mwh": 4984.049,
     "percentual_corte": 9.53
+  },
+  {
+    "data": "2026-12-12",
+    "fonte": "Eólica",
+    "mwh": 24763.085,
+    "mwmed": 1031.795,
+    "geracao_verificada_mwh": 62350.117,
+    "geracao_potencial_mwh": 87113.202,
+    "percentual_corte": 28.426
+  },
+  {
+    "data": "2026-12-12",
+    "fonte": "Solar",
+    "mwh": 15484.205,
+    "mwmed": 645.175,
+    "geracao_verificada_mwh": 92785.801,
+    "geracao_potencial_mwh": 108270.006,
+    "percentual_corte": 14.301
   }
 ]
