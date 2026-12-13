@@ -1084,8 +1084,8 @@ def _mesclar_pld(base: pd.DataFrame, bloco: pd.DataFrame, fonte: str) -> pd.Data
         return base
     antes = pd.Timestamp(base['data'].max()) if not base.empty else pd.NaT
     saida = pd.concat([base, bloco], ignore_index=True)
-    saida = saida.sort_values(['data', 'hora', 'submercado']).drop_duplicates(
-        ['data', 'hora', 'submercado'], keep='last').reset_index(drop=True)
+    saida = saida.drop_duplicates(['data', 'hora', 'submercado'], keep='last').sort_values(
+        ['data', 'hora', 'submercado']).reset_index(drop=True)
     depois = pd.Timestamp(saida['data'].max())
     print(f'PLD {fonte}: última data antes={antes}, depois={depois}; {len(saida):,} registros.')
     return saida
@@ -1277,6 +1277,90 @@ def ultima_data_completa_valida(hist: pd.DataFrame, data_limite) -> pd.Timestamp
     return pd.Timestamp(dias.max()) if len(dias) else None
 
 
+def dias_completos_pld(hist: pd.DataFrame) -> pd.DatetimeIndex:
+    """Verifica chaves, horas e preços, sem esconder duplicatas."""
+    b = hist.copy()
+    b['data'] = pd.to_datetime(b['data'], errors='coerce').dt.normalize()
+    h = pd.to_numeric(b['hora'], errors='coerce')
+    p = pd.to_numeric(b['pld'], errors='coerce')
+    b['_valido'] = (h.isin(range(24)) & b['submercado'].isin(ORDEM)
+                    & p.ge(0) & p.lt(float('inf'))
+                    & ~b.duplicated(['data', 'hora', 'submercado'], keep=False))
+    g = b.groupby('data').agg(qtd=('_valido', 'size'), validos=('_valido', 'sum'))
+    return pd.DatetimeIndex(g.index[(g.qtd == 96) & (g.validos == 96)])
+
+
+def diagnostico_base_agente(hist: pd.DataFrame, ate) -> dict:
+    """Lista todos os dias pendentes, inclusive lacunas anteriores ao último dia."""
+    limite = pd.Timestamp(ate).normalize()
+    primeiro = pd.Timestamp(hist['data'].min()).normalize()
+    completos = dias_completos_pld(hist)
+    completos = completos[completos <= limite]
+    pendentes = pd.date_range(primeiro, limite).difference(completos)
+    return {'inicio_historico': str(primeiro.date()),
+            'ultima_data_completa': str(completos.max().date()) if len(completos) else None,
+            'data_limite': str(limite.date()),
+            'dias_pendentes': [str(d.date()) for d in pendentes],
+            'registros_esperados_para_dias_pendentes': 96 * len(pendentes),
+            'registros_historico': len(hist)}
+
+
+def importar_agente(hist: pd.DataFrame, ate) -> pd.DataFrame:
+    """Fonte adicional: arquivos independentes em dados/pld_agente/*.csv.
+
+    Somente dias completos, não futuros, e ausentes/incompletos na base.
+    Preços existentes não são sobrescritos pelo agente; divergências são
+    reportadas e o dia rejeitado. Fontes antigas permanecem prioritárias.
+    """
+    pasta = DADOS / 'pld_agente'
+    chaves = ['data', 'hora', 'submercado']
+    limite = pd.Timestamp(ate).normalize()
+    completos = set(dias_completos_pld(hist))
+    blocos = []
+    aceitos = {}
+    rejeitados = set()
+    for arquivo in sorted(pasta.glob('*.csv')):
+        try:
+            raw = pd.read_csv(arquivo, sep=';', decimal=',', encoding='utf-8-sig')
+            if list(raw.columns) != chaves + ['pld'] or raw.empty:
+                raise ValueError('Esperado data;hora;submercado;pld, com data ISO e vírgula decimal')
+            raw['data'] = pd.to_datetime(raw['data'], format='%Y-%m-%d', errors='raise')
+            raw['hora'] = pd.to_numeric(raw['hora'], errors='raise')
+            raw['pld'] = pd.to_numeric(raw['pld'], errors='raise')
+            if raw['data'].isna().any():
+                raise ValueError('Data vazia')
+            validos = set(dias_completos_pld(raw))
+            for dia, bloco in raw.groupby('data', sort=True):
+                if dia not in validos or dia > limite:
+                    print(f'::warning title=PLD agente dia rejeitado::{arquivo.name}: {dia:%Y-%m-%d} incompleto, inválido ou futuro.')
+                    continue
+                if dia in completos or dia in rejeitados:
+                    continue
+                bloco = bloco.sort_values(chaves).reset_index(drop=True)
+                existente = hist.loc[hist['data'] == dia, chaves + ['pld']]
+                conf = existente.merge(bloco, on=chaves, how='left', suffixes=('_base', '_agente'))
+                if (conf['pld_agente'].isna() | ((conf['pld_base'] - conf['pld_agente']).abs() > 0.00001)).any():
+                    print(f'::warning title=PLD agente divergência::{dia:%Y-%m-%d}; base preservada.')
+                    rejeitados.add(dia)
+                    aceitos.pop(dia, None)
+                    continue
+                if dia in aceitos and not aceitos[dia]['pld'].equals(bloco['pld']):
+                    print(f'::warning title=PLD agente arquivos divergentes::{dia:%Y-%m-%d}; base preservada.')
+                    rejeitados.add(dia)
+                    aceitos.pop(dia, None)
+                    continue
+                aceitos[dia] = bloco
+        except Exception as exc:
+            print(f'::warning title=PLD agente arquivo rejeitado::{arquivo.name}: {type(exc).__name__}: {exc}')
+    if aceitos:
+        bloco = pd.concat(list(aceitos.values()), ignore_index=True)
+        hist = _mesclar_pld(hist, bloco, 'agente CCEE')
+        print(f'PLD agente: {len(aceitos)} dias completos incorporados.')
+    else:
+        print('PLD agente: nenhum novo dia válido a incorporar.')
+    return hist
+
+
 def atualizar_com_online(historico: pd.DataFrame, usar_online: bool) -> pd.DataFrame:
     """Ordem: API de registros → CSV oficial → Datastore → CSV no GitHub.
 
@@ -1340,6 +1424,9 @@ def atualizar_com_online(historico: pd.DataFrame, usar_online: bool) -> pd.DataF
         for parte in carregar_importacoes_manuais():
             historico = _mesclar_pld(historico, parte, 'CSV importado')
 
+    historico = importar_agente(historico, data_meta)
+    controle = diagnostico_base_agente(historico, data_meta)
+    print('PLD controle incremental: ' + json.dumps(controle, ensure_ascii=False))
     ultimo = pd.Timestamp(historico['data'].max()).strftime('%d/%m/%Y')
     print(f'PLD: data final consolidada {ultimo}.')
     if usar_online and atrasado():
@@ -2079,11 +2166,17 @@ def main() -> None:
     p.add_argument('--somente-local', action='store_true')
     p.add_argument('--diagnosticar-ccee', action='store_true', help='Faz uma requisição à API, sem alterar o histórico ou gerar gráficos')
     p.add_argument('--historico-base', type=Path)
+    p.add_argument('--diagnosticar-base', action='store_true', help='Lista lacunas sem gravar arquivos nem consultar a CCEE')
+    p.add_argument('--ate', help='Data limite ISO para --diagnosticar-base (padrão: hoje em Brasília)')
     args = p.parse_args()
     if args.diagnosticar_ccee:
         diagnostico_api_ccee()
         return
     hist = carregar_historico_base(args.historico_base) if args.historico_base else carregar_base_consolidada()
+    if args.diagnosticar_base:
+        limite = args.ate or datetime.now(ZoneInfo('America/Sao_Paulo')).date()
+        print(json.dumps(diagnostico_base_agente(hist, limite), ensure_ascii=False, indent=2))
+        return
     hist = atualizar_com_online(hist, usar_online=not args.somente_local)
     salvar(hist)
 
