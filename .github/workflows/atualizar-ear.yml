@@ -6,6 +6,7 @@ on:
     paths:
       - 'dados/todosnegocios.xlsx'
       - 'dados/preco_horario.csv'
+      - 'dados/pld_agente/*.csv'
       - 'atualizar_ear.py'
       - 'atualizar_ena.py'
       - 'atualizar_pld.py'
