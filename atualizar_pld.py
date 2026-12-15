@@ -1453,8 +1453,33 @@ def codigo_semana(ini: pd.Timestamp) -> str:
     return f'S{numero}{ini.year}'
 
 
+def historico_mensal_pld(hist: pd.DataFrame) -> pd.DataFrame:
+    """Planilha mensal prevalece no intervalo fornecido; horas completam meses novos."""
+    base = hist.assign(mes_dt=hist['data'].dt.to_period('M').dt.to_timestamp())
+    atual = base.groupby(['mes_dt', 'submercado'], as_index=False).agg(
+        pld=('pld', 'mean'), peso=('pld', 'count'))
+    arquivo = DADOS / 'pld_historico_mensal.csv'
+    if not arquivo.exists():
+        return atual
+    antigo = pd.read_csv(arquivo, sep=';', decimal=',', encoding='utf-8-sig')
+    antigo['mes_dt'] = pd.to_datetime(antigo.pop('data'), format='%Y-%m-%d', errors='raise')
+    antigo['pld'] = pd.to_numeric(antigo['pld'], errors='raise')
+    if antigo.duplicated(['mes_dt', 'submercado']).any() or not antigo['submercado'].isin(ORDEM).all():
+        raise ValueError('Histórico mensal PLD com chaves inválidas')
+    if not antigo['pld'].map(lambda v: pd.notna(v) and abs(v) != float('inf')).all():
+        raise ValueError('Histórico mensal PLD com preços inválidos')
+    antigo['peso'] = antigo['mes_dt'].dt.days_in_month * 24
+    return pd.concat([atual, antigo], ignore_index=True).drop_duplicates(
+        ['mes_dt', 'submercado'], keep='last').sort_values(['mes_dt', 'submercado'])
+
+
 def agregar_anual(hist: pd.DataFrame) -> pd.DataFrame:
-    df = hist.assign(ano=hist['data'].dt.year).groupby(['ano', 'submercado'], as_index=False)['pld'].mean()
+    mensal = historico_mensal_pld(hist)
+    mensal['ano'] = mensal['mes_dt'].dt.year
+    mensal['ponderado'] = mensal['pld'] * mensal['peso']
+    df = mensal.groupby(['ano', 'submercado'], as_index=False).agg(
+        soma=('ponderado', 'sum'), peso=('peso', 'sum'))
+    df['pld'] = df['soma'] / df['peso']
     return df.pivot(index='ano', columns='submercado', values='pld').reindex(columns=ORDEM).reset_index()
 
 
@@ -1558,7 +1583,7 @@ def criar_figura(df: pd.DataFrame, coluna_x: str, eixo_x: str, granularidade: st
     for sm in ORDEM:
         serie = pd.to_numeric(df[sm], errors='coerce')
         fig.add_trace(go.Scatter(
-            x=df[coluna_x], y=serie, name=sm, mode='lines+markers',
+            x=df[coluna_x].tolist(), y=[float(v) if pd.notna(v) else None for v in serie], name=sm, mode='lines+markers',
             line=dict(color=CORES[sm], width=2.6, shape='spline', smoothing=0.4),
             marker=dict(color=CORES[sm], size=6 if n <= 30 else 4),
             hovertemplate='%{y:,.2f} R$/MWh<extra>' + sm + '</extra>',
@@ -1582,7 +1607,14 @@ def criar_figura(df: pd.DataFrame, coluna_x: str, eixo_x: str, granularidade: st
         txt = [str(df.iloc[i][coluna_x]) for i in range(0, len(df), passo)]
         fig.update_xaxes(type='category', tickmode='array', tickvals=vals, ticktext=txt, tickangle=-40)
     else:
-        fig.update_xaxes(type='linear', tickmode='linear', tick0=0, dtick=1, range=[-0.5, 23.5])
+        for sm in ORDEM:
+            vals = pd.to_numeric(df[sm], errors='coerce')
+            media = float(vals.mean()) if len(vals) == 24 and vals.notna().all() else None
+            fig.add_trace(go.Scatter(x=[24.5], y=[media], name=sm, mode='markers',
+                marker=dict(color=CORES[sm], size=12, symbol='diamond', line=dict(color='white', width=1)),
+                hovertemplate='Média diária: %{y:.2f} R$/MWh<extra>' + sm + '</extra>'))
+        fig.update_xaxes(type='linear', tickmode='array', tickvals=list(range(24))+[24.5],
+                         ticktext=[f'{h:02d}' for h in range(24)]+['Dia'], range=[-0.5, 25.2])
     # Todos os gráficos do PLD usam a mesma unidade e o mesmo título visível.
     fig.update_yaxes(title_text='Preço (R$/MWh)',
                      title_font=dict(size=15, color='#263142'), title_standoff=20,
@@ -1599,11 +1631,11 @@ def figura_mensal_anos(hist: pd.DataFrame) -> tuple[go.Figure, list[int], list[s
          preços horários disponíveis (inclusive ano ainda em andamento).
     Os metadados iguais permitem filtrar ambas pelas legendas de ano/sub.
     """
-    dados = hist.copy()
-    dados['ano'] = dados['data'].dt.year
-    dados['mes'] = dados['data'].dt.month
-    medias = dados.groupby(['ano', 'mes', 'submercado'], as_index=False)['pld'].mean()
-    anuais = dados.groupby(['ano', 'submercado'])['pld'].mean()
+    dados = historico_mensal_pld(hist)
+    dados['ano'] = dados['mes_dt'].dt.year
+    dados['mes'] = dados['mes_dt'].dt.month
+    medias = dados[['ano', 'mes', 'submercado', 'pld']]
+    anuais = agregar_anual(hist).set_index('ano').stack()
     anos = sorted(int(a) for a in medias['ano'].unique())
     meses = list(range(1, 13))
     posicao_anual = 13.3
@@ -1687,7 +1719,7 @@ def painel_mensal_html(hist: pd.DataFrame, ultima_br: str) -> str:
     return (
         '<section class="painel">'
         '<div class="barra-titulo">PLD — Mensal</div>'
-        f'<div class="subtitulo">Média mensal dos preços horários, de janeiro a dezembro. '
+        f'<div class="subtitulo">PLD médio mensal de janeiro a dezembro; histórico fornecido até nov/2026 e meses posteriores da base horária. '
         f'Todos os anos do histórico, até {ultima_br}.</div>'
         '<div class="filtro-mensal" role="group" aria-label="Selecionar submercados">'
         '<span class="nome-filtro">Submercados:</span>'
@@ -1720,7 +1752,7 @@ def _horarios_por_dia(hist: pd.DataFrame) -> dict[str, list[list[float | None]]]
         por_sub = []
         for sm in ORDEM:
             serie = pd.to_numeric(tabela[sm], errors='coerce')
-            por_sub.append([None if pd.isna(v) else round(float(v), 2) for v in serie])
+            por_sub.append([None if pd.isna(v) else float(v) for v in serie])
         mapa[pd.Timestamp(dia).strftime('%Y-%m-%d')] = por_sub
     return mapa
 
@@ -1745,8 +1777,10 @@ def dados_resumo_interativo(hist: pd.DataFrame) -> dict:
         f'{codigo_semana(pd.Timestamp(v))} · {pd.Timestamp(v).strftime("%d/%m/%Y")} a '
         f'{(pd.Timestamp(v) + pd.Timedelta(days=6)).strftime("%d/%m/%Y")}'))
     df_mes = hist.assign(mes_dt=hist['data'].dt.to_period('M').dt.to_timestamp())
-    meses = montar(df_mes, 'mes_dt', lambda v: f'{MESES_PT[pd.Timestamp(v).month].upper()}/{pd.Timestamp(v).year}')
-    anos = montar(hist.assign(ano=hist['data'].dt.year), 'ano', lambda v: str(v))
+    meses = montar(historico_mensal_pld(hist), 'mes_dt', lambda v: f'{MESES_PT[pd.Timestamp(v).month].upper()}/{pd.Timestamp(v).year}')
+    anos = {str(int(r['ano'])): {'label': str(int(r['ano'])),
+            'valores': [round(float(r[s]), 4) if pd.notna(r[s]) else None for s in ORDEM]}
+            for _, r in agregar_anual(hist).iterrows()}
 
     extremos = hist.groupby(['data', 'submercado'])['pld'].agg(['max', 'min']).reset_index()
     extremos_map = {}
@@ -1966,14 +2000,15 @@ def pagina_pld(hist: pd.DataFrame) -> str:
     # Cards PLD usam os dados reais agregados para cada período selecionável
 
     configs = [
-        ('PLD — Anual', f'Média anual dos preços horários por submercado — último ano parcial até {ultima_br}', criar_figura(anual, 'ano', 'Ano', 'ano', y_title='Preço (R$/MWh)')),
+        ('PLD — Anual', f'PLD médio anual ponderado pelas horas dos meses disponíveis (anos inicial e atual parciais) — até {ultima_br}', criar_figura(anual, 'ano', 'Ano', 'ano', y_title='Preço (R$/MWh)')),
         ('PLD — Mensal', '', None),
-        ('PLD — Semanal', f'Média semanal por semana operativa (sábado a sexta) — última semana parcial até {ultima_br}', criar_figura(semanal, 'label', 'Semana', 'semana', y_title='Preço (R$/MWh)')),
-        ('PLD — Diário', f'Média diária dos preços horários por submercado — histórico acumulado até {ultima_br}', criar_figura(diario, 'label', 'Dia', 'dia', y_title='Preço (R$/MWh)')),
+        ('PLD — Semanal', f'Média semanal da base horária (sábado a sexta); histórico mensal anterior não desagregado — até {ultima_br}', criar_figura(semanal, 'label', 'Semana', 'semana', y_title='Preço (R$/MWh)')),
+        ('PLD — Diário', f'Média diária da base horária; histórico mensal anterior não desagregado — até {ultima_br}', criar_figura(diario, 'label', 'Dia', 'dia', y_title='Preço (R$/MWh)')),
         ('PLD — Horário', 'Curva horária por data selecionada', criar_figura(horario, 'hora', 'Hora', 'hora', y_title='Preço (R$/MWh)')),
     ]
 
     blocos = [tabela_resumo_html(hist)]
+    periodos_graficos = {0: [str(a) for a in anual['ano']], 2: semanal['inicio_semana'].dt.strftime('%Y-%m-%d').tolist(), 3: diario['data'].dt.strftime('%Y-%m-%d').tolist()}
     for i, (titulo, subtitulo, figura) in enumerate(configs):
         if titulo == 'PLD — Mensal':
             blocos.append(painel_mensal_html(hist, ultima_br))
@@ -1981,6 +2016,18 @@ def pagina_pld(hist: pd.DataFrame) -> str:
         pid = f'plot-pld-{i}'
         grafico = figura.to_html(full_html=False, include_plotlyjs=False, div_id=pid, config={'responsive': True, 'displaylogo': False})
         controle_data = ''
+        if i in periodos_graficos:
+            chaves = periodos_graficos[i]
+            if i == 0:
+                de = ''.join(f'<option value="{k}">{k}</option>' for k in chaves)
+                ate = ''.join(f'<option value="{k}" {"selected" if k == chaves[-1] else ""}>{k}</option>' for k in chaves)
+                campos = f'<label>De: <select class="periodo-de">{de}</select></label><label>Até: <select class="periodo-ate">{ate}</select></label>'
+            else:
+                campos = (f'<label>De: <input class="periodo-de" type="date" value="{chaves[0]}" min="{chaves[0]}" max="{chaves[-1]}"></label>'
+                          f'<label>Até: <input class="periodo-ate" type="date" value="{chaves[-1]}" min="{chaves[0]}" max="{chaves[-1]}"></label>')
+            controle_data = (f'<div class="controle-data filtro-periodo" data-plot="{pid}" '
+                             f'data-chaves="{escape(json.dumps(chaves), quote=True)}">{campos}'
+                             '<button type="button" class="periodo-reset">Todo o histórico</button><span role="status"></span></div>')
         if titulo == 'PLD — Horário':
             controle_data = (
                 '<div class="controle-data">'
@@ -1998,6 +2045,22 @@ def pagina_pld(hist: pd.DataFrame) -> str:
             f'</section>'
         )
 
+    mensal_spread = historico_mensal_pld(hist).pivot(index='mes_dt', columns='submercado', values='pld').reindex(columns=ORDEM)
+    dados_spread = [[d.strftime('%Y-%m'), *[float(v) if pd.notna(v) else None for v in r]] for d, r in mensal_spread.iterrows()]
+    dados_spread_js = json.dumps(dados_spread, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+    opcoes = ''.join(f'<option value="{i}" {"selected" if i == 0 else ""}>{s}</option>' for i,s in enumerate(ORDEM))
+    opcoes2 = ''.join(f'<option value="{i}" {"selected" if i == 3 else ""}>{s}</option>' for i,s in enumerate(ORDEM))
+    blocos.append(f'''<section class="painel"><div class="barra-titulo">Descolamento histórico de PLD entre submercados</div>
+      <div class="subtitulo">Submercado 1 − Submercado 2, com sinal. Histórico mensal fornecido e meses novos da base horária; mês em andamento parcial.</div>
+      <div class="controle-data"><label>Submercado 1 <select id="hist-sub1">{opcoes}</select></label> −
+      <label>Submercado 2 <select id="hist-sub2">{opcoes2}</select></label>
+      <label>De <input id="hist-de" type="month" value="{dados_spread[0][0]}" min="{dados_spread[0][0]}" max="{dados_spread[-1][0]}"></label>
+      <label>Até <input id="hist-ate" type="month" value="{dados_spread[-1][0]}" min="{dados_spread[0][0]}" max="{dados_spread[-1][0]}"></label>
+      <label>Frequência <select id="hist-freq"><option value="mes">Mensal</option><option value="ano">Anual (média dos meses selecionados)</option></select></label></div>
+      <div id="hist-status" class="subtitulo" role="status"></div><div id="hist-metricas" class="spread-scroll"></div>
+      <div id="hist-spread-chart"></div><div class="subtitulo">Percentis empíricos do descolamento (R$/MWh)</div>
+      <div class="spread-scroll" id="hist-percentis"></div>
+      <footer class="fonte-dados">CVaR 95%: média dos maiores 5% com ponderação fracionária; EVaR 95%: risco entrópico de cauda superior. Frequência anual: média simples dos meses válidos, inclusive anos parciais. Fonte: planilha fornecida + base PLD.</footer></section>''')
     dados_horarios_js = json.dumps(_horarios_por_dia(hist), ensure_ascii=False, separators=(',', ':'))
     return f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
@@ -2064,6 +2127,12 @@ def pagina_pld(hist: pd.DataFrame) -> str:
   .controle-data {{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;padding:16px 12px 0;font-size:13px}}
   #data-pld {{font:inherit;color:#263142;padding:8px 10px;border:1px solid #c6d0dc;border-radius:8px}}
   #status-data-pld {{color:#667085}}
+  .controle-data input,.controle-data select,.controle-data button {{font:inherit;border:1px solid #c6d0dc;border-radius:7px;padding:7px;color:#263142;background:#fff}}
+  .spread-scroll {{overflow:auto;padding:12px 20px}}
+  .spread-scroll table {{border-collapse:collapse;width:100%;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}}
+  .spread-scroll th,.spread-scroll td {{padding:8px;border-bottom:1px solid #e1e7ef;white-space:nowrap}}
+  .spread-scroll th {{background:#edf5f5;color:#285157}}
+  .spread-scroll th:first-child,.spread-scroll td:first-child {{text-align:left}}
   .fonte-dados {{padding:7px 18px 18px;color:#667085;font-size:11px;line-height:1.5;margin-top:auto}}
   @media(max-width:750px) {{.area {{padding:0;gap:10px}} .painel {{border-radius:8px}} .quadro-resumo {{padding:12px 8px 14px}} .legenda-externa {{gap:7px}} .legenda-item {{min-width:76px;padding:7px 8px}} }}
   {CSS_RESUMO_PLD}
@@ -2077,7 +2146,7 @@ def pagina_pld(hist: pd.DataFrame) -> str:
       const idx = Number(b.dataset.indice);
       const ativo = b.getAttribute('aria-pressed') === 'true';
       b.setAttribute('aria-pressed', ativo ? 'false' : 'true');
-      Plotly.restyle(plot, {{visible: ativo ? 'legendonly' : true}}, [idx]);
+      Plotly.restyle(plot, {{visible: ativo ? 'legendonly' : true}}, b.dataset.plot === 'plot-pld-4' ? [idx,idx+4] : [idx]);
     }});
   }});
   // Mensal: um gráfico; 4 submercados filtráveis e todas as séries anuais.
@@ -2119,13 +2188,63 @@ def pagina_pld(hist: pd.DataFrame) -> str:
     const data = historicoHorarios[inputData.value];
     if(!data) {{
       status.textContent = 'Sem valores horários disponíveis nessa data';
-      Plotly.restyle(plotHorario, {{y: [Array(24).fill(null), Array(24).fill(null), Array(24).fill(null), Array(24).fill(null)]}}, [0,1,2,3]);
+      Plotly.restyle(plotHorario, {{y: [...Array.from({{length:4}},()=>Array(24).fill(null)),...Array.from({{length:4}},()=>[null])]}}, [0,1,2,3,4,5,6,7]);
       return;
     }}
     status.textContent = inputData.value.split('-').reverse().join('/');
-    Plotly.restyle(plotHorario, {{y: data}}, [0,1,2,3]);
+    const medias = data.map(v=>[v.length===24 && v.every(Number.isFinite) ? v.reduce((a,b)=>a+b,0)/24 : null]);
+    Plotly.restyle(plotHorario, {{y: [...data,...medias]}}, [0,1,2,3,4,5,6,7]);
   }}
   if (inputData) inputData.addEventListener('change', atualizarDia);
+
+  document.querySelectorAll('.filtro-periodo').forEach(c=>{{
+    const plot=document.getElementById(c.dataset.plot),keys=JSON.parse(c.dataset.chaves);
+    const de=c.querySelector('.periodo-de'),ate=c.querySelector('.periodo-ate'),status=c.querySelector('[role=status]');
+    const original=plot.data.map(t=>({{x:Array.from(t.x),y:Array.from(t.y)}}));
+    function filtrar(){{
+      if(!de.value||!ate.value||de.value>ate.value){{status.textContent='Período inválido';return;}}
+      const indices=keys.map((k,i)=>k>=de.value&&k<=ate.value?i:-1).filter(i=>i>=0);
+      const x=original.map(t=>indices.map(i=>t.x[i])),y=original.map(t=>indices.map(i=>t.y[i]));
+      const passo=Math.max(1,Math.ceil(indices.length/14)),ticks=x[0].filter((_,i)=>i%passo===0);
+      Plotly.restyle(plot,{{x,y}},[0,1,2,3]).then(()=>Plotly.relayout(plot,{{'xaxis.autorange':true,'yaxis.autorange':true,'xaxis.tickmode':'array','xaxis.tickvals':ticks,'xaxis.ticktext':ticks.map(String)}}));
+      status.textContent=indices.length+' períodos';
+    }}
+    de.addEventListener('change',filtrar);ate.addEventListener('change',filtrar);
+    c.querySelector('.periodo-reset').addEventListener('click',()=>{{de.value=keys[0];ate.value=keys.at(-1);filtrar();}});
+  }});
+  const histMensal={dados_spread_js};
+  const hid=id=>document.getElementById(id);
+  const fmtHist=v=>Number.isFinite(v)?v.toLocaleString('pt-BR',{{minimumFractionDigits:2,maximumFractionDigits:2}}):'—';
+  function evarHist(x){{
+    const hi=x.at(-1),lo=x[0],amp=hi-lo;if(!amp||x.filter(v=>v===hi).length/x.length>=.05)return hi;
+    const z=x.map(v=>(v-hi)/amp),lim=-Math.log(.05);
+    function aval(t){{let sw=0,sz=0;for(const v of z){{const w=Math.exp(t*v);sw+=w;sz+=w*v;}}
+      const m=Math.log(sw/x.length);return [t*sz/sw-m-lim,(m+lim)/t];}}
+    let a=0,b=1;while(aval(b)[0]<0&&b<1e12)b*=2;
+    for(let i=0;i<80;i++){{const t=(a+b)/2;if(aval(t)[0]<0)a=t;else b=t;}}
+    return Math.min(hi,hi+amp*aval((a+b)/2)[1]);
+  }}
+  function renderHist(){{
+    const i=Number(hid('hist-sub1').value)+1,j=Number(hid('hist-sub2').value)+1;
+    const de=hid('hist-de').value,ate=hid('hist-ate').value;
+    let rows=histMensal.filter(r=>de&&ate&&r[0]>=de&&r[0]<=ate&&Number.isFinite(r[i])&&Number.isFinite(r[j])).map(r=>[r[0],r[i]-r[j]]);
+    if(hid('hist-freq').value==='ano'){{
+      const a=new Map();for(const [m,v] of rows){{const k=m.slice(0,4);if(!a.has(k))a.set(k,[]);a.get(k).push(v);}}
+      rows=Array.from(a,([k,v])=>[k,v.reduce((p,q)=>p+q,0)/v.length]);
+    }}
+    const x=rows.map(r=>r[1]).sort((a,b)=>a-b),n=x.length;
+    hid('hist-status').textContent=n?n+' observações válidas · '+de+' a '+ate:'Sem observações válidas para o período';
+    let stats=[],ps=[];
+    if(n){{const w=n/20,k=Math.floor(w),tail=(k?x.slice(-k).reduce((a,b)=>a+b,0):0)+(w-k)*(x[n-k-1]||0);
+      stats=[x.reduce((a,b)=>a+b,0)/n,tail/w,evarHist(x),x[0],x.at(-1)];
+      ps=Array.from({{length:21}},(_,k)=>{{const p=k*5,h=(n-1)*p/100,l=Math.floor(h);return [p,x[l]+(h-l)*(x[Math.min(l+1,n-1)]-x[l])];}});}}
+    hid('hist-metricas').innerHTML='<table><thead><tr>'+['Média','CVaR 95%','EVaR 95%','Mínimo','Máximo'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody><tr>'+Array.from({{length:5}},(_,k)=>'<td>'+fmtHist(stats[k])+'</td>').join('')+'</tr></tbody></table>';
+    hid('hist-percentis').innerHTML='<table><thead><tr><th>Percentil</th><th>Descolamento (R$/MWh)</th></tr></thead><tbody>'+ps.map(([p,v])=>'<tr><th>'+p+'%</th><td>'+fmtHist(v)+'</td></tr>').join('')+'</tbody></table>';
+    Plotly.react('hist-spread-chart',[{{type:'scatter',mode:'lines+markers',x:rows.map(r=>r[0]),y:rows.map(r=>r[1]),line:{{color:'#007E80'}},marker:{{size:5}},hovertemplate:'%{{x}}<br>%{{y:.2f}} R$/MWh<extra></extra>'}}],{{height:420,margin:{{l:146,r:30,t:20,b:75}},font:{{family:'Century Gothic, Arial'}},xaxis:{{type:'category',title:'Período',nticks:15}},yaxis:{{title:{{text:'Preço (R$/MWh)',standoff:20}},automargin:true,zeroline:true,zerolinecolor:'#94a3b8'}},showlegend:false}},{{responsive:true,displaylogo:false}});
+  }}
+  ['hist-sub1','hist-sub2','hist-de','hist-ate','hist-freq'].forEach(id=>hid(id).addEventListener('change',renderHist));
+  renderHist();
+
   function atualizarEixosPLD() {{
     if(!window.Plotly) return;
     document.querySelectorAll('.js-plotly-plot').forEach(g => {{
