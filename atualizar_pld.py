@@ -1424,8 +1424,11 @@ def atualizar_com_online(historico: pd.DataFrame, usar_online: bool) -> pd.DataF
         for parte in carregar_importacoes_manuais():
             historico = _mesclar_pld(historico, parte, 'CSV importado')
 
-    historico = importar_agente(historico, data_meta)
-    controle = diagnostico_base_agente(historico, data_meta)
+    # O PLD de D+1 pode ser publicado pela CCEE ainda em D.
+    # Apenas a fonte do agente aceita D+1; as demais mantêm o limite original.
+    limite_agente = data_meta + pd.Timedelta(days=1)
+    historico = importar_agente(historico, limite_agente)
+    controle = diagnostico_base_agente(historico, limite_agente)
     print('PLD controle incremental: ' + json.dumps(controle, ensure_ascii=False))
     ultimo = pd.Timestamp(historico['data'].max()).strftime('%d/%m/%Y')
     print(f'PLD: data final consolidada {ultimo}.')
