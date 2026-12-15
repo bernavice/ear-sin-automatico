@@ -2051,16 +2051,22 @@ def pagina_pld(hist: pd.DataFrame) -> str:
     opcoes = ''.join(f'<option value="{i}" {"selected" if i == 0 else ""}>{s}</option>' for i,s in enumerate(ORDEM))
     opcoes2 = ''.join(f'<option value="{i}" {"selected" if i == 3 else ""}>{s}</option>' for i,s in enumerate(ORDEM))
     blocos.append(f'''<section class="painel"><div class="barra-titulo">Descolamento histórico de PLD entre submercados</div>
-      <div class="subtitulo">Submercado 1 − Submercado 2, com sinal. Histórico mensal fornecido e meses novos da base horária; mês em andamento parcial.</div>
+      <div class="subtitulo">Submercado 1 − Submercado 2, com sinal.</div>
       <div class="controle-data"><label>Submercado 1 <select id="hist-sub1">{opcoes}</select></label> −
       <label>Submercado 2 <select id="hist-sub2">{opcoes2}</select></label>
       <label>De <input id="hist-de" type="month" value="{dados_spread[0][0]}" min="{dados_spread[0][0]}" max="{dados_spread[-1][0]}"></label>
       <label>Até <input id="hist-ate" type="month" value="{dados_spread[-1][0]}" min="{dados_spread[0][0]}" max="{dados_spread[-1][0]}"></label>
-      <label>Frequência <select id="hist-freq"><option value="mes">Mensal</option><option value="ano">Anual (média dos meses selecionados)</option></select></label></div>
-      <div id="hist-status" class="subtitulo" role="status"></div><div id="hist-metricas" class="spread-scroll"></div>
-      <div id="hist-spread-chart"></div><div class="subtitulo">Percentis empíricos do descolamento (R$/MWh)</div>
+      <button type="button" id="hist-export" class="hist-export">↓ Exportar Excel (.xlsx)</button></div>
+      <div id="hist-status" class="subtitulo" role="status"></div>
+      <div class="hist-heading">Estatísticas do período selecionado</div><div id="hist-metricas" class="hist-cards"></div>
+      <div class="hist-heading">Estatísticas por ano</div><div id="hist-anuais" class="hist-cards"></div>
+      <div class="hist-heading">Descolamento mensal — evolução histórica</div><div id="hist-spread-chart"></div>
+      <div class="hist-heading">PLD médio e descolamento consolidado por ano</div><div id="hist-precos-anuais"></div>
+      <div class="hist-heading">Estatísticas de descolamento por ano</div><div id="hist-risco-anuais"></div>
+      <div class="hist-heading">Percentis empíricos do descolamento (R$/MWh)</div>
+      <div class="controle-data"><label>Intervalo de percentis <select id="hist-passo"><option value="1">1%</option><option value="5" selected>5%</option><option value="10">10%</option></select></label></div>
       <div class="spread-scroll" id="hist-percentis"></div>
-      <footer class="fonte-dados">CVaR 95%: média dos maiores 5% com ponderação fracionária; EVaR 95%: risco entrópico de cauda superior. Frequência anual: média simples dos meses válidos, inclusive anos parciais. Fonte: planilha fornecida + base PLD.</footer></section>''')
+      <footer class="fonte-dados">Cada ano: estatísticas dos descolamentos mensais pareados dentro do intervalo selecionado. Consolidado anual: média simples dos meses selecionados e válidos. CVaR 95%: média dos maiores 5% com ponderação fracionária; EVaR 95%: risco entrópico de cauda superior. Anos com menos de 12 meses são identificados. Fonte: planilha fornecida + base PLD.</footer></section>''')
     dados_horarios_js = json.dumps(_horarios_por_dia(hist), ensure_ascii=False, separators=(',', ':'))
     return f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
@@ -2128,6 +2134,16 @@ def pagina_pld(hist: pd.DataFrame) -> str:
   #data-pld {{font:inherit;color:#263142;padding:8px 10px;border:1px solid #c6d0dc;border-radius:8px}}
   #status-data-pld {{color:#667085}}
   .controle-data input,.controle-data select,.controle-data button {{font:inherit;border:1px solid #c6d0dc;border-radius:7px;padding:7px;color:#263142;background:#fff}}
+  .hist-heading {{font-size:15px;font-weight:700;color:#163f49;padding:18px 20px 4px;text-align:center}}
+  .hist-cards {{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:12px 20px}}
+  .hist-stat-card {{border:1px solid #dde6ee;border-radius:12px;padding:12px;background:#f9fbfd;min-width:0}}
+  .hist-stat-card h3 {{font-size:17px;color:#176768;margin:0 0 8px}}
+  .hist-stat-card table {{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}}
+  .hist-stat-card td {{padding:5px 3px;border-bottom:1px solid #e5ebef}}
+  .hist-stat-card td:last-child {{text-align:right;font-weight:600}}
+  .hist-stat-card small {{display:block;color:#667085;margin-top:8px}}
+  #hist-export {{background:#007e80;color:white;border-color:#007e80;font-weight:700;cursor:pointer}}
+  #hist-export:disabled {{opacity:.45;cursor:not-allowed}}
   .spread-scroll {{overflow:auto;padding:12px 20px}}
   .spread-scroll table {{border-collapse:collapse;width:100%;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}}
   .spread-scroll th,.spread-scroll td {{padding:8px;border-bottom:1px solid #e1e7ef;white-space:nowrap}}
@@ -2224,25 +2240,120 @@ def pagina_pld(hist: pd.DataFrame) -> str:
     for(let i=0;i<80;i++){{const t=(a+b)/2;if(aval(t)[0]<0)a=t;else b=t;}}
     return Math.min(hi,hi+amp*aval((a+b)/2)[1]);
   }}
-  function renderHist(){{
+
+  const histNomes=["SE/CO","SUL","NE","N"];
+  const histMetricas=['Média','CVaR 95%','EVaR 95%','Mínimo','Máximo'];
+  // Os índices dos submercados são definidos no HTML/Python por ORDEM.
+  function histNome(id){{return hid(id).selectedOptions[0].textContent;}}
+  function histStats(valores){{
+    const x=valores.filter(Number.isFinite).sort((a,b)=>a-b),n=x.length;
+    if(!n)return {{n:0,stats:Array(5).fill(null),x}};
+    const w=n/20,k=Math.floor(w),tail=(k?x.slice(-k).reduce((a,b)=>a+b,0):0)+(w-k)*(x[n-k-1]||0);
+    return {{n,stats:[x.reduce((a,b)=>a+b,0)/n,tail/w,evarHist(x),x[0],x.at(-1)],x}};
+  }}
+  function histPercentil(x,p){{
+    if(!x.length)return null;const h=(x.length-1)*p/100,l=Math.floor(h);
+    return x[l]+(h-l)*(x[Math.min(l+1,x.length-1)]-x[l]);
+  }}
+  function histCor(v,x){{
+    if(!Number.isFinite(v)||x[0]===x.at(-1))return '#f8fafc';
+    const t=Math.max(0,Math.min(1,(v-x[0])/(x.at(-1)-x[0])));
+    const a=t<=.5?[196,232,215]:[248,250,252],b=t<=.5?[248,250,252]:[246,198,198],f=t<=.5?2*t:2*t-1;
+    return 'rgb('+a.map((c,i)=>Math.round(c+(b[i]-c)*f)).join(',')+')';
+  }}
+  function histEstado(){{
     const i=Number(hid('hist-sub1').value)+1,j=Number(hid('hist-sub2').value)+1;
     const de=hid('hist-de').value,ate=hid('hist-ate').value;
-    let rows=histMensal.filter(r=>de&&ate&&r[0]>=de&&r[0]<=ate&&Number.isFinite(r[i])&&Number.isFinite(r[j])).map(r=>[r[0],r[i]-r[j]]);
-    if(hid('hist-freq').value==='ano'){{
-      const a=new Map();for(const [m,v] of rows){{const k=m.slice(0,4);if(!a.has(k))a.set(k,[]);a.get(k).push(v);}}
-      rows=Array.from(a,([k,v])=>[k,v.reduce((p,q)=>p+q,0)/v.length]);
-    }}
-    const x=rows.map(r=>r[1]).sort((a,b)=>a-b),n=x.length;
-    hid('hist-status').textContent=n?n+' observações válidas · '+de+' a '+ate:'Sem observações válidas para o período';
-    let stats=[],ps=[];
-    if(n){{const w=n/20,k=Math.floor(w),tail=(k?x.slice(-k).reduce((a,b)=>a+b,0):0)+(w-k)*(x[n-k-1]||0);
-      stats=[x.reduce((a,b)=>a+b,0)/n,tail/w,evarHist(x),x[0],x.at(-1)];
-      ps=Array.from({{length:21}},(_,k)=>{{const p=k*5,h=(n-1)*p/100,l=Math.floor(h);return [p,x[l]+(h-l)*(x[Math.min(l+1,n-1)]-x[l])];}});}}
-    hid('hist-metricas').innerHTML='<table><thead><tr>'+['Média','CVaR 95%','EVaR 95%','Mínimo','Máximo'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody><tr>'+Array.from({{length:5}},(_,k)=>'<td>'+fmtHist(stats[k])+'</td>').join('')+'</tr></tbody></table>';
-    hid('hist-percentis').innerHTML='<table><thead><tr><th>Percentil</th><th>Descolamento (R$/MWh)</th></tr></thead><tbody>'+ps.map(([p,v])=>'<tr><th>'+p+'%</th><td>'+fmtHist(v)+'</td></tr>').join('')+'</tbody></table>';
-    Plotly.react('hist-spread-chart',[{{type:'scatter',mode:'lines+markers',x:rows.map(r=>r[0]),y:rows.map(r=>r[1]),line:{{color:'#007E80'}},marker:{{size:5}},hovertemplate:'%{{x}}<br>%{{y:.2f}} R$/MWh<extra></extra>'}}],{{height:420,margin:{{l:146,r:30,t:20,b:75}},font:{{family:'Century Gothic, Arial'}},xaxis:{{type:'category',title:'Período',nticks:15}},yaxis:{{title:{{text:'Preço (R$/MWh)',standoff:20}},automargin:true,zeroline:true,zerolinecolor:'#94a3b8'}},showlegend:false}},{{responsive:true,displaylogo:false}});
+    const rows=histMensal.filter(r=>de&&ate&&de<=ate&&r[0]>=de&&r[0]<=ate&&Number.isFinite(r[i])&&Number.isFinite(r[j])).map(r=>({{mes:r[0],p1:r[i],p2:r[j],spread:r[i]-r[j]}}));
+    const agrupados=new Map();
+    for(const r of rows){{const ano=r.mes.slice(0,4);if(!agrupados.has(ano))agrupados.set(ano,[]);agrupados.get(ano).push(r);}}
+    const media=(a,k)=>a.length?a.reduce((s,r)=>s+r[k],0)/a.length:null;
+    const anuais=Array.from(agrupados,([ano,ms])=>({{ano,meses:ms,media1:media(ms,'p1'),media2:media(ms,'p2'),...histStats(ms.map(r=>r.spread))}}));
+    const total={{ano:'Período',meses:rows,media1:media(rows,'p1'),media2:media(rows,'p2'),...histStats(rows.map(r=>r.spread))}};
+    const passo=Number(hid('hist-passo').value)||5;
+    const percentis=Array.from({{length:100/passo+1}},(_,k)=>k*passo);
+    return {{de,ate,sub1:histNome('hist-sub1'),sub2:histNome('hist-sub2'),rows,anuais,total,percentis}};
   }}
-  ['hist-sub1','hist-sub2','hist-de','hist-ate','hist-freq'].forEach(id=>hid(id).addEventListener('change',renderHist));
+  function histCard(a,periodo){{
+    const nota=periodo?a.n+' meses válidos':a.n+' / 12 meses'+(a.n<12?' · parcial':'');
+    return '<article class="hist-stat-card"><h3>'+a.ano+'</h3><table><tbody>'+histMetricas.map((m,i)=>'<tr><td>'+m+'</td><td>'+fmtHist(a.stats[i])+'</td></tr>').join('')+'</tbody></table><small>'+nota+' · R$/MWh</small></article>';
+  }}
+  const histCores=['#007E80','#D97706','#DC2626','#2563EB','#64748B'];
+  function histLayout(titulo,legend){{
+    return {{height:440,margin:{{l:120,r:30,t:20,b:legend?105:65}},font:{{family:'Century Gothic, Arial'}},xaxis:{{type:'category',title:titulo,nticks:16,automargin:true}},yaxis:{{title:{{text:'Preço (R$/MWh)',standoff:16}},automargin:true,zeroline:true,zerolinecolor:'#94a3b8'}},showlegend:legend,legend:{{orientation:'h',y:-.20}},hovermode:'x unified'}};
+  }}
+  const histConfig={{responsive:true,displaylogo:false}};
+  function histTrace(name,x,y,color,mode='lines+markers'){{
+    return {{type:'scatter',mode,name,x,y,line:{{color,width:2.4}},marker:{{color,size:6}},hovertemplate:'%{{y:.2f}} R$/MWh<extra>'+name+'</extra>'}};
+  }}
+  function renderHist(){{
+    const st=histEstado(),n=st.rows.length,anos=st.anuais.map(a=>a.ano),cols=[st.total,...st.anuais];
+    hid('hist-status').textContent=n?st.sub1+' − '+st.sub2+' · '+n+' meses válidos · '+anos.length+' anos · '+st.de+' a '+st.ate:'Sem observações válidas para o período';
+    hid('hist-export').disabled=!n;
+    hid('hist-metricas').innerHTML=histCard(st.total,true);
+    hid('hist-anuais').innerHTML=st.anuais.map(a=>histCard(a,false)).join('');
+    hid('hist-percentis').innerHTML='<table><thead><tr><th>Percentil</th>'+cols.map(a=>'<th>'+a.ano+'</th>').join('')+'</tr></thead><tbody>'+st.percentis.map(p=>'<tr><th>'+p+'%</th>'+cols.map(a=>{{const v=histPercentil(a.x,p);return '<td style="background:'+histCor(v,a.x)+'">'+fmtHist(v)+'</td>';}}).join('')+'</tr>').join('')+'</tbody></table>';
+    Plotly.react('hist-spread-chart',[histTrace('Descolamento',st.rows.map(r=>r.mes),st.rows.map(r=>r.spread),histCores[0])],histLayout('Mês',false),histConfig);
+    const px=[histTrace('PLD '+st.sub1,anos,st.anuais.map(a=>a.media1),histCores[3]),histTrace('PLD '+st.sub2,anos,st.anuais.map(a=>a.media2),histCores[1]),{{type:'bar',name:'Descolamento médio',x:anos,y:st.anuais.map(a=>a.stats[0]),marker:{{color:st.anuais.map(a=>a.stats[0]<0?'#DC2626':'#007E80')}},hovertemplate:'%{{y:.2f}} R$/MWh<extra>Descolamento médio</extra>'}}];
+    Plotly.react('hist-precos-anuais',px,histLayout('Ano',true),histConfig);
+    Plotly.react('hist-risco-anuais',histMetricas.map((m,i)=>histTrace(m,anos,st.anuais.map(a=>a.stats[i]),histCores[i])),histLayout('Ano',true),histConfig);
+  }}
+
+  function xmlE(x){{return String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}}
+function xlCol(i){{let out='';for(let n=i;n>0;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out}}
+function xmlStr(r,c,v,style=0){{const ref=xlCol(c)+r;return `<c r="${{ref}}"${{style?` s="${{style}}"`:''}} t="inlineStr"><is><t>${{xmlE(v)}}</t></is></c>`}}
+function xmlNum(r,c,v,style=0){{const ref=xlCol(c)+r;return Number.isFinite(v)?`<c r="${{ref}}"${{style?` s="${{style}}"`:''}}><v>${{v}}</v></c>`:''}}
+function brazilNumber(value){{const text=String(value??'').trim();if(!text||text==='—')return null;const num=Number(text.replace(/\s/g,'').replace(/%$/,'').replace(/\./g,'').replace(',','.'));return Number.isFinite(num)?num:null}}
+function uint16(out,v){{out.push(v&255,(v>>>8)&255)}}
+function uint32(out,v){{out.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255)}}
+const CRC_XLSX=(()=>{{const t=[];for(let i=0;i<256;i++){{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;t.push(c>>>0)}}return t}})();
+function crcXlsx(bytes){{let c=0xffffffff;for(const b of bytes)c=CRC_XLSX[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}}
+function zipXlsx(files){{
+ const encoder=new TextEncoder(),local=[],central=[];let offset=0;
+ for(const [name,content] of files){{
+  const nb=encoder.encode(name),data=encoder.encode(content),crc=crcXlsx(data);
+  const lh=[];uint32(lh,0x04034b50);uint16(lh,20);uint16(lh,0x0800);uint16(lh,0);uint16(lh,0);uint16(lh,0);uint32(lh,crc);uint32(lh,data.length);uint32(lh,data.length);uint16(lh,nb.length);uint16(lh,0);
+  local.push(new Uint8Array(lh),nb,data);
+  const ch=[];uint32(ch,0x02014b50);uint16(ch,20);uint16(ch,20);uint16(ch,0x0800);uint16(ch,0);uint16(ch,0);uint16(ch,0);uint32(ch,crc);uint32(ch,data.length);uint32(ch,data.length);uint16(ch,nb.length);uint16(ch,0);uint16(ch,0);uint16(ch,0);uint16(ch,0);uint32(ch,0);uint32(ch,offset);
+  central.push(new Uint8Array(ch),nb);offset+=lh.length+nb.length+data.length;
+ }}
+ const centralBytes=central.reduce((a,b)=>a+b.length,0),end=[];uint32(end,0x06054b50);uint16(end,0);uint16(end,0);uint16(end,files.length);uint16(end,files.length);uint32(end,centralBytes);uint32(end,offset);uint16(end,0);
+ return new Blob([...local,...central,new Uint8Array(end)],{{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}});
+}}
+  function histWorkbook(sheets){{
+    const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships';
+    const decl='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    const files=[];
+    files.push(['[Content_Types].xml',decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>']);
+    files.push(['_rels/.rels',decl+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+    files.push(['xl/workbook.xml',decl+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xmlE(s[0])+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>']);
+    files.push(['xl/_rels/workbook.xml.rels',decl+'<Relationships xmlns="'+pkg+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>']);
+    files.push(['xl/styles.xml',decl+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Aptos"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Aptos"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF007E80"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']);
+    sheets.forEach(([name,rows],i)=>{{
+      const width=Math.max(...rows.map(r=>r.length)),last=xlCol(width)+rows.length;
+      const body=rows.map((row,j)=>'<row r="'+(j+1)+'">'+row.map((v,k)=>v===null||v===undefined?'':typeof v==='number'?xmlNum(j+1,k+1,v,Number.isInteger(v)?0:2):xmlStr(j+1,k+1,v,j===0?1:0)).join('')+'</row>').join('');
+      const cols=Array.from({{length:width}},(_,k)=>'<col min="'+(k+1)+'" max="'+(k+1)+'" width="'+(name==='Parâmetros'&&k===1?95:k===0?24:22)+'" customWidth="1"/>').join('');
+      files.push(['xl/worksheets/sheet'+(i+1)+'.xml',decl+'<worksheet xmlns="'+ns+'"><dimension ref="A1:'+last+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols+'</cols><sheetData>'+body+'</sheetData><autoFilter ref="A1:'+last+'"/></worksheet>']);
+    }});
+    return zipXlsx(files);
+  }}
+  function exportHist(){{
+    const st=histEstado();if(!st.rows.length)return;
+    const header=['Período','Meses válidos','PLD '+st.sub1+' (R$/MWh)','PLD '+st.sub2+' (R$/MWh)',...histMetricas.map(m=>m+' (R$/MWh)')];
+    const linha=a=>[a.ano,a.n,a.media1,a.media2,...a.stats];
+    const cols=[st.total,...st.anuais];
+    const sheets=[
+      ['Parâmetros',[['Parâmetro','Valor'],['Submercado 1',st.sub1],['Submercado 2',st.sub2],['Início',st.de],['Fim',st.ate],['Unidade','R$/MWh'],['Descolamento','Submercado 1 − Submercado 2 (com sinal)'],['Consolidação anual','Média simples dos meses válidos selecionados; ano parcial quando n < 12'],['CVaR 95%','Média ponderada dos maiores 5% dos descolamentos mensais'],['EVaR 95%','Risco entrópico empírico de cauda superior'],['Percentis','Interpolação linear; intervalo selecionado: '+(st.percentis[1]||5)+'%'],['Fonte','Planilha histórica fornecida e base PLD']]],
+      ['Resumo período',[header,linha(st.total)]],
+      ['Consolidado anual',[header,...st.anuais.map(linha)]],
+      ['Histórico mensal',[['Mês','PLD '+st.sub1+' (R$/MWh)','PLD '+st.sub2+' (R$/MWh)','Descolamento (R$/MWh)'],...st.rows.map(r=>[r.mes,r.p1,r.p2,r.spread])]],
+      ['Percentis',[['Percentil (%)',...cols.map(a=>a.ano)],...st.percentis.map(p=>[p,...cols.map(a=>histPercentil(a.x,p))])]]
+    ];
+    const blob=histWorkbook(sheets),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='PLD_Descolamento_'+st.sub1.replace('/','-')+'_'+st.sub2.replace('/','-')+'_'+st.de+'_'+st.ate+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }}
+  ['hist-sub1','hist-sub2','hist-de','hist-ate','hist-passo'].forEach(id=>hid(id).addEventListener('change',renderHist));
+  hid('hist-export').addEventListener('click',exportHist);
   renderHist();
 
   function atualizarEixosPLD() {{
