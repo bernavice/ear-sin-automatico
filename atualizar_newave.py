@@ -288,6 +288,33 @@ def estatisticas_descolamento(valores):
                 minimo=float(x[0]),maximo=float(x[-1]),n=int(x.size))
 
 
+def referencia_historica_descolamento(precos_realizados):
+    """Anos civis completos, cada ano com peso igual e sem misturar cenários."""
+    precos = dict(precos_realizados)
+    arquivo = DADOS / 'pld_historico_mensal.csv'
+    if arquivo.exists():
+        mapa = {'SE/CO':'SE/CO','SUL':'Sul','NE':'Nordeste','N':'Norte'}
+        with arquivo.open(encoding='utf-8-sig', newline='') as f:
+            chaves = set()
+            for row in csv.DictReader(f, delimiter=';'):
+                dt = datetime.strptime(row['data'], '%Y-%m-%d').date()
+                sub = mapa[row['submercado']]
+                valor = float(row['pld'].replace(',', '.'))
+                chave = (dt.year, dt.month, sub)
+                if chave in chaves or dt.day != 1 or not np.isfinite(valor):
+                    raise ValueError('Histórico mensal PLD inválido ou duplicado')
+                chaves.add(chave)
+                precos[chave] = valor
+    anos = [a for a in sorted({a for a,m,s in precos}) if
+            all((a,m,s) in precos and np.isfinite(precos[a,m,s])
+                for m in range(1,13) for s in SUBMERCADOS)]
+    medias = {s:[float(np.mean([precos[a,m,s] for m in range(1,13)]))
+                 for a in anos] for s in SUBMERCADOS}
+    pares = {s1:{s2:estatisticas_descolamento(np.asarray(medias[s1])-np.asarray(medias[s2]))
+                 for s2 in SUBMERCADOS} for s1 in SUBMERCADOS}
+    return {'anos':anos,'precos':medias,'pares':pares}
+
+
 def base_descolamento(periodos, mat, ids_series):
     """Média aritmética dos meses do horizonte anual, preservando IDs e lacunas.
 
@@ -424,6 +451,7 @@ def consolidar(periodos,mat,nseries,ids_series=None):
         'percentis_painel':percentis_painel,
         'descolamento':{'ids':ids_series.tolist(),
                         'original':descolamento_original,
+                        'historico':referencia_historica_descolamento(precos),
                         'mensais_originais':mensais_originais,
                         'mensais_realizados':mensais_realizados,
                         'consolidada':base_descolamento(periodos,mat,ids_series)},
@@ -539,7 +567,8 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 <label>Submercado 1<select id="spread-sub1"></select></label><span class="spread-sign" aria-hidden="true">−</span>
 <label>Submercado 2<select id="spread-sub2"></select></label>
 <label>Base de cálculo<select id="spread-base"><option value="consolidada">Consolidada (realizado + projeção)</option><option value="original">Planilha original (Newave)</option></select></label>
-</div><div id="spread-pair" class="spread-pair"></div><div id="spread-cards" class="cards spread-cards"></div>
+<label style="display:flex;align-items:center;gap:7px;flex-direction:row"><input type="checkbox" id="spread-historico"> Considerar histórico realizado</label>
+</div><div id="spread-pair" class="spread-pair"></div><div id="spread-historico-nota" class="caveat" hidden></div><div id="spread-cards" class="cards spread-cards"></div>
 <div class="spread-caption" id="spread-title"></div><div id="spread-chart" class="chart spread-chart"></div>
 <div class="spread-actions"><button type="button" id="spread-export">Exportar séries do ano (CSV)</button><span id="spread-selected" role="status"></span></div>
 <div class="spread-caption" id="spread-percentile-title">Distribuição anual do descolamento — percentis</div>
@@ -616,15 +645,26 @@ let spreadYear=null, spreadSelected=null;
 function spreadState(){
  const s1=document.getElementById('spread-sub1').value,s2=document.getElementById('spread-sub2').value;
  const base=document.getElementById('spread-base').value;
- return {s1,s2,base,years:D.descolamento[base],pair:spreadNames[s1]+' − '+spreadNames[s2]};
+ return {s1,s2,base,years:D.descolamento[base],hist:document.getElementById('spread-historico').checked?D.descolamento.historico:null,pair:spreadNames[s1]+' − '+spreadNames[s2]};
 }
 function spreadValues(st,year=spreadYear){const d=st.years[String(year)];return d.precos[st.s1].map((v,i)=>v===null||d.precos[st.s2][i]===null?null:v-d.precos[st.s2][i]);}
+function spreadHistValues(st){
+ if(!st.hist)return [];
+ return st.hist.precos[st.s1].map((v,i)=>v-st.hist.precos[st.s2][i]).filter(Number.isFinite);
+}
 function renderSpreadCards(){
  const st=spreadState();document.getElementById('spread-pair').textContent=st.pair+' · R$/MWh';
  const metrics=[['Média','media'],['CVaR 95%','cvar'],['EVaR 95%','evar'],['Mínimo','minimo'],['Máximo','maximo']];
  document.getElementById('spread-cards').innerHTML=D.anos.map(y=>{const d=st.years[String(y)],p=d.pares[st.s1][st.s2];
  const period=d.meses.length===12?'12 meses':d.meses.length+' meses · parcial';
  return `<button type="button" class="card spread-card" data-year="${y}" aria-pressed="${y===spreadYear}"><div class="year">${y}</div><table><tbody>${metrics.map(([name,key])=>`<tr><td>${name}</td><td>${fmt(p[key])}</td></tr>`).join('')}</tbody></table><div class="spread-n">${p.n.toLocaleString('pt-BR')} / ${D.descolamento.ids.length.toLocaleString('pt-BR')} séries · ${period}</div></button>`;}).join('');
+ const nota=document.getElementById('spread-historico-nota');
+ nota.hidden=!st.hist;
+ if(st.hist){
+  const h=st.hist,p=h.pares[st.s1][st.s2],anos=h.anos;
+  nota.textContent=anos.length?'Histórico: '+anos[0]+'–'+anos.at(-1)+' · '+anos.length+' anos completos. Média simples dos 12 meses de cada ano; cada ano é uma observação. Referência separada, não altera as probabilidades nem os cálculos dos cenários Newave.':'Sem anos históricos completos.';
+  if(anos.length)document.getElementById('spread-cards').insertAdjacentHTML('afterbegin',`<article class="card"><div class="year">Histórico</div><table><tbody>${metrics.map(([name,key])=>`<tr><td>${name}</td><td>${fmt(p[key])}</td></tr>`).join('')}</tbody></table><div class="spread-n">${anos.length} anos completos · ${anos[0]}–${anos.at(-1)}</div></article>`);
+ }
  document.querySelectorAll('.spread-card').forEach(b=>b.addEventListener('click',()=>{selectSpreadYear(Number(b.dataset.year));}));
 }
 function selectSpreadYear(y){
@@ -648,13 +688,22 @@ function renderPercentiles(){
  const st=spreadState(),step=Number(document.getElementById('spread-percentile-step').value)||5;
  const ps=Array.from({length:100/step+1},(_,i)=>i*step);
  const cols=D.anos.map(y=>spreadValues(st,y).filter(Number.isFinite).sort((a,b)=>a-b));
+ const labels=D.anos.map(String);
+ if(st.hist){cols.unshift(spreadHistValues(st).sort((a,b)=>a-b));labels.unshift('Histórico');}
  document.getElementById('spread-percentile-title').textContent='Distribuição anual do descolamento — '+st.pair+' (R$/MWh)';
- document.getElementById('spread-percentiles').innerHTML='<thead><tr><th scope="col">Percentil</th>'+D.anos.map(y=>`<th scope="col">${y}</th>`).join('')+'</tr></thead><tbody>'+ps.map(p=>`<tr><th scope="row">${p}%</th>${cols.map(c=>{const v=percentile(c,p);return `<td style="background:${percentileColor(v,c[0],c.at(-1))}">${fmt(v)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+ document.getElementById('spread-percentiles').innerHTML='<thead><tr><th scope="col">Percentil</th>'+labels.map(y=>`<th scope="col">${y}</th>`).join('')+'</tr></thead><tbody>'+ps.map(p=>`<tr><th scope="row">${p}%</th>${cols.map(c=>{const v=percentile(c,p);return `<td style="background:${percentileColor(v,c[0],c.at(-1))}">${fmt(v)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
 function drawSpread(){
  const st=spreadState(),ids=D.descolamento.ids,delta=spreadValues(st);
  document.getElementById('spread-title').textContent=`${spreadYear} · ${st.pair} · ${ids.length.toLocaleString('pt-BR')} séries`;
  const lay=graphLayout('Descolamento (R$/MWh)');lay.margin.b=65;lay.showlegend=false;lay.xaxis={...lay.xaxis,title:{text:'Identificador da série'},type:'linear'};lay.yaxis={...lay.yaxis,zeroline:true,zerolinecolor:'#8292a2',zerolinewidth:1.4};
+ if(st.hist&&st.hist.anos.length){
+  const media=st.hist.pares[st.s1][st.s2].media;
+  if(Number.isFinite(media)){
+   lay.shapes=[{type:'line',xref:'paper',x0:0,x1:1,y0:media,y1:media,line:{color:'#64748b',dash:'dash',width:2}}];
+   lay.annotations=[{xref:'paper',x:1,y:media,text:'Média histórica: '+fmt(media),showarrow:false,xanchor:'right',yanchor:'bottom',bgcolor:'rgba(255,255,255,.85)'}];
+  }
+ }
  const tr={type:'scatter',mode:'markers',name:'Descolamento',x:ids,y:delta,marker:{size:4,color:delta.map(v=>v===null?'#94a3b8':v<0?'#DC2626':v>0?'#007E80':'#94a3b8'),opacity:.75},hovertemplate:'Série %{x}<br>Diferença: %{y:.2f} R$/MWh<extra></extra>'};
  const el=document.getElementById('spread-chart');
  Plotly.react(el,[tr],lay,config).then(()=>{
@@ -747,7 +796,8 @@ function initSpread(){
  const yearSel=document.getElementById('spread-month-year');yearSel.innerHTML=D.anos.map(y=>`<option value="${y}">${y}</option>`).join('');yearSel.value=String(spreadYear);
  const seriesSel=document.getElementById('spread-series');seriesSel.innerHTML=D.descolamento.ids.map(id=>`<option value="${id}">${id}</option>`).join('');seriesSel.value=String(spreadSelected);
  yearSel.addEventListener('change',()=>selectSpreadYear(Number(yearSel.value)));seriesSel.addEventListener('change',()=>selectSpreadSeries(seriesSel.value));
- ['spread-sub1','spread-sub2','spread-base'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{renderSpreadCards();renderPercentiles();drawSpread();}));
+ const histToggle=document.getElementById('spread-historico');histToggle.disabled=!D.descolamento.historico?.anos?.length;
+ ['spread-sub1','spread-sub2','spread-base','spread-historico'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{renderSpreadCards();renderPercentiles();drawSpread();}));
  document.getElementById('spread-percentile-step').addEventListener('change',renderPercentiles);
  document.getElementById('spread-export').addEventListener('click',exportSpread);
  renderSpreadCards();renderPercentiles();drawSpread();
