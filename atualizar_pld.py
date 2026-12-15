@@ -2284,7 +2284,7 @@ def pagina_pld(hist: pd.DataFrame) -> str:
   }}
   const histConfig={{responsive:true,displaylogo:false}};
   function histTrace(name,x,y,color,mode='lines+markers'){{
-    return {{type:'scatter',mode,name,x,y,line:{{color,width:2.4}},marker:{{color,size:6}},hovertemplate:'%{{y:.2f}} R$/MWh<extra>'+name+'</extra>'}};
+    return {{type:'scatter',mode,name,x,y,line:{{color,width:2.4,shape:'spline',smoothing:.65}},marker:{{color,size:6}},hovertemplate:'%{{y:.2f}} R$/MWh<extra>'+name+'</extra>'}};
   }}
   function renderHist(){{
     const st=histEstado(),n=st.rows.length,anos=st.anuais.map(a=>a.ano),cols=[st.total,...st.anuais];
