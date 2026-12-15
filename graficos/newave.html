@@ -104,6 +104,8 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 <label>Submercado 2<select id="spread-sub2"></select></label>
 <label>Base de cálculo<select id="spread-base"><option value="consolidada">Consolidada (realizado + projeção)</option><option value="original">Planilha original (Newave)</option></select></label>
 <label style="display:flex;align-items:center;gap:7px;flex-direction:row"><input type="checkbox" id="spread-historico"> Considerar histórico realizado</label>
+<label>Histórico — de<select id="spread-hist-de" disabled aria-label="Ano inicial do histórico"></select></label>
+<label>Histórico — até<select id="spread-hist-ate" disabled aria-label="Ano final do histórico"></select></label>
 </div><div id="spread-pair" class="spread-pair"></div><div id="spread-historico-nota" class="caveat" hidden></div><div id="spread-cards" class="cards spread-cards"></div>
 <div class="spread-caption" id="spread-title"></div><div id="spread-chart" class="chart spread-chart"></div>
 <div class="spread-actions"><button type="button" id="spread-export">Exportar séries do ano (CSV)</button><span id="spread-selected" role="status"></span></div>
@@ -111,7 +113,7 @@ main{max-width:1520px;margin:auto;padding:4px 10px 25px}
 <div class="toolbar"><label for="spread-percentile-step">Intervalo de percentis</label><select id="spread-percentile-step"><option value="1">1%</option><option value="5" selected>5%</option><option value="10">10%</option></select><span>Todos os anos · R$/MWh</span></div>
 <div class="percentile-scale"><span>Menor</span><span class="percentile-gradient" aria-hidden="true"></span><span>Maior</span><span>Escala independente por coluna; valores iguais recebem cor neutra.</span></div>
 <div class="spread-table-wrap"><table class="spread-percentiles" id="spread-percentiles" aria-label="Percentis anuais do descolamento"></table></div>
-<div class="caveat">R$/MWh. Média aritmética dos meses disponíveis no horizonte (mesmo critério mensal do Newave). CVaR 95%: média dos maiores 5% dos descolamentos com sinal; EVaR 95%: Entropic Value-at-Risk, cauda superior (não é EPaR). Mínimo e máximo consideram todos os pares válidos. Um cenário com mês ausente em qualquer um dos dois submercados não entra nas estatísticas; o ID é preservado no gráfico. Ano parcial: calculado apenas sobre os meses presentes no horizonte.</div>
+<div class="caveat">R$/MWh. Média aritmética dos meses disponíveis no horizonte (mesmo critério mensal do Newave). CVaR 95%: média dos maiores 5% dos descolamentos com sinal; EVaR 95%: Entropic Value-at-Risk, cauda superior. Mínimo e máximo consideram todos os pares válidos. Um cenário com mês ausente em qualquer um dos dois submercados não entra nas estatísticas; o ID é preservado no gráfico. Ano parcial: calculado apenas sobre os meses presentes no horizonte.</div>
 </section>
 <section class="section" id="sec-spread-monthly"><div class="bar">Preços mensais por série — quatro submercados</div>
 <div class="desc">Selecione o ano e o identificador da série abaixo ou clique em um ponto do gráfico de descolamento. O último ponto é a média anual da mesma série. Use a legenda para ocultar ou exibir cada submercado.</div>
@@ -4062,12 +4064,30 @@ let spreadYear=null, spreadSelected=null;
 function spreadState(){
  const s1=document.getElementById('spread-sub1').value,s2=document.getElementById('spread-sub2').value;
  const base=document.getElementById('spread-base').value;
- return {s1,s2,base,years:D.descolamento[base],hist:document.getElementById('spread-historico').checked?D.descolamento.historico:null,pair:spreadNames[s1]+' − '+spreadNames[s2]};
+
+ const hist=document.getElementById('spread-historico').checked?D.descolamento.historico:null;
+ const de=Number(document.getElementById('spread-hist-de').value),ate=Number(document.getElementById('spread-hist-ate').value);
+ const indices=hist?hist.anos.map((a,i)=>a>=de&&a<=ate?i:-1).filter(i=>i>=0):[];
+ const histAnos=indices.map(i=>hist.anos[i]);
+ const histValores=indices.map(i=>hist.precos[s1][i]-hist.precos[s2][i]).filter(Number.isFinite);
+ return {s1,s2,base,years:D.descolamento[base],hist,histAnos,histValores,histStats:spreadHistStats(histValores),de,ate,pair:spreadNames[s1]+' − '+spreadNames[s2]};
 }
 function spreadValues(st,year=spreadYear){const d=st.years[String(year)];return d.precos[st.s1].map((v,i)=>v===null||d.precos[st.s2][i]===null?null:v-d.precos[st.s2][i]);}
-function spreadHistValues(st){
- if(!st.hist)return [];
- return st.hist.precos[st.s1].map((v,i)=>v-st.hist.precos[st.s2][i]).filter(Number.isFinite);
+function spreadHistValues(st){return st.histValores.slice();}
+function spreadHistStats(values){
+ const x=values.filter(Number.isFinite).sort((a,b)=>a-b),n=x.length;
+ if(!n)return {media:null,cvar:null,evar:null,minimo:null,maximo:null,n:0};
+ const lo=x[0],hi=x.at(-1),amp=hi-lo,alpha=.05,peso=n/20,k=Math.floor(peso);
+ const cvar=((k?x.slice(-k).reduce((a,b)=>a+b,0):0)+(peso-k)*(x[n-k-1]??0))/peso;
+ let evar=hi;
+ if(amp>0&&x.filter(v=>v===hi).length/n<alpha){
+  const z=x.map(v=>(v-hi)/amp),lim=-Math.log(alpha);
+  function avaliar(t){let sw=0,sz=0;for(const v of z){const w=Math.exp(t*v);sw+=w;sz+=v*w;}const m=Math.log(sw/n);return [t*sz/sw-m-lim,(m+lim)/t];}
+  let a=0,b=1;while(avaliar(b)[0]<0&&b<1e12)b*=2;
+  for(let i=0;i<80;i++){const t=(a+b)/2;if(avaliar(t)[0]<0)a=t;else b=t;}
+  evar=Math.min(hi,hi+amp*avaliar((a+b)/2)[1]);
+ }
+ return {media:x.reduce((a,b)=>a+b,0)/n,cvar,evar,minimo:lo,maximo:hi,n};
 }
 function renderSpreadCards(){
  const st=spreadState();document.getElementById('spread-pair').textContent=st.pair+' · R$/MWh';
@@ -4078,8 +4098,8 @@ function renderSpreadCards(){
  const nota=document.getElementById('spread-historico-nota');
  nota.hidden=!st.hist;
  if(st.hist){
-  const h=st.hist,p=h.pares[st.s1][st.s2],anos=h.anos;
-  nota.textContent=anos.length?'Histórico: '+anos[0]+'–'+anos.at(-1)+' · '+anos.length+' anos completos. Média simples dos 12 meses de cada ano; cada ano é uma observação. Referência separada, não altera as probabilidades nem os cálculos dos cenários Newave.':'Sem anos históricos completos.';
+  const p=st.histStats,anos=st.histAnos;
+  nota.textContent=anos.length?'Histórico: '+anos[0]+'–'+anos.at(-1)+' · '+anos.length+' anos completos. Média simples dos 12 meses de cada ano; cada ano é uma observação. Referência separada, não altera as probabilidades nem os cálculos dos cenários Newave.':'Sem anos históricos completos no período selecionado.';
   if(anos.length)document.getElementById('spread-cards').insertAdjacentHTML('afterbegin',`<article class="card"><div class="year">Histórico</div><table><tbody>${metrics.map(([name,key])=>`<tr><td>${name}</td><td>${fmt(p[key])}</td></tr>`).join('')}</tbody></table><div class="spread-n">${anos.length} anos completos · ${anos[0]}–${anos.at(-1)}</div></article>`);
  }
  document.querySelectorAll('.spread-card').forEach(b=>b.addEventListener('click',()=>{selectSpreadYear(Number(b.dataset.year));}));
@@ -4106,7 +4126,7 @@ function renderPercentiles(){
  const ps=Array.from({length:100/step+1},(_,i)=>i*step);
  const cols=D.anos.map(y=>spreadValues(st,y).filter(Number.isFinite).sort((a,b)=>a-b));
  const labels=D.anos.map(String);
- if(st.hist){cols.unshift(spreadHistValues(st).sort((a,b)=>a-b));labels.unshift('Histórico');}
+ if(st.hist){cols.unshift(spreadHistValues(st).sort((a,b)=>a-b));labels.unshift('Histórico '+st.de+'–'+st.ate);}
  document.getElementById('spread-percentile-title').textContent='Distribuição anual do descolamento — '+st.pair+' (R$/MWh)';
  document.getElementById('spread-percentiles').innerHTML='<thead><tr><th scope="col">Percentil</th>'+labels.map(y=>`<th scope="col">${y}</th>`).join('')+'</tr></thead><tbody>'+ps.map(p=>`<tr><th scope="row">${p}%</th>${cols.map(c=>{const v=percentile(c,p);return `<td style="background:${percentileColor(v,c[0],c.at(-1))}">${fmt(v)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
 }
@@ -4114,11 +4134,11 @@ function drawSpread(){
  const st=spreadState(),ids=D.descolamento.ids,delta=spreadValues(st);
  document.getElementById('spread-title').textContent=`${spreadYear} · ${st.pair} · ${ids.length.toLocaleString('pt-BR')} séries`;
  const lay=graphLayout('Descolamento (R$/MWh)');lay.margin.b=65;lay.showlegend=false;lay.xaxis={...lay.xaxis,title:{text:'Identificador da série'},type:'linear'};lay.yaxis={...lay.yaxis,zeroline:true,zerolinecolor:'#8292a2',zerolinewidth:1.4};
- if(st.hist&&st.hist.anos.length){
-  const media=st.hist.pares[st.s1][st.s2].media;
+ if(st.hist&&st.histAnos.length){
+  const media=st.histStats.media;
   if(Number.isFinite(media)){
    lay.shapes=[{type:'line',xref:'paper',x0:0,x1:1,y0:media,y1:media,line:{color:'#64748b',dash:'dash',width:2}}];
-   lay.annotations=[{xref:'paper',x:1,y:media,text:'Média histórica: '+fmt(media),showarrow:false,xanchor:'right',yanchor:'bottom',bgcolor:'rgba(255,255,255,.85)'}];
+   lay.annotations=[{xref:'paper',x:1,y:media,text:'Média histórica ('+st.de+'–'+st.ate+'): '+fmt(media),showarrow:false,xanchor:'right',yanchor:'bottom',bgcolor:'rgba(255,255,255,.85)'}];
   }
  }
  const tr={type:'scatter',mode:'markers',name:'Descolamento',x:ids,y:delta,marker:{size:4,color:delta.map(v=>v===null?'#94a3b8':v<0?'#DC2626':v>0?'#007E80':'#94a3b8'),opacity:.75},hovertemplate:'Série %{x}<br>Diferença: %{y:.2f} R$/MWh<extra></extra>'};
@@ -4213,8 +4233,20 @@ function initSpread(){
  const yearSel=document.getElementById('spread-month-year');yearSel.innerHTML=D.anos.map(y=>`<option value="${y}">${y}</option>`).join('');yearSel.value=String(spreadYear);
  const seriesSel=document.getElementById('spread-series');seriesSel.innerHTML=D.descolamento.ids.map(id=>`<option value="${id}">${id}</option>`).join('');seriesSel.value=String(spreadSelected);
  yearSel.addEventListener('change',()=>selectSpreadYear(Number(yearSel.value)));seriesSel.addEventListener('change',()=>selectSpreadSeries(seriesSel.value));
- const histToggle=document.getElementById('spread-historico');histToggle.disabled=!D.descolamento.historico?.anos?.length;
- ['spread-sub1','spread-sub2','spread-base','spread-historico'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{renderSpreadCards();renderPercentiles();drawSpread();}));
+
+ const histToggle=document.getElementById('spread-historico'),histAnos=D.descolamento.historico?.anos||[];
+ const histDe=document.getElementById('spread-hist-de'),histAte=document.getElementById('spread-hist-ate');
+ histToggle.disabled=!histAnos.length;
+ const histOptions=histAnos.map(a=>`<option value="${a}">${a}</option>`).join('');
+ histDe.innerHTML=histOptions;histAte.innerHTML=histOptions;
+ if(histAnos.length){histDe.value=String(histAnos[0]);histAte.value=String(histAnos.at(-1));}
+ function atualizarHistorico(){
+  histDe.disabled=histAte.disabled=!histToggle.checked||!histAnos.length;
+  renderSpreadCards();renderPercentiles();drawSpread();
+ }
+ ['spread-sub1','spread-sub2','spread-base','spread-historico'].forEach(id=>document.getElementById(id).addEventListener('change',atualizarHistorico));
+ histDe.addEventListener('change',()=>{if(Number(histDe.value)>Number(histAte.value))histAte.value=histDe.value;atualizarHistorico();});
+ histAte.addEventListener('change',()=>{if(Number(histAte.value)<Number(histDe.value))histDe.value=histAte.value;atualizarHistorico();});
  document.getElementById('spread-percentile-step').addEventListener('change',renderPercentiles);
  document.getElementById('spread-export').addEventListener('click',exportSpread);
  renderSpreadCards();renderPercentiles();drawSpread();
