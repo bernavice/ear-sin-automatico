@@ -1,72 +1,72 @@
 {
-  "gerado_em": "2026-12-15T09:14:59-03:00",
+  "gerado_em": "2026-12-15T10:15:07-03:00",
   "modo": "producao",
   "ipdo": {
-    "data": "2026-12-13",
+    "data": "2026-12-14",
     "origem": "pdf-ons",
-    "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/IPDO-13-12-2026.pdf",
+    "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/IPDO-14-12-2026.pdf",
     "balanco": [
       {
         "fonte": "Hidro Nacional",
-        "programado": 40454,
-        "verificado": 39963
+        "programado": 46043,
+        "verificado": 48156
       },
       {
         "fonte": "Itaipu Binacional",
-        "programado": 6145,
-        "verificado": 6261
+        "programado": 7042,
+        "verificado": 7108
       },
       {
         "fonte": "Termo Nuclear",
         "programado": 1350,
-        "verificado": 1416
+        "verificado": 1642
       },
       {
         "fonte": "Termo Convencional",
-        "programado": 7703,
-        "verificado": 7443
+        "programado": 8082,
+        "verificado": 7756
       },
       {
         "fonte": "Eólica",
-        "programado": 10726,
-        "verificado": 12354
+        "programado": 12894,
+        "verificado": 13837
       },
       {
         "fonte": "Solar",
-        "programado": 15156,
-        "verificado": 15706
+        "programado": 18315,
+        "verificado": 19428
       },
       {
         "fonte": "Total SIN",
-        "programado": 81534,
-        "verificado": 83143
+        "programado": 93726,
+        "verificado": 97927
       },
       {
         "fonte": "Carga",
-        "programado": 81534,
-        "verificado": 83143
+        "programado": 93770,
+        "verificado": 97971
       }
     ],
     "reservatorios": [
       {
         "subsistema": "SIN",
-        "ear": 61.5
+        "ear": 61.0
       },
       {
         "subsistema": "SUL",
-        "ear": 84.3
+        "ear": 84.9
       },
       {
         "subsistema": "SE/CO",
-        "ear": 61.2
+        "ear": 60.3
       },
       {
         "subsistema": "N",
-        "ear": 45.6
+        "ear": 44.9
       },
       {
         "subsistema": "NE",
-        "ear": 58.6
+        "ear": 59.6
       }
     ],
     "destaques": [],
@@ -88,22 +88,22 @@
     "capacidade_55": {
       "total": {
         "usina": "Total",
-        "instalada_mw": 27408.0,
-        "disponivel_mw": 23643.0,
-        "diferenca_mw": 3765.0
+        "instalada_mw": 27409.0,
+        "disponivel_mw": 23646.0,
+        "diferenca_mw": 3763.0
       },
       "grupos": [
         {
           "motivo": "Por Manutenção",
-          "instalada_mw": 2008.0,
-          "disponivel_mw": 1042.0,
-          "diferenca_mw": 966.0
+          "instalada_mw": 2093.0,
+          "disponivel_mw": 1143.0,
+          "diferenca_mw": 950.0
         },
         {
           "motivo": "Por Restrição Operativa",
-          "instalada_mw": 4165.0,
-          "disponivel_mw": 2601.0,
-          "diferenca_mw": 1564.0
+          "instalada_mw": 5009.0,
+          "disponivel_mw": 3357.0,
+          "diferenca_mw": 1652.0
         },
         {
           "motivo": "Por Restrição Operativa e Manutenção",
@@ -113,9 +113,9 @@
         },
         {
           "motivo": "Demais Restrições Agregadas",
-          "instalada_mw": 19062.0,
-          "disponivel_mw": 18834.0,
-          "diferenca_mw": 228.0
+          "instalada_mw": 18134.0,
+          "disponivel_mw": 17980.0,
+          "diferenca_mw": 154.0
         }
       ],
       "top3": [
@@ -149,78 +149,79 @@
         {
           "usina": "Novo Tempo Barcarena",
           "programado_mwmed": 610.0,
-          "verificado_mwmed": 376.0,
-          "diferenca_mwmed": -234.0,
-          "motivo": "geradora",
-          "justificativa": "Variação diária (verificado − programado): -234 MWmed. Motivo informado pelo ONS: geradora."
+          "verificado_mwmed": 55.0,
+          "diferenca_mwmed": -555.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -555 MWmed. Motivo informado pelo ONS: Rampa de geração."
         },
         {
           "usina": "Angra I",
           "programado_mwmed": 0.0,
-          "verificado_mwmed": 59.0,
-          "diferenca_mwmed": 59.0,
-          "motivo": "combustível",
-          "justificativa": "Variação diária (verificado − programado): +59 MWmed. Motivo informado pelo ONS: combustível."
+          "verificado_mwmed": 285.0,
+          "diferenca_mwmed": 285.0,
+          "motivo": "antecipado)",
+          "justificativa": "Variação diária (verificado − programado): +285 MWmed. Motivo informado pelo ONS: antecipado)."
         },
         {
           "usina": "Manaus I",
-          "programado_mwmed": 84.0,
-          "verificado_mwmed": 73.0,
-          "diferenca_mwmed": -11.0,
-          "motivo": "Rendimento",
-          "justificativa": "Variação diária (verificado − programado): -11 MWmed. Motivo informado pelo ONS: Rendimento."
+          "programado_mwmed": 88.0,
+          "verificado_mwmed": 75.0,
+          "diferenca_mwmed": -13.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -13 MWmed. Motivo informado pelo ONS: Rampa de geração."
         }
       ],
       "tabela_diferencas": [
         {
           "usina": "Angra I",
           "programado_mwmed": 0.0,
-          "verificado_mwmed": 59.0,
-          "diferenca_mwmed": 59.0,
-          "motivo": "combustível",
-          "justificativa": "Variação diária (verificado − programado): +59 MWmed. Motivo informado pelo ONS: combustível."
-        },
-        {
-          "usina": "Jaguatirica II",
-          "programado_mwmed": 81.0,
-          "verificado_mwmed": 87.0,
-          "diferenca_mwmed": 6.0,
-          "motivo": "Roraima",
-          "justificativa": "Variação diária (verificado − programado): +6 MWmed. Motivo informado pelo ONS: Roraima."
+          "verificado_mwmed": 285.0,
+          "diferenca_mwmed": 285.0,
+          "motivo": "antecipado)",
+          "justificativa": "Variação diária (verificado − programado): +285 MWmed. Motivo informado pelo ONS: antecipado)."
         },
         {
           "usina": "Manaus I",
-          "programado_mwmed": 84.0,
-          "verificado_mwmed": 73.0,
-          "diferenca_mwmed": -11.0,
-          "motivo": "Rendimento",
-          "justificativa": "Variação diária (verificado − programado): -11 MWmed. Motivo informado pelo ONS: Rendimento."
+          "programado_mwmed": 88.0,
+          "verificado_mwmed": 75.0,
+          "diferenca_mwmed": -13.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -13 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 519.0,
+          "verificado_mwmed": 526.0,
+          "diferenca_mwmed": 7.0,
+          "motivo": "Controle de fluxos",
+          "justificativa": "Variação diária (verificado − programado): +7 MWmed. Motivo informado pelo ONS: Controle de fluxos."
         },
         {
           "usina": "Novo Tempo Barcarena",
           "programado_mwmed": 610.0,
-          "verificado_mwmed": 376.0,
-          "diferenca_mwmed": -234.0,
-          "motivo": "geradora",
-          "justificativa": "Variação diária (verificado − programado): -234 MWmed. Motivo informado pelo ONS: geradora."
+          "verificado_mwmed": 55.0,
+          "diferenca_mwmed": -555.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -555 MWmed. Motivo informado pelo ONS: Rampa de geração."
         }
       ],
       "status": "4 diferenças da tabela 6.1 validadas; top3 por desvio absoluto em MWmed.",
       "paginas": [
-        12,
-        13
+        13,
+        14,
+        15
       ]
     },
     "demanda_7": {
-      "verificada_mw": 95290,
-      "hora": "20:53",
-      "recorde_mw": 108950,
-      "recorde_data": "11/12/2026",
-      "novo_recorde": false,
+      "verificada_mw": 112186,
+      "hora": "14:00",
+      "recorde_mw": 112186,
+      "recorde_data": "14/12/2026",
+      "novo_recorde": null,
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     }
   },
-  "dias_desatualizacao": 2,
+  "dias_desatualizacao": 1,
   "operacao": {
     "ultima_data": "2026-12-12",
     "series": [
@@ -57107,51 +57108,78 @@
     "metodo": "GNRa semihoraria MWmed × 0,5 h = MWh; percentual = GNRa / (GNRa + geracao verificada) nas mesmas linhas de fonte e data. MWmed do dia=MWh/24; periodos incompletos sinalizados."
   },
   "hidraulica": {
-    "data": "2026-12-13",
+    "data": "2026-12-14",
     "alertas": [
       {
-        "usina": "P. AFONSO 1,2,3",
-        "bacia": "SAO FRANCISCO  ",
-        "data": "2026-12-13",
-        "vazao_m3s": 0.0,
-        "mediana_60d_m3s": 318.3,
-        "razao": 0.0,
-        "tipo": "baixa"
+        "usina": "ERNESTINA",
+        "bacia": "JACUI          ",
+        "data": "2026-12-14",
+        "vazao_m3s": 368.981,
+        "mediana_60d_m3s": 41.2,
+        "razao": 8.95,
+        "tipo": "alta"
       },
       {
         "usina": "SANTANA",
         "bacia": "PARAIBA DO SUL ",
-        "data": "2026-12-13",
-        "vazao_m3s": 775.42,
-        "mediana_60d_m3s": 130.4,
-        "razao": 5.95,
+        "data": "2026-12-14",
+        "vazao_m3s": 602.0,
+        "mediana_60d_m3s": 130.5,
+        "razao": 4.61,
+        "tipo": "alta"
+      },
+      {
+        "usina": "MANSO",
+        "bacia": "PARAGUAI       ",
+        "data": "2026-12-14",
+        "vazao_m3s": 218.963,
+        "mediana_60d_m3s": 56.1,
+        "razao": 3.9,
+        "tipo": "alta"
+      },
+      {
+        "usina": "PASSO FUNDO",
+        "bacia": "URUGUAI        ",
+        "data": "2026-12-14",
+        "vazao_m3s": 374.149,
+        "mediana_60d_m3s": 100.1,
+        "razao": 3.74,
+        "tipo": "alta"
+      },
+      {
+        "usina": "CORUMBA-4",
+        "bacia": "PARANAIBA      ",
+        "data": "2026-12-14",
+        "vazao_m3s": 248.51,
+        "mediana_60d_m3s": 73.0,
+        "razao": 3.4,
         "tipo": "alta"
       },
       {
         "usina": "A. VERMELHA",
         "bacia": "GRANDE         ",
-        "data": "2026-12-13",
-        "vazao_m3s": 4069.6,
+        "data": "2026-12-14",
+        "vazao_m3s": 4233.671,
         "mediana_60d_m3s": 1304.7,
-        "razao": 3.12,
+        "razao": 3.24,
         "tipo": "alta"
       },
       {
-        "usina": "BARRA BRAUNA",
-        "bacia": "PARAIBA DO SUL ",
-        "data": "2026-12-13",
-        "vazao_m3s": 457.67,
-        "mediana_60d_m3s": 164.2,
-        "razao": 2.79,
+        "usina": "SAMUEL",
+        "bacia": "JAMARI         ",
+        "data": "2026-12-14",
+        "vazao_m3s": 206.935,
+        "mediana_60d_m3s": 76.5,
+        "razao": 2.7,
         "tipo": "alta"
       },
       {
-        "usina": "PIMENTAL",
-        "bacia": "XINGU          ",
-        "data": "2026-12-13",
-        "vazao_m3s": 2469.2,
-        "mediana_60d_m3s": 957.8,
-        "razao": 2.58,
+        "usina": "MONJOLINHO",
+        "bacia": "URUGUAI        ",
+        "data": "2026-12-14",
+        "vazao_m3s": 365.668,
+        "mediana_60d_m3s": 145.8,
+        "razao": 2.51,
         "tipo": "alta"
       }
     ],
@@ -69552,6 +69580,10 @@
     {
       "data": "2026-12-13",
       "diferenca_mw": 3765.0
+    },
+    {
+      "data": "2026-12-14",
+      "diferenca_mw": 3763.0
     }
   ],
   "demanda_historico": [
@@ -69634,52 +69666,56 @@
     {
       "data": "2026-12-13",
       "mw": 95290
+    },
+    {
+      "data": "2026-12-14",
+      "mw": 112186
     }
   ],
   "demanda_ons": null,
   "panorama_insumos": {
-    "ipdo_data": "2026-12-13",
+    "ipdo_data": "2026-12-14",
     "operacao_data": "2026-12-12",
     "balanco": [
       {
         "fonte": "Hidro Nacional",
-        "programado": 40454,
-        "verificado": 39963
+        "programado": 46043,
+        "verificado": 48156
       },
       {
         "fonte": "Itaipu Binacional",
-        "programado": 6145,
-        "verificado": 6261
+        "programado": 7042,
+        "verificado": 7108
       },
       {
         "fonte": "Termo Nuclear",
         "programado": 1350,
-        "verificado": 1416
+        "verificado": 1642
       },
       {
         "fonte": "Termo Convencional",
-        "programado": 7703,
-        "verificado": 7443
+        "programado": 8082,
+        "verificado": 7756
       },
       {
         "fonte": "Eólica",
-        "programado": 10726,
-        "verificado": 12354
+        "programado": 12894,
+        "verificado": 13837
       },
       {
         "fonte": "Solar",
-        "programado": 15156,
-        "verificado": 15706
+        "programado": 18315,
+        "verificado": 19428
       },
       {
         "fonte": "Total SIN",
-        "programado": 81534,
-        "verificado": 83143
+        "programado": 93726,
+        "verificado": 97927
       },
       {
         "fonte": "Carga",
-        "programado": 81534,
-        "verificado": 83143
+        "programado": 93770,
+        "verificado": 97971
       }
     ],
     "restricoes": [],
@@ -70199,32 +70235,32 @@
     },
     "carga_liquida_proxy": 59964.83,
     "demanda_maxima": {
-      "verificada_mw": 95290,
-      "hora": "20:53",
-      "recorde_mw": 108950,
-      "recorde_data": "11/12/2026",
-      "novo_recorde": false,
+      "verificada_mw": 112186,
+      "hora": "14:00",
+      "recorde_mw": 112186,
+      "recorde_data": "14/12/2026",
+      "novo_recorde": null,
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     },
     "disponibilidade_termica": {
       "total": {
         "usina": "Total",
-        "instalada_mw": 27408.0,
-        "disponivel_mw": 23643.0,
-        "diferenca_mw": 3765.0
+        "instalada_mw": 27409.0,
+        "disponivel_mw": 23646.0,
+        "diferenca_mw": 3763.0
       },
       "grupos": [
         {
           "motivo": "Por Manutenção",
-          "instalada_mw": 2008.0,
-          "disponivel_mw": 1042.0,
-          "diferenca_mw": 966.0
+          "instalada_mw": 2093.0,
+          "disponivel_mw": 1143.0,
+          "diferenca_mw": 950.0
         },
         {
           "motivo": "Por Restrição Operativa",
-          "instalada_mw": 4165.0,
-          "disponivel_mw": 2601.0,
-          "diferenca_mw": 1564.0
+          "instalada_mw": 5009.0,
+          "disponivel_mw": 3357.0,
+          "diferenca_mw": 1652.0
         },
         {
           "motivo": "Por Restrição Operativa e Manutenção",
@@ -70234,9 +70270,9 @@
         },
         {
           "motivo": "Demais Restrições Agregadas",
-          "instalada_mw": 19062.0,
-          "disponivel_mw": 18834.0,
-          "diferenca_mw": 228.0
+          "instalada_mw": 18134.0,
+          "disponivel_mw": 17980.0,
+          "diferenca_mw": 154.0
         }
       ],
       "top3": [
@@ -70270,66 +70306,67 @@
         {
           "usina": "Novo Tempo Barcarena",
           "programado_mwmed": 610.0,
-          "verificado_mwmed": 376.0,
-          "diferenca_mwmed": -234.0,
-          "motivo": "geradora",
-          "justificativa": "Variação diária (verificado − programado): -234 MWmed. Motivo informado pelo ONS: geradora."
+          "verificado_mwmed": 55.0,
+          "diferenca_mwmed": -555.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -555 MWmed. Motivo informado pelo ONS: Rampa de geração."
         },
         {
           "usina": "Angra I",
           "programado_mwmed": 0.0,
-          "verificado_mwmed": 59.0,
-          "diferenca_mwmed": 59.0,
-          "motivo": "combustível",
-          "justificativa": "Variação diária (verificado − programado): +59 MWmed. Motivo informado pelo ONS: combustível."
+          "verificado_mwmed": 285.0,
+          "diferenca_mwmed": 285.0,
+          "motivo": "antecipado)",
+          "justificativa": "Variação diária (verificado − programado): +285 MWmed. Motivo informado pelo ONS: antecipado)."
         },
         {
           "usina": "Manaus I",
-          "programado_mwmed": 84.0,
-          "verificado_mwmed": 73.0,
-          "diferenca_mwmed": -11.0,
-          "motivo": "Rendimento",
-          "justificativa": "Variação diária (verificado − programado): -11 MWmed. Motivo informado pelo ONS: Rendimento."
+          "programado_mwmed": 88.0,
+          "verificado_mwmed": 75.0,
+          "diferenca_mwmed": -13.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -13 MWmed. Motivo informado pelo ONS: Rampa de geração."
         }
       ],
       "tabela_diferencas": [
         {
           "usina": "Angra I",
           "programado_mwmed": 0.0,
-          "verificado_mwmed": 59.0,
-          "diferenca_mwmed": 59.0,
-          "motivo": "combustível",
-          "justificativa": "Variação diária (verificado − programado): +59 MWmed. Motivo informado pelo ONS: combustível."
-        },
-        {
-          "usina": "Jaguatirica II",
-          "programado_mwmed": 81.0,
-          "verificado_mwmed": 87.0,
-          "diferenca_mwmed": 6.0,
-          "motivo": "Roraima",
-          "justificativa": "Variação diária (verificado − programado): +6 MWmed. Motivo informado pelo ONS: Roraima."
+          "verificado_mwmed": 285.0,
+          "diferenca_mwmed": 285.0,
+          "motivo": "antecipado)",
+          "justificativa": "Variação diária (verificado − programado): +285 MWmed. Motivo informado pelo ONS: antecipado)."
         },
         {
           "usina": "Manaus I",
-          "programado_mwmed": 84.0,
-          "verificado_mwmed": 73.0,
-          "diferenca_mwmed": -11.0,
-          "motivo": "Rendimento",
-          "justificativa": "Variação diária (verificado − programado): -11 MWmed. Motivo informado pelo ONS: Rendimento."
+          "programado_mwmed": 88.0,
+          "verificado_mwmed": 75.0,
+          "diferenca_mwmed": -13.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -13 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 519.0,
+          "verificado_mwmed": 526.0,
+          "diferenca_mwmed": 7.0,
+          "motivo": "Controle de fluxos",
+          "justificativa": "Variação diária (verificado − programado): +7 MWmed. Motivo informado pelo ONS: Controle de fluxos."
         },
         {
           "usina": "Novo Tempo Barcarena",
           "programado_mwmed": 610.0,
-          "verificado_mwmed": 376.0,
-          "diferenca_mwmed": -234.0,
-          "motivo": "geradora",
-          "justificativa": "Variação diária (verificado − programado): -234 MWmed. Motivo informado pelo ONS: geradora."
+          "verificado_mwmed": 55.0,
+          "diferenca_mwmed": -555.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -555 MWmed. Motivo informado pelo ONS: Rampa de geração."
         }
       ],
       "status": "4 diferenças da tabela 6.1 validadas; top3 por desvio absoluto em MWmed.",
       "paginas": [
-        12,
-        13
+        13,
+        14,
+        15
       ]
     },
     "curtailment_data": "2026-12-13",
@@ -70877,48 +70914,75 @@
     ],
     "alertas_vazoes": [
       {
-        "usina": "P. AFONSO 1,2,3",
-        "bacia": "SAO FRANCISCO  ",
-        "data": "2026-12-13",
-        "vazao_m3s": 0.0,
-        "mediana_60d_m3s": 318.3,
-        "razao": 0.0,
-        "tipo": "baixa"
+        "usina": "ERNESTINA",
+        "bacia": "JACUI          ",
+        "data": "2026-12-14",
+        "vazao_m3s": 368.981,
+        "mediana_60d_m3s": 41.2,
+        "razao": 8.95,
+        "tipo": "alta"
       },
       {
         "usina": "SANTANA",
         "bacia": "PARAIBA DO SUL ",
-        "data": "2026-12-13",
-        "vazao_m3s": 775.42,
-        "mediana_60d_m3s": 130.4,
-        "razao": 5.95,
+        "data": "2026-12-14",
+        "vazao_m3s": 602.0,
+        "mediana_60d_m3s": 130.5,
+        "razao": 4.61,
+        "tipo": "alta"
+      },
+      {
+        "usina": "MANSO",
+        "bacia": "PARAGUAI       ",
+        "data": "2026-12-14",
+        "vazao_m3s": 218.963,
+        "mediana_60d_m3s": 56.1,
+        "razao": 3.9,
+        "tipo": "alta"
+      },
+      {
+        "usina": "PASSO FUNDO",
+        "bacia": "URUGUAI        ",
+        "data": "2026-12-14",
+        "vazao_m3s": 374.149,
+        "mediana_60d_m3s": 100.1,
+        "razao": 3.74,
+        "tipo": "alta"
+      },
+      {
+        "usina": "CORUMBA-4",
+        "bacia": "PARANAIBA      ",
+        "data": "2026-12-14",
+        "vazao_m3s": 248.51,
+        "mediana_60d_m3s": 73.0,
+        "razao": 3.4,
         "tipo": "alta"
       },
       {
         "usina": "A. VERMELHA",
         "bacia": "GRANDE         ",
-        "data": "2026-12-13",
-        "vazao_m3s": 4069.6,
+        "data": "2026-12-14",
+        "vazao_m3s": 4233.671,
         "mediana_60d_m3s": 1304.7,
-        "razao": 3.12,
+        "razao": 3.24,
         "tipo": "alta"
       },
       {
-        "usina": "BARRA BRAUNA",
-        "bacia": "PARAIBA DO SUL ",
-        "data": "2026-12-13",
-        "vazao_m3s": 457.67,
-        "mediana_60d_m3s": 164.2,
-        "razao": 2.79,
+        "usina": "SAMUEL",
+        "bacia": "JAMARI         ",
+        "data": "2026-12-14",
+        "vazao_m3s": 206.935,
+        "mediana_60d_m3s": 76.5,
+        "razao": 2.7,
         "tipo": "alta"
       },
       {
-        "usina": "PIMENTAL",
-        "bacia": "XINGU          ",
-        "data": "2026-12-13",
-        "vazao_m3s": 2469.2,
-        "mediana_60d_m3s": 957.8,
-        "razao": 2.58,
+        "usina": "MONJOLINHO",
+        "bacia": "URUGUAI        ",
+        "data": "2026-12-14",
+        "vazao_m3s": 365.668,
+        "mediana_60d_m3s": 145.8,
+        "razao": 2.51,
         "tipo": "alta"
       }
     ],
