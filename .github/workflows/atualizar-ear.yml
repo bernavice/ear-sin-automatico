@@ -7,6 +7,8 @@ on:
       - 'dados/todosnegocios.xlsx'
       - 'dados/preco_horario.csv'
       - 'dados/pld_agente/*.csv'
+      - 'dados/pld_historico_mensal.csv'
+      - '.github/workflows/atualizar-ear.yml'
       - 'atualizar_ear.py'
       - 'atualizar_ena.py'
       - 'atualizar_pld.py'
@@ -50,6 +52,9 @@ jobs:
       - name: Baixar repositorio
         uses: actions/checkout@v4
         with:
+          # A fila pode conter commits anteriores à última publicação do painel.
+          # Iniciar sempre a partir da main atual, já sob o grupo de concorrência.
+          ref: main
           fetch-depth: 0  # Necessario para sincronizar commits antes do push.
       - name: Preparar Python
         uses: actions/setup-python@v5
