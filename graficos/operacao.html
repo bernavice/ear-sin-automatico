@@ -19,6 +19,13 @@ main{padding:0 12px 24px}.painel{border:1px solid #e0e8ee;border-radius:14px;mar
 .legenda{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:9px 14px 15px;font-size:12px}
 .itemleg{display:flex;gap:7px;align-items:center;white-space:nowrap}.bolinha{width:25px;height:0;border-top:4px solid;border-radius:2px}
 .itemleg:last-child .bolinha{border-top-width:3px}
+.operacao-legenda{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:4px 10px 13px;min-width:0}
+.operacao-legenda:empty{display:none}
+.operacao-legenda button{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 8px;border:1px solid #dbe4ec;border-radius:7px;background:#fff;color:#344054;font:inherit;font-size:11px;cursor:pointer;white-space:normal;text-align:left}
+.operacao-legenda button[aria-pressed="false"]{opacity:.48}
+.operacao-legenda button:focus-visible{outline:2px solid #007e80;outline-offset:2px}
+.operacao-legenda .amostra{width:22px;flex:0 0 22px;border-top:3px solid;border-radius:1px}
+@media(max-width:767px){.operacao-legenda{gap:5px;padding:2px 6px 10px}.operacao-legenda button{font-size:11px;padding:6px 7px}}
 .mensal-controles{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px 6px}.mensal-controles strong{font-size:12px;color:#506377}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip-filtro{font:inherit;font-size:11px;font-weight:600;background:#fff;border:1px solid #cbd7df;border-radius:7px;padding:6px 9px;color:#344054;cursor:pointer}.chip-filtro[aria-pressed='true']{background:#e5f4f2;border-color:#007E80;color:#006d74}.chip-ano{display:inline-flex;align-items:center;gap:6px}.ponto-ano{width:13px;height:4px;border-radius:3px;display:inline-block}.mensal-plot{width:100%;height:540px}.nota{padding:7px 18px 16px;color:#66768a;font-size:11px;line-height:1.6}.status{font-size:12px;color:#6b7888}
 .aviso{padding:0 18px 10px;color:#8a530d;font-size:11px}
 @media(max-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -29,16 +36,16 @@ main{padding:0 12px 24px}.painel{border:1px solid #e0e8ee;border-radius:14px;mar
 <section class="painel"><div class="barra">Operação do SIN — Balanço Horário</div>
 <div class="controls"><label for="data">Selecione a data: <input type="date" id="data"></label><span class="status" id="status">Carregando…</span></div></section>
 <div class="graficos-sub" id="graficos-sub">
-<section class="grafico-box sin"><div class="barra">SIN</div><div id="chart-sin" class="chart"></div><p class="aviso" id="aviso-sin"></p></section>
-<section class="grafico-box"><div class="barra">Sudeste / Centro-Oeste (SE/CO)</div><div id="chart-se" class="chart"></div><p class="aviso" id="aviso-se"></p></section>
-<section class="grafico-box"><div class="barra">Sul (S)</div><div id="chart-s" class="chart"></div><p class="aviso" id="aviso-s"></p></section>
-<section class="grafico-box"><div class="barra">Nordeste (NE)</div><div id="chart-ne" class="chart"></div><p class="aviso" id="aviso-ne"></p></section>
-<section class="grafico-box"><div class="barra">Norte (N)</div><div id="chart-n" class="chart"></div><p class="aviso" id="aviso-n"></p></section>
+<section class="grafico-box sin"><div class="barra">SIN</div><div id="chart-sin" class="chart"></div><div id="legenda-chart-sin" class="operacao-legenda" role="group" aria-label="Séries do gráfico"></div><p class="aviso" id="aviso-sin"></p></section>
+<section class="grafico-box"><div class="barra">Sudeste / Centro-Oeste (SE/CO)</div><div id="chart-se" class="chart"></div><div id="legenda-chart-se" class="operacao-legenda" role="group" aria-label="Séries do gráfico"></div><p class="aviso" id="aviso-se"></p></section>
+<section class="grafico-box"><div class="barra">Sul (S)</div><div id="chart-s" class="chart"></div><div id="legenda-chart-s" class="operacao-legenda" role="group" aria-label="Séries do gráfico"></div><p class="aviso" id="aviso-s"></p></section>
+<section class="grafico-box"><div class="barra">Nordeste (NE)</div><div id="chart-ne" class="chart"></div><div id="legenda-chart-ne" class="operacao-legenda" role="group" aria-label="Séries do gráfico"></div><p class="aviso" id="aviso-ne"></p></section>
+<section class="grafico-box"><div class="barra">Norte (N)</div><div id="chart-n" class="chart"></div><div id="legenda-chart-n" class="operacao-legenda" role="group" aria-label="Séries do gráfico"></div><p class="aviso" id="aviso-n"></p></section>
 </div>
 <section class="painel"><div class="barra">Operação do SIN — Mensal</div>
 <div class="mensal-controles"><strong>Recursos:</strong><div class="chips" id="filtro-recursos"></div></div>
 <div class="mensal-controles"><strong>Anos:</strong><div class="chips" id="filtro-anos"></div></div>
-<div id="chart-mensal" class="mensal-plot"></div><p class="nota">SIN: média mensal das 24 horas dos dias completos. O ponto «Ano» é a média dos dias completos daquele ano, sem ligação com dezembro. As cores representam anos; os traçados distinguem recursos. Fonte: ONS.</p></section>
+<div id="chart-mensal" class="mensal-plot"></div><div id="legenda-chart-mensal" class="operacao-legenda" role="group" aria-label="Séries do gráfico mensal"></div><p class="nota">SIN: média mensal das 24 horas dos dias completos. O ponto «Ano» é a média dos dias completos daquele ano, sem ligação com dezembro. As cores representam anos; os traçados distinguem recursos. Fonte: ONS.</p></section>
 <section class="painel"><p class="nota">Clique nas legendas dos gráficos para mostrar ou ocultar fontes. Fonte: ONS — Balanço de Energia nos Subsistemas. Valores em MWmed. As áreas representam Térmica, Eólica, Solar, Hidráulica e Intercâmbio líquido (quando ativado); a Carga é mostrada como linha para evitar dupla contagem. O SIN é a soma das quatro regiões. A convenção do intercâmbio é invertida somente na visualização, sem modificar o valor original do ONS armazenado.</p></section>
 </main><script>
 const KEYS=['termica','eolica','solar','hidraulica','intercambio','carga'];
@@ -70,7 +77,34 @@ function renderCards(){let box=document.getElementById('cards');if(!DAILY.length
  }).join('');box.querySelectorAll('select[data-card]').forEach(el=>el.addEventListener('change',()=>{state[Number(el.dataset.card)].periodo=el.value;renderCards()}));
  box.querySelectorAll('input[data-card-data]').forEach(el=>el.addEventListener('change',()=>{state[Number(el.dataset.cardData)].data=el.value;renderCards()}))}
 async function yearData(y){if(CACHE[y])return CACHE[y];const r=await fetch(`operacao_sin/${y}.json`);if(!r.ok)throw Error('Dados anuais indisponíveis: '+y);CACHE[y]=await r.json();return CACHE[y]}
-function renderLegend(){} // cada Plotly possui sua própria legenda interativa
+function renderLegend(){} // legendas externas são preenchidas após cada gráfico
+function atualizarLegendaOperacao(target){
+ const g=document.getElementById(target),box=document.getElementById('legenda-'+target);
+ if(!box)return;
+ box.replaceChildren();
+ if(!g?.data)return;
+ g.data.forEach((t,i)=>{
+  if(t.showlegend===false)return;
+  const b=document.createElement('button'),amostra=document.createElement('span');
+  b.type='button';b.dataset.indice=String(i);amostra.className='amostra';
+  amostra.style.borderColor=t.line?.color||t.marker?.color||'#64748b';
+  const dash=t.line?.dash||'solid';amostra.style.borderTopStyle=dash==='solid'?'solid':dash==='dot'?'dotted':'dashed';
+  amostra.setAttribute('aria-hidden','true');b.append(amostra,document.createTextNode(t.name||'Série '+(i+1)));
+  const sync=()=>b.setAttribute('aria-pressed',String(g.data[i]?.visible!==false&&g.data[i]?.visible!=='legendonly'));
+  sync();
+  b.onclick=async()=>{
+   if(b.disabled||!g.data[i])return;
+   b.disabled=true;
+   try{
+    const tr=g.data[i],active=tr.visible!==false&&tr.visible!=='legendonly';
+    // No mensal, a curva e o marcador anual pertencem ao mesmo grupo.
+    const ids=tr.legendgroup?g.data.map((v,j)=>v.legendgroup===tr.legendgroup?j:-1).filter(j=>j>=0):[i];
+    await Plotly.restyle(g,{visible:active?'legendonly':true},ids);sync();
+   }finally{b.disabled=false;}
+  };
+  box.append(b);
+ });
+}
 function regionalData(doc,id,pos,end){
  if(id==='sin'&&doc.sin)return doc.sin.slice(pos,end);
  if(!doc.s)return null;
@@ -92,17 +126,18 @@ function chartTraces(xs,rows){return KEYS.map((k,i)=>({
 async function plotDay(day){const status=document.getElementById('status');status.textContent='Carregando '+day+'…';try{
  const doc=await yearData(Number(day.slice(0,4)));
  const pos=doc.ts.findIndex(t=>t.slice(0,10)===day);
- if(pos<0){status.textContent='Sem dados para '+day;REGIOES.forEach(([id])=>Plotly.purge('chart-'+id));return}
+ if(pos<0){status.textContent='Sem dados para '+day;REGIOES.forEach(([id])=>{Plotly.purge('chart-'+id);atualizarLegendaOperacao('chart-'+id);});return}
  let end=pos;while(end<doc.ts.length&&doc.ts[end].slice(0,10)===day)end++;
  const xs=doc.ts.slice(pos,end);
  await Promise.all(REGIOES.map(async ([id,title])=>{
   const rows=regionalData(doc,id,pos,end);const target='chart-'+id;const aviso=document.getElementById('aviso-'+id);
-  if(!rows){Plotly.purge(target);document.getElementById(target).textContent='Histórico regional ainda não disponível para este ano. Aguardando coleta dos quatro subsistemas.';aviso.textContent='';return}
+  if(!rows){Plotly.purge(target);document.getElementById(target).textContent='Histórico regional ainda não disponível para este ano. Aguardando coleta dos quatro subsistemas.';aviso.textContent='';atualizarLegendaOperacao(target);return}
   const traces=chartTraces(xs,rows); // Carga = rows[i][5], valor original do ONS, nunca soma das fontes.
-  await Plotly.react(target,traces,{height:id==='sin'?560:470,showlegend:true,margin:{t:24,b:145,l:84,r:18},paper_bgcolor:'#fff',plot_bgcolor:'#fff',
+  await Plotly.react(target,traces,{height:id==='sin'?560:470,showlegend:false,margin:{t:24,b:72,l:84,r:18},paper_bgcolor:'#fff',plot_bgcolor:'#fff',
    xaxis:{title:'Hora',type:'date',tickformat:'%H:%M',dtick:7200000,showgrid:false,showline:true,linecolor:'#94a3b8'},
    yaxis:{title:'Energia MWm',tickformat:',.0f',gridcolor:'#edf1f5',zeroline:true,zerolinecolor:'#94a3b8'},
    legend:{orientation:'h',x:.5,xanchor:'center',y:-.15,yanchor:'top',font:{size:10},itemclick:'toggle',itemdoubleclick:'toggleothers'},font:{family:'Century Gothic,Arial',color:'#344054',size:12},hovermode:'x unified',hoverlabel:{bgcolor:'#f7f9fc'},uirevision:'operacao-'+id},{responsive:true,displaylogo:false});
+  atualizarLegendaOperacao(target);
   const residual=rows.map(v=>v[5]-v.slice(0,5).reduce((a,z,i)=>a+valorParaGrafico(i,z),0));const maxres=Math.max(...residual.map(Math.abs));
   aviso.textContent=maxres>1000?`Diferença máxima entre carga e geração + intercâmbio: ${fmt(maxres)} MWmed (dados ONS sem ajuste).`:'';
  }));
@@ -132,7 +167,7 @@ function montarMediasAnuais(){
  ANNUAL={};
  for(const ano of Object.keys(soma))ANNUAL[ano]=soma[ano].map((v,k)=>contagem[ano][k]?v/contagem[ano][k]:null);
 }
-function renderMensal(){
+async function renderMensal(){
  const traces=[];
  for(const ano of [...ANOS_SELECTED].sort((a,b)=>a-b)){
   const items=MONTHLY.filter(r=>r[0]===ano).sort((a,b)=>a[1]-b[1]);
@@ -154,15 +189,16 @@ function renderMensal(){
    }
   }
  }
- Plotly.react('chart-mensal',traces,{height:540,showlegend:true,hovermode:'closest',paper_bgcolor:'#fff',plot_bgcolor:'#fff',
- margin:{t:16,l:92,r:24,b:170},font:{family:'Century Gothic,Arial',size:12,color:'#344054'},
+ await Plotly.react('chart-mensal',traces,{height:540,showlegend:false,hovermode:'closest',paper_bgcolor:'#fff',plot_bgcolor:'#fff',
+ margin:{t:16,l:92,r:24,b:72},font:{family:'Century Gothic,Arial',size:12,color:'#344054'},
  xaxis:{title:'Mês',range:[.7,13.35],tickmode:'array',tickvals:[1,2,3,4,5,6,7,8,9,10,11,12,13],ticktext:[...MESES,'Ano'],showline:true,linecolor:'#94a3b8',showgrid:false},
  yaxis:{title:'Energia (MWm)',showline:true,linecolor:'#94a3b8',gridcolor:'#e7edf2',tickformat:',.0f'},
  legend:{orientation:'h',x:.5,xanchor:'center',y:-.15,yanchor:'top',font:{size:10},groupclick:'togglegroup'}},{responsive:true,displaylogo:false});
+ atualizarLegendaOperacao('chart-mensal');
 }
 async function main(){renderLegend();try{
  const r=await fetch('operacao_sin/resumo.json');if(!r.ok)throw Error('Resumo não encontrado');const o=await r.json();DAILY=o.daily||[];MONTHLY=o.monthly||[];YEARS=o.years||[];montarMediasAnuais();
- const ys=[...new Set(MONTHLY.map(r=>r[0]))].sort((a,b)=>a-b);ANOS_SELECTED=new Set(ys.slice(-2));if(!ANOS_SELECTED.size&&ys.length)ANOS_SELECTED.add(ys[ys.length-1]);renderMensalFiltros();if(MONTHLY.length)renderMensal();
+ const ys=[...new Set(MONTHLY.map(r=>r[0]))].sort((a,b)=>a-b);ANOS_SELECTED=new Set(ys.slice(-2));if(!ANOS_SELECTED.size&&ys.length)ANOS_SELECTED.add(ys[ys.length-1]);renderMensalFiltros();if(MONTHLY.length)await renderMensal();
  if(!DAILY.length){document.getElementById('status').textContent='Aguardando primeira coleta do ONS';renderCards();return}
  renderCards();const input=document.getElementById('data');input.min=DAILY[0][0];input.max=DAILY[DAILY.length-1][0];input.value=DAILY[DAILY.length-1][0];input.addEventListener('change',()=>plotDay(input.value));await plotDay(input.value)
 }catch(e){document.getElementById('status').textContent='Histórico indisponível: '+e.message;renderCards()}}
