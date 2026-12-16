@@ -41,10 +41,21 @@ def check_legend(frame):
     first.click()
     legend.locator('button[data-indice="0"][aria-pressed="'+pressed+'"]').wait_for(timeout=15000)
 
+def check_pld(frame):
+    for ident in ('plot-pld-0', 'plot-pld-mensal', 'hist-spread-chart', 'hist-precos-anuais', 'hist-risco-anuais'):
+        chart = frame.locator('#'+ident)
+        title = chart.locator('.g-ytitle text')
+        title.wait_for(state='visible',timeout=90000)
+        assert 'Preço' in title.inner_text(), f'Título PLD ausente: {ident}'
+        assert title.evaluate("""e=>{const a=e.getBoundingClientRect(),b=e.closest('.js-plotly-plot').getBoundingClientRect();
+            return a.width>0&&a.height>0&&a.left>=b.left-2&&a.right<=b.right+2;}"""), f'Título cortado: {ident}'
+
 def activate(page, kind):
     page.locator('#botao-'+kind).click()
+    page.locator('#quadro-'+kind+'[data-estado="pronto"]').wait_for(timeout=90000)
     f=page.frame_locator('#quadro-'+kind)
     f.locator('main').wait_for(state='visible',timeout=90000)
+    assert page.locator('main .aba:not(.ativa) iframe[src]').count() == 0, 'Iframe oculto não deve carregar um módulo'
     return f
 
 try:
@@ -55,14 +66,16 @@ try:
             ctx.route('https://cdn.plot.ly/**', cdn)
             page=ctx.new_page()
             page.goto(base+'index.html',wait_until='domcontentloaded',timeout=90000)
+            previous = {}
             for _ in range(2):
-                ear=activate(page,'ear')
-                ear.locator('.ear-y-title').first.wait_for(timeout=90000)
-                check_labels(ear)
-                op=activate(page,'operacao')
-                check_legend(op)
+                for kind,check in (('ear',check_labels),('operacao',check_legend),('pld',check_pld)):
+                    frame=activate(page,kind)
+                    origin=frame.locator('html').evaluate('()=>performance.timeOrigin')
+                    assert origin != previous.get(kind), f'{kind}: documento não foi recarregado'
+                    previous[kind]=origin
+                    check(frame)
             ctx.close()
-            print(f'EAR e Operação: duas alternâncias, legendas interativas sem sobreposição, largura {width}px.')
+            print(f'EAR, Operação e PLD: dois carregamentos por aba, títulos e legendas, largura {width}px.')
         browser.close()
 finally:
     server.shutdown()
