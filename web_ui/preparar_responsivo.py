@@ -31,7 +31,14 @@ for page in sorted(root.rglob('*.html')):
     if n != 1:
         raise ValueError(f'Página sem head: {page}')
     if page.name == 'index.html':
+        # A camada compartilhada é a única responsável pelo redimensionamento na ativação.
+        text = re.sub(r'      const plotly=quadro\.contentWindow\?\.Plotly;.*?(?=      quadro\.contentWindow\?\.postMessage)', '', text, count=1, flags=re.S)
+
         text = re.sub(r'<iframe\b(?![^>]*\ballowfullscreen\b)([^>]*)>', r'<iframe allowfullscreen\1>', text, flags=re.I)
+    # Os módulos legados ainda recebem a mensagem; evitar concorrência com resize compartilhado.
+    if page.name != 'index.html':
+        text = text.replace("e.data?.tipo==='ativar-painel-plotly'", "e.data?.tipo==='ativar-painel-legado'")
+        text = text.replace("e.data?.tipo === 'ativar-painel-plotly'", "e.data?.tipo === 'ativar-painel-legado'")
     page.write_text(text, encoding='utf-8')
     count += 1
 if not count:

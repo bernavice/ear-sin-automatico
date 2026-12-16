@@ -1,4 +1,4 @@
-/* Responsividade v4. Títulos dos eixos preservados em todas as larguras. */
+/* Responsividade v5. Redimensionamento serializado após ativação da aba. */
 (function(){
  'use strict';
  const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
@@ -33,10 +33,11 @@
   const title=Boolean(full.title?.text&&full.title.text!=='Click to enter Plot title');
   const left=Math.min(Number(original('margin.l'))||80,compact?68:76);
   const right=externalRight?Math.min(Number(original('margin.r'))||95,Math.round(width*.28)):Math.min(Number(original('margin.r'))||18,18);
-  const height=Math.min(baseH,Math.max(340,Math.min(460,Math.round(width*.95)+(legend?45:0))));
+  const legendSpace=legend?Math.max(45,(Number(original('margin.b'))||90)-60):0;
+  const height=Math.min(baseH,Math.max(340,Math.min(460+legendSpace,Math.round(width*.95)+legendSpace)));
   const patch={height,autosize:true,'margin.l':left,'margin.r':right,
    'margin.t':Math.max(title?45:32,Math.min(Number(original('margin.t'))||32,70)),
-   'margin.b':Math.max(legend?80:58,Math.min(Number(original('margin.b'))||58,legend?125:75)),
+   'margin.b':Math.max(legend?80:58,Math.min(Number(original('margin.b'))||58,legend?190:75)),
    'xaxis.tickfont.size':compact?10:11,'yaxis.tickfont.size':compact?10:11,
    'xaxis.title.font.size':12,'yaxis.title.font.size':12,
    'xaxis.title.standoff':8,'yaxis.title.standoff':8,
@@ -85,7 +86,7 @@
  }
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
   for(const e of entries){const s=state.get(e.target),w=Math.round(e.contentRect.width);
-   if(s&&w!==s.lastWidth){s.lastWidth=w;schedule(e.target);}
+   if(s&&w!==s.lastWidth){s.lastWidth=w;if(w>=100){s.refresh=true;schedule(e.target);}}
   }
  }):null;
  function wrapperPlotly(g){
@@ -125,7 +126,9 @@
  }
  function apply(g){
   const s=state.get(g);
-  if(!s||s.busy||!g._fullLayout||!g.layout||!window.Plotly)return;
+  if(!s||!g._fullLayout||!g.layout||!window.Plotly)return;
+  if(s.busy){s.pending=true;return;}
+  if(window.frameElement && !window.frameElement.getClientRects().length)return;
   // A largura do contêiner, não o modelo/resolução física do celular.
   const width=Math.round(Math.min(g.getBoundingClientRect().width,g.parentElement?.clientWidth||Infinity));
   if(width<100)return;
@@ -137,6 +140,8 @@
   const original=k=>Object.prototype.hasOwnProperty.call(s.original,k)?s.original[k]:read(cur,k);
   const mobile=media.matches?layoutMovel(width,g._fullLayout,original,g.data||[]):null;
   const yTitles=titulosY(g._fullLayout,original);
+  for(const [k,v] of Object.entries(yTitles))if(k.endsWith('.title.text'))s.titles[k]=v;
+  for(const [k,v] of Object.entries(s.titles)){const axis=k.split('.')[0];if(g._fullLayout[axis]&&g._fullLayout[axis].visible!==false&&!yTitles[k]){yTitles[k]=v;yTitles[axis+'.automargin']=true;}}
   const desired={...yTitles,...(mobile||{})};
   const patch={};
   ajustarWrapper(g,s,mobile?mobile.height:null);
@@ -167,11 +172,16 @@
     if(!rendered){patch[key]=title;patch[axis+'.automargin']=true;s.titleRepair=true;}
    }
   }
-  if(!Object.keys(patch).length)return;
+  const refresh=s.refresh;s.refresh=false;
+  if(!Object.keys(patch).length&&!refresh)return;
   s.busy=true;
-  Promise.resolve(Plotly.relayout(g,patch)).then(()=>{
+  // Redimensionar e só depois reaplicar títulos; nunca em paralelo.
+  Promise.resolve().then(()=>refresh?Plotly.Plots.resize(g):null).then(()=>{
+   if(refresh)Object.assign(patch,yTitles);
+   return Object.keys(patch).length?Plotly.relayout(g,patch):null;
+  }).then(()=>{
    for(const k of Object.keys(desired||{}))s.applied[k]=copy(read(g.layout,k));
-  }).catch(e=>console.warn('Responsividade:',e)).finally(()=>{s.busy=false;});
+  }).catch(e=>console.warn('Responsividade:',e)).finally(()=>{s.busy=false;if(s.pending){s.pending=false;schedule(g);}});
  }
  function scan(){
   compactarAnos();
@@ -179,7 +189,7 @@
   document.querySelectorAll('.js-plotly-plot').forEach(g=>{
    if(!g._fullLayout||!g.layout)return;
    if(!state.has(g)){
-    const s={applied:{},original:{},busy:false,lastWidth:0,wrapper:null,titleRepair:false};state.set(g,s);
+    const s={applied:{},original:{},busy:false,lastWidth:0,wrapper:null,titleRepair:false,refresh:true,pending:false,titles:{}};state.set(g,s);
     observer?.observe(g);
     if(typeof g.on==='function')g.on('plotly_afterplot',()=>{if(!s.busy)schedule(g);});
    }
@@ -196,12 +206,14 @@
  window.addEventListener('load',scan);
  window.addEventListener('resize',scan,{passive:true});
  media.addEventListener?.('change',scan);
+ let activationTimer;
  window.addEventListener('message',e=>{
   if(e.origin!==location.origin||e.data?.tipo!=='ativar-painel-plotly')return;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   document.querySelectorAll('.js-plotly-plot').forEach(g=>{const s=state.get(g);if(s)s.titleRepair=false;});
+  clearTimeout(activationTimer);
+  activationTimer=setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   document.querySelectorAll('.js-plotly-plot').forEach(g=>{const s=state.get(g);if(s){s.titleRepair=false;s.refresh=true;}});
    scan();
-  }));
+  })),120);
  });
  scan();[300,1000,3000,7000].forEach(ms=>setTimeout(scan,ms));
 })();
