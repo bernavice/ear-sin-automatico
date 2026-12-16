@@ -46,7 +46,8 @@ def check_pld(frame):
         chart = frame.locator('#'+ident)
         title = chart.locator('.g-ytitle text')
         title.wait_for(state='visible',timeout=90000)
-        assert 'Preço' in title.inner_text(), f'Título PLD ausente: {ident}'
+        # O título Plotly é um elemento SVG, não um HTMLElement.
+        assert 'Preço' in (title.text_content() or ''), f'Título PLD ausente: {ident}'
         assert title.evaluate("""e=>{const a=e.getBoundingClientRect(),b=e.closest('.js-plotly-plot').getBoundingClientRect();
             return a.width>0&&a.height>0&&a.left>=b.left-2&&a.right<=b.right+2;}"""), f'Título cortado: {ident}'
 
