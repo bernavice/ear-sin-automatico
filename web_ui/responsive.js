@@ -1,4 +1,4 @@
-/* Responsividade v2. Nenhuma transformação de dados, eixos ou séries. */
+/* Responsividade v3. Altura do wrapper e legendas compactas. */
 (function(){
  'use strict';
  const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
@@ -73,6 +73,41 @@
    if(s&&w!==s.lastWidth){s.lastWidth=w;schedule(e.target);}
   }
  }):null;
+ function wrapperPlotly(g){
+  const p=g.parentElement;
+  // Estrutura específica do Plotly to_html: wrapper com altura inline,
+  // um único div de gráfico e scripts auxiliares.
+  if(!p||!g.classList.contains('plotly-graph-div')||!p.style.height)return null;
+  const children=Array.from(p.children).filter(el=>!['SCRIPT','STYLE','LINK'].includes(el.tagName));
+  return children.length===1&&children[0]===g?p:null;
+ }
+ function ajustarWrapper(g,s,height){
+  const p=height==null?null:wrapperPlotly(g);
+  if(s.wrapper&&s.wrapper!==p){
+   s.wrapper.classList.remove('painel-resp-wrapper');
+   s.wrapper.style.removeProperty('--painel-resp-altura');
+  }
+  if(p){
+   p.style.setProperty('--painel-resp-altura',height+'px');
+   p.classList.add('painel-resp-wrapper');
+  }
+  s.wrapper=p;
+ }
+ function compactarAnos(){
+  document.querySelectorAll('.legenda-anos').forEach(el=>{
+   const anos=Array.from(el.querySelectorAll('button.filtro-ano'));
+   if(!anos.length||el.querySelector('.painel-resp-toggle-anos'))return;
+   const b=document.createElement('button');
+   b.type='button';b.className='painel-resp-toggle-anos';
+   b.textContent='Outros anos ▾';b.setAttribute('aria-expanded','false');
+   b.addEventListener('click',()=>{
+    const aberto=el.classList.toggle('painel-resp-anos-aberto');
+    b.textContent=aberto?'Recolher anos ▴':'Outros anos ▾';
+    b.setAttribute('aria-expanded',String(aberto));
+   });
+   el.append(b);el.classList.add('painel-resp-anos-pronto');
+  });
+ }
  function apply(g){
   const s=state.get(g);
   if(!s||s.busy||!g._fullLayout||!g.layout||!window.Plotly)return;
@@ -87,6 +122,7 @@
   const original=k=>Object.prototype.hasOwnProperty.call(s.original,k)?s.original[k]:read(cur,k);
   const desired=media.matches?layoutMovel(width,g._fullLayout,original,g.data||[]):null;
   const patch={};
+  ajustarWrapper(g,s,desired?desired.height:null);
   if(desired){
    g.style.setProperty('--painel-resp-altura',desired.height+'px');
    g.classList.add('painel-resp-simples');
@@ -110,11 +146,12 @@
   }).catch(e=>console.warn('Responsividade:',e)).finally(()=>{s.busy=false;});
  }
  function scan(){
+  compactarAnos();
   if(!window.Plotly)return;
   document.querySelectorAll('.js-plotly-plot').forEach(g=>{
    if(!g._fullLayout||!g.layout)return;
    if(!state.has(g)){
-    const s={applied:{},original:{},busy:false,lastWidth:0};state.set(g,s);
+    const s={applied:{},original:{},busy:false,lastWidth:0,wrapper:null};state.set(g,s);
     observer?.observe(g);
     if(typeof g.on==='function')g.on('plotly_afterplot',()=>{if(!s.busy)schedule(g);});
    }
@@ -123,7 +160,7 @@
  }
  let timer;
  const mo=new MutationObserver(records=>{
-  if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.js-plotly-plot')||n.querySelector?.('.js-plotly-plot'))))){
+  if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.js-plotly-plot,.legenda-anos')||n.querySelector?.('.js-plotly-plot,.legenda-anos'))))){
    clearTimeout(timer);timer=setTimeout(scan,100);
   }
  });

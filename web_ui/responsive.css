@@ -1,4 +1,4 @@
-/* Responsividade v2: preservar o desenho e os controles de cada módulo. */
+/* Responsividade v3: altura do gráfico e legenda sincronizadas. */
 @media screen and (max-width:767px) {
   .js-plotly-plot {max-width:100%;min-width:0}
   .js-plotly-plot.painel-resp-simples {
@@ -11,14 +11,37 @@
   .spread-scroll,.spread-table-wrap,.table-wrap,.matrix-wrap,.month-edit-wrap,.table-container {
     min-width:0;max-width:100%;overflow-x:auto
   }
-  .legenda-anos {
-    flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;
-    padding:8px 12px!important;scrollbar-width:thin
+  /* Plotly to_html reserva uma altura fixa também no div externo. */
+  .painel-resp-wrapper {
+    height:var(--painel-resp-altura)!important;
+    min-height:0!important;
+    flex:0 0 auto!important;
   }
-  .legenda-anos>* {flex-shrink:0}
-  .legenda-anos .filtro-ano[aria-pressed="true"] {order:-1}
+  .legenda-externa {
+    justify-content:center!important;gap:6px!important;
+    min-height:0!important;padding:4px 8px 10px!important
+  }
+  .legenda-externa .legenda-item {
+    min-width:0!important;gap:6px!important;padding:6px 8px!important
+  }
+  .legenda-anos {
+    flex-wrap:wrap!important;overflow:visible!important;justify-content:center!important;
+    gap:6px!important;padding:4px 8px 10px!important
+  }
+  .legenda-anos .nome-filtro {flex:0 0 auto;margin:0}
+  .legenda-anos .filtro-ano {flex:0 0 auto}
+  .legenda-anos.painel-resp-anos-pronto:not(.painel-resp-anos-aberto) .filtro-ano[aria-pressed="false"] {display:none}
+  .legenda-anos .painel-resp-toggle-anos {
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid #a9c1d6;background:#f5faf9;color:#176768;
+    border-radius:8px;font:600 12px/1.25 Arial,sans-serif;padding:7px 9px;cursor:pointer
+  }
+  .painel-resp-wrapper ~ .fonte-dados {margin-top:0!important}
   .filtro-mensal,.legenda-externa {gap:7px!important;padding-left:10px!important;padding-right:10px!important}
   .filtro-ano,.filtro-sub,.legenda-item {font-size:12px!important;padding:7px 10px!important}
   .hist-cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
   input,select {max-width:100%}
 }
+
+.painel-resp-toggle-anos{display:none}
+@media screen and (max-width:767px){.legenda-anos .painel-resp-toggle-anos{display:inline-flex}}
