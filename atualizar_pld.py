@@ -1557,7 +1557,7 @@ def configurar_layout(fig: go.Figure, eixo_x: str, y_title: str = 'Preço (R$/MW
         showlegend=False,
         hovermode='x unified',
         # Margem suficiente para exibir a unidade do eixo Y também no iframe do painel.
-        margin=dict(l=146, r=30, t=24, b=86),
+        margin=dict(l=170, r=30, t=24, b=86),
         xaxis=dict(
             title=eixo_x, showgrid=False, showline=True,
             linecolor='#50627a', tickcolor='#50627a', ticks='outside',
@@ -1566,7 +1566,7 @@ def configurar_layout(fig: go.Figure, eixo_x: str, y_title: str = 'Preço (R$/MW
             automargin=True,
         ),
         yaxis=dict(
-            title=dict(text='Preço (R$/MWh)', font=dict(size=15, color='#263142'), standoff=20),
+            title=dict(text=y_title, font=dict(size=15, color='#263142'), standoff=24),
             showgrid=False, showline=True,
             linecolor='#50627a', tickcolor='#50627a', ticks='outside',
             ticklen=7, tickwidth=1.2, zeroline=False, rangemode='tozero',
@@ -1616,8 +1616,8 @@ def criar_figura(df: pd.DataFrame, coluna_x: str, eixo_x: str, granularidade: st
         fig.update_xaxes(type='linear', tickmode='array', tickvals=list(range(24))+[24.5],
                          ticktext=[f'{h:02d}' for h in range(24)]+['Dia'], range=[-0.5, 25.2])
     # Todos os gráficos do PLD usam a mesma unidade e o mesmo título visível.
-    fig.update_yaxes(title_text='Preço (R$/MWh)',
-                     title_font=dict(size=15, color='#263142'), title_standoff=20,
+    fig.update_yaxes(title_text=y_title,
+                     title_font=dict(size=15, color='#263142'), title_standoff=24,
                      automargin=True)
     return fig
 
@@ -1677,10 +1677,10 @@ def figura_mensal_anos(hist: pd.DataFrame) -> tuple[go.Figure, list[int], list[s
             ))
     configurar_layout(fig, 'Mês / Ano', y_title='Preço (R$/MWh)')
     fig.update_layout(height=520, hovermode='closest',
-                      margin={'l': 146, 'r': 34, 't': 18, 'b': 78}, showlegend=False)
+                      margin={'l': 170, 'r': 34, 't': 18, 'b': 78}, showlegend=False)
     # Reforça o rótulo no mensal, que tem filtros e layout próprios.
     fig.update_yaxes(title_text='Preço (R$/MWh)',
-                     title_font=dict(size=15, color='#263142'), title_standoff=20,
+                     title_font=dict(size=15, color='#263142'), title_standoff=24,
                      automargin=True)
     fig.update_xaxes(type='linear', tickmode='array', tickvals=meses + [posicao_anual],
                      ticktext=nomes_meses + ['Ano'], range=[.7, 13.8], tickangle=0)
@@ -2280,7 +2280,7 @@ def pagina_pld(hist: pd.DataFrame) -> str:
   }}
   const histCores=['#007E80','#D97706','#DC2626','#2563EB','#64748B'];
   function histLayout(titulo,legend){{
-    return {{height:440,margin:{{l:120,r:30,t:20,b:legend?105:65}},font:{{family:'Century Gothic, Arial'}},xaxis:{{type:'category',title:titulo,nticks:16,automargin:true}},yaxis:{{title:{{text:'Preço (R$/MWh)',standoff:16}},automargin:true,zeroline:true,zerolinecolor:'#94a3b8'}},showlegend:legend,legend:{{orientation:'h',y:-.20}},hovermode:'x unified'}};
+    return {{height:440,margin:{{l:146,r:30,t:20,b:legend?105:65}},font:{{family:'Century Gothic, Arial'}},xaxis:{{type:'category',title:titulo,nticks:16,automargin:true}},yaxis:{{title:{{text:'Preço (R$/MWh)',standoff:16}},automargin:true,zeroline:true,zerolinecolor:'#94a3b8'}},showlegend:legend,legend:{{orientation:'h',y:-.20}},hovermode:'x unified'}};
   }}
   const histConfig={{responsive:true,displaylogo:false}};
   function histTrace(name,x,y,color,mode='lines+markers'){{

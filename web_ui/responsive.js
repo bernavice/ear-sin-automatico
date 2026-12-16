@@ -1,4 +1,4 @@
-/* Responsividade v3. Altura do wrapper e legendas compactas. */
+/* Responsividade v4. Títulos dos eixos preservados em todas as larguras. */
 (function(){
  'use strict';
  const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
@@ -57,8 +57,23 @@
   if(y.type!=='log'&&!Array.isArray(original('yaxis.tickvals'))&&original('yaxis.tickmode')!=='array')patch['yaxis.nticks']=6;
   return patch;
  }
+ // Somente títulos explicitamente configurados pelo módulo. Não atribuir
+ // unidades genéricas a outros gráficos nem criar eixos que não existam.
+ function titulosY(full,original){
+  const patch={};
+  for(const k of Object.keys(full).filter(k=>/^yaxis\d*$/.test(k))){
+   const axis=full[k];
+   if(axis.visible===false)continue;
+   const raw=original(k+'.title');
+   const title=typeof raw==='string'?raw:raw?.text;
+   if(typeof title!=='string'||!title.trim())continue;
+   patch[k+'.title.text']=title;
+   patch[k+'.automargin']=true;
+  }
+  return patch;
+ }
  // Funções puras também são verificadas pelo Node durante o build.
- if(typeof module!=='undefined'&&module.exports){module.exports={ticksCompactos,layoutMovel};return;}
+ if(typeof module!=='undefined'&&module.exports){module.exports={ticksCompactos,layoutMovel,titulosY};return;}
  if(window.__painelResponsivo)return;
  window.__painelResponsivo=true;
  const state=new WeakMap(),queue=new Set(),media=matchMedia('screen and (max-width:767px)');
@@ -120,11 +135,13 @@
    if(!same(v,s.applied[k]))s.original[k]=copy(v);
   }
   const original=k=>Object.prototype.hasOwnProperty.call(s.original,k)?s.original[k]:read(cur,k);
-  const desired=media.matches?layoutMovel(width,g._fullLayout,original,g.data||[]):null;
+  const mobile=media.matches?layoutMovel(width,g._fullLayout,original,g.data||[]):null;
+  const yTitles=titulosY(g._fullLayout,original);
+  const desired={...yTitles,...(mobile||{})};
   const patch={};
-  ajustarWrapper(g,s,desired?desired.height:null);
-  if(desired){
-   g.style.setProperty('--painel-resp-altura',desired.height+'px');
+  ajustarWrapper(g,s,mobile?mobile.height:null);
+  if(mobile){
+   g.style.setProperty('--painel-resp-altura',mobile.height+'px');
    g.classList.add('painel-resp-simples');
   }else{
    g.classList.remove('painel-resp-simples');g.style.removeProperty('--painel-resp-altura');
@@ -139,6 +156,17 @@
    if(!Object.prototype.hasOwnProperty.call(s.original,k))s.original[k]=copy(read(cur,k));
    if(!same(read(cur,k),v))patch[k]=copy(v);
   }
+  // Plotly pode montar o SVG enquanto o iframe está oculto. Se o título
+  // configurado não está desenhado, solicitar um relayout uma vez por ativação.
+  if(!s.titleRepair){
+   for(const [key,title] of Object.entries(yTitles)){
+    if(!key.endsWith('.title.text'))continue;
+    const axis=key.split('.')[0],suffix=axis.slice(5),cls='y'+suffix+'title';
+    const elements=Array.from(g.querySelectorAll('text.'+cls));
+    const rendered=elements.some(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.textContent.trim().length>0;});
+    if(!rendered){patch[key]=title;patch[axis+'.automargin']=true;s.titleRepair=true;}
+   }
+  }
   if(!Object.keys(patch).length)return;
   s.busy=true;
   Promise.resolve(Plotly.relayout(g,patch)).then(()=>{
@@ -151,7 +179,7 @@
   document.querySelectorAll('.js-plotly-plot').forEach(g=>{
    if(!g._fullLayout||!g.layout)return;
    if(!state.has(g)){
-    const s={applied:{},original:{},busy:false,lastWidth:0,wrapper:null};state.set(g,s);
+    const s={applied:{},original:{},busy:false,lastWidth:0,wrapper:null,titleRepair:false};state.set(g,s);
     observer?.observe(g);
     if(typeof g.on==='function')g.on('plotly_afterplot',()=>{if(!s.busy)schedule(g);});
    }
@@ -168,6 +196,12 @@
  window.addEventListener('load',scan);
  window.addEventListener('resize',scan,{passive:true});
  media.addEventListener?.('change',scan);
- window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.tipo==='ativar-painel-plotly')scan();});
+ window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.data?.tipo!=='ativar-painel-plotly')return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   document.querySelectorAll('.js-plotly-plot').forEach(g=>{const s=state.get(g);if(s)s.titleRepair=false;});
+   scan();
+  }));
+ });
  scan();[300,1000,3000,7000].forEach(ms=>setTimeout(scan,ms));
 })();
