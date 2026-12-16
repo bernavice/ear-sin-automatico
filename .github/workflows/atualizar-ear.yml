@@ -9,6 +9,7 @@ on:
       - 'dados/pld_agente/*.csv'
       - 'dados/pld_historico_mensal.csv'
       - '.github/workflows/atualizar-ear.yml'
+      - 'web_ui/**'
       - 'atualizar_ear.py'
       - 'atualizar_ena.py'
       - 'atualizar_pld.py'
@@ -212,6 +213,10 @@ jobs:
           cp graficos/ipdo.html site/ipdo.html
           cp graficos/ipdo.json site/ipdo.json
           cp -r graficos/operacao_sin site/operacao_sin
+      - name: Aplicar responsividade compartilhada ao site
+        run: |
+          python web_ui/preparar_responsivo.py site
+          node --check site/assets/responsive.js
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Enviar site
