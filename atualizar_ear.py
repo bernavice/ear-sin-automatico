@@ -529,7 +529,8 @@ def montar_grafico(mensal: pd.DataFrame, diario: pd.DataFrame) -> str:
         blocos.append(
             f'<section class="painel {tipo}">'
             f'<div class="barra-titulo">{titulo_barra}</div>'
-            f'{fragmento}{legenda_interativa(fig, f"plot-ear-{i}")}'
+            f'<div class="ear-plot-wrap"><span class="ear-y-title">Níveis dos reservatórios (%)</span>{fragmento}</div>'
+            f'{legenda_interativa(fig, f"plot-ear-{i}")}'
             f'<footer class="fonte-dados">Fonte: ONS &nbsp;|&nbsp; '
             f'Dados atualizados até: {ultima_data}</footer></section>'
         )
@@ -570,6 +571,19 @@ def montar_grafico(mensal: pd.DataFrame, diario: pd.DataFrame) -> str:
   @media(max-width:650px) {{.resumo-conteudo {{padding:12px;}} .resumo-cards {{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}} .resumo-card {{padding:12px 8px;}} .resumo-numero {{font-size:13px;}} .resumo-rotulo {{font-size:10px;}}}}
   @media(max-width:380px) {{.resumo-cards {{grid-template-columns:1fr;}}}}
   .js-plotly-plot {{width:100%!important}}
+  .ear-plot-wrap {{position:relative;min-width:0;width:100%}}
+  .ear-y-title {{display:none}}
+  /* O título nativo permanece no layout para exportações. No navegador,
+     o rótulo HTML não depende da recriação do SVG ao trocar de aba. */
+  @media screen {{
+    .ear-plot-wrap .g-ytitle {{visibility:hidden}}
+    .ear-y-title {{display:block;position:absolute;left:12px;top:46%;z-index:2;
+      writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);
+      font-size:14px;font-weight:400;color:#344054;white-space:nowrap;pointer-events:none}}
+  }}
+  @media screen and (max-width:767px) {{
+    .ear-y-title {{left:7px;font-size:12px}}
+  }}
   .legenda-externa {{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;
                       align-items:center;padding:2px 10px 13px;min-height:38px}}
   .legenda-item {{display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -618,7 +632,7 @@ def montar_grafico(mensal: pd.DataFrame, diario: pd.DataFrame) -> str:
   window.addEventListener('message', e => {{
     if(e.origin === location.origin && e.data?.tipo === 'ativar-painel-plotly') atualizarEixosEAR();
   }});
-  window.addEventListener('load', () => {{comunicarAlturaEAR(); setTimeout(atualizarEixosEAR, 180);}});
+  window.addEventListener('load', comunicarAlturaEAR);
   window.addEventListener('resize', comunicarAlturaEAR);
   if (window.ResizeObserver) {{
     new ResizeObserver(comunicarAlturaEAR)
