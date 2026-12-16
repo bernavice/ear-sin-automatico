@@ -99,10 +99,10 @@ async function plotDay(day){const status=document.getElementById('status');statu
   const rows=regionalData(doc,id,pos,end);const target='chart-'+id;const aviso=document.getElementById('aviso-'+id);
   if(!rows){Plotly.purge(target);document.getElementById(target).textContent='Histórico regional ainda não disponível para este ano. Aguardando coleta dos quatro subsistemas.';aviso.textContent='';return}
   const traces=chartTraces(xs,rows); // Carga = rows[i][5], valor original do ONS, nunca soma das fontes.
-  await Plotly.react(target,traces,{height:id==='sin'?560:470,showlegend:true,margin:{t:24,b:100,l:84,r:18},paper_bgcolor:'#fff',plot_bgcolor:'#fff',
+  await Plotly.react(target,traces,{height:id==='sin'?560:470,showlegend:true,margin:{t:24,b:145,l:84,r:18},paper_bgcolor:'#fff',plot_bgcolor:'#fff',
    xaxis:{title:'Hora',type:'date',tickformat:'%H:%M',dtick:7200000,showgrid:false,showline:true,linecolor:'#94a3b8'},
    yaxis:{title:'Energia MWm',tickformat:',.0f',gridcolor:'#edf1f5',zeroline:true,zerolinecolor:'#94a3b8'},
-   legend:{orientation:'h',x:.5,xanchor:'center',y:-.28,yanchor:'top',font:{size:10},itemclick:'toggle',itemdoubleclick:'toggleothers'},font:{family:'Century Gothic,Arial',color:'#344054',size:12},hovermode:'x unified',hoverlabel:{bgcolor:'#f7f9fc'},uirevision:'operacao-'+id},{responsive:true,displaylogo:false});
+   legend:{orientation:'h',x:.5,xanchor:'center',y:-.15,yanchor:'top',font:{size:10},itemclick:'toggle',itemdoubleclick:'toggleothers'},font:{family:'Century Gothic,Arial',color:'#344054',size:12},hovermode:'x unified',hoverlabel:{bgcolor:'#f7f9fc'},uirevision:'operacao-'+id},{responsive:true,displaylogo:false});
   const residual=rows.map(v=>v[5]-v.slice(0,5).reduce((a,z,i)=>a+valorParaGrafico(i,z),0));const maxres=Math.max(...residual.map(Math.abs));
   aviso.textContent=maxres>1000?`Diferença máxima entre carga e geração + intercâmbio: ${fmt(maxres)} MWmed (dados ONS sem ajuste).`:'';
  }));
@@ -155,10 +155,10 @@ function renderMensal(){
   }
  }
  Plotly.react('chart-mensal',traces,{height:540,showlegend:true,hovermode:'closest',paper_bgcolor:'#fff',plot_bgcolor:'#fff',
- margin:{t:16,l:92,r:24,b:95},font:{family:'Century Gothic,Arial',size:12,color:'#344054'},
+ margin:{t:16,l:92,r:24,b:170},font:{family:'Century Gothic,Arial',size:12,color:'#344054'},
  xaxis:{title:'Mês',range:[.7,13.35],tickmode:'array',tickvals:[1,2,3,4,5,6,7,8,9,10,11,12,13],ticktext:[...MESES,'Ano'],showline:true,linecolor:'#94a3b8',showgrid:false},
  yaxis:{title:'Energia (MWm)',showline:true,linecolor:'#94a3b8',gridcolor:'#e7edf2',tickformat:',.0f'},
- legend:{orientation:'h',x:.5,xanchor:'center',y:-.27,yanchor:'top',font:{size:10},groupclick:'togglegroup'}},{responsive:true,displaylogo:false});
+ legend:{orientation:'h',x:.5,xanchor:'center',y:-.15,yanchor:'top',font:{size:10},groupclick:'togglegroup'}},{responsive:true,displaylogo:false});
 }
 async function main(){renderLegend();try{
  const r=await fetch('operacao_sin/resumo.json');if(!r.ok)throw Error('Resumo não encontrado');const o=await r.json();DAILY=o.daily||[];MONTHLY=o.monthly||[];YEARS=o.years||[];montarMediasAnuais();
