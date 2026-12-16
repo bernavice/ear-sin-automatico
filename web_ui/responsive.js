@@ -1,179 +1,136 @@
-/* Adaptação por largura CSS real de cada gráfico Plotly. */
-(() => {
+/* Responsividade v2. Nenhuma transformação de dados, eixos ou séries. */
+(function(){
  'use strict';
+ const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+ const copy=v=>v==null?null:JSON.parse(JSON.stringify(v));
+ const read=(o,k)=>k.split('.').reduce((a,p)=>a==null?undefined:a[p],o);
+ function ticksCompactos(vals,labels,width,margin){
+  if(!Array.isArray(vals)||vals.length<2)return null;
+  labels=Array.isArray(labels)&&labels.length===vals.length?labels:vals.map(String);
+  const usable=Math.max(100,width-margin-15);
+  const long=Math.max(...labels.map(v=>String(v).length));
+  const budget=Math.max(3,Math.floor(usable/(long>9?67:long>5?50:36)));
+  if(vals.length<=budget)return {vals,labels};
+  const last=vals.length-1,step=Math.ceil(last/(budget-1)),idx=[];
+  for(let i=0;i<last;i+=step)idx.push(i);
+  if(idx.length>1&&last-idx[idx.length-1]<step*.65)idx.pop();
+  idx.push(last);
+  return {vals:idx.map(i=>vals[i]),labels:idx.map(i=>labels[i])};
+ }
+ function layoutMovel(width,full,original,data){
+  if(width<100||width>767)return null;
+  const axes=Object.keys(full).filter(k=>/^[xy]axis\d*$/.test(k));
+  // Gráficos com subplots, eixos duplos, mapas e heatmaps mantêm seu desenho.
+  if(axes.length!==2||!full.xaxis||!full.yaxis||
+    data.some(t=>['heatmap','contour','surface','scattergl','table','pie','indicator','sankey','scatterpolar'].includes(t.type)))return null;
+  const x=full.xaxis,y=full.yaxis;
+  if(x.type==='multicategory'||y.type==='multicategory')return null;
+  const baseH=Number(original('height'))||Number(full.height)||500;
+  if(baseH>680)return null;
+  const compact=width<420;
+  const legend=full.showlegend&&data.some(t=>t.showlegend!==false&&t.visible!==false);
+  const externalRight=legend&&full.legend?.orientation!=='h'&&Number(full.legend?.x)>=1;
+  const title=Boolean(full.title?.text&&full.title.text!=='Click to enter Plot title');
+  const left=Math.min(Number(original('margin.l'))||80,compact?68:76);
+  const right=externalRight?Math.min(Number(original('margin.r'))||95,Math.round(width*.28)):Math.min(Number(original('margin.r'))||18,18);
+  const height=Math.min(baseH,Math.max(340,Math.min(460,Math.round(width*.95)+(legend?45:0))));
+  const patch={height,autosize:true,'margin.l':left,'margin.r':right,
+   'margin.t':Math.max(title?45:32,Math.min(Number(original('margin.t'))||32,70)),
+   'margin.b':Math.max(legend?80:58,Math.min(Number(original('margin.b'))||58,legend?125:75)),
+   'xaxis.tickfont.size':compact?10:11,'yaxis.tickfont.size':compact?10:11,
+   'xaxis.title.font.size':12,'yaxis.title.font.size':12,
+   'xaxis.title.standoff':8,'yaxis.title.standoff':8,
+   'xaxis.automargin':true,'yaxis.automargin':true};
+  if(original('width')!=null)patch.width=null;
+  if(legend)patch['legend.font.size']=11;
+  if(x.type!=='log'){
+   const vals=original('xaxis.tickvals'),labels=original('xaxis.ticktext');
+   const ticks=ticksCompactos(vals,labels,width,left+right);
+   if(ticks){
+    patch['xaxis.tickmode']='array';patch['xaxis.tickvals']=ticks.vals;patch['xaxis.ticktext']=ticks.labels;
+    patch['xaxis.tickangle']=ticks.labels.some(v=>String(v).length>8)?-35:0;
+   }else if(original('xaxis.tickmode')!=='array'){
+    patch['xaxis.tickmode']='auto';patch['xaxis.nticks']=Math.max(3,Math.floor((width-left-right)/52));
+    // Para categorias de texto, deixar o Plotly escolher ou conservar o ângulo original.
+   }
+  }
+  if(y.type!=='log'&&!Array.isArray(original('yaxis.tickvals'))&&original('yaxis.tickmode')!=='array')patch['yaxis.nticks']=6;
+  return patch;
+ }
+ // Funções puras também são verificadas pelo Node durante o build.
+ if(typeof module!=='undefined'&&module.exports){module.exports={ticksCompactos,layoutMovel};return;}
  if(window.__painelResponsivo)return;
  window.__painelResponsivo=true;
- const state=new WeakMap(),pending=new Set();
- const mq=matchMedia('screen and (max-width:1023px)');
- let frame=0;
- const clone=v=>v==null?null:JSON.parse(JSON.stringify(v));
- const equal=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
- function read(obj,key){return key.split('.').reduce((a,k)=>a==null?undefined:a[k],obj);}
+ const state=new WeakMap(),queue=new Set(),media=matchMedia('screen and (max-width:767px)');
+ let raf=0;
  function schedule(g){
-  if(!g||!g.isConnected)return;
-  pending.add(g);
-  if(!frame)frame=requestAnimationFrame(()=>{frame=0;const batch=[...pending];pending.clear();batch.forEach(adapt);});
+  if(!g?.isConnected)return;
+  queue.add(g);
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;const batch=[...queue];queue.clear();batch.forEach(apply);});
  }
- const ro=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
-  for(const e of entries){const g=e.target,s=state.get(g),w=Math.round(e.contentRect.width);
-   if(s&&w!==s.observedWidth){s.observedWidth=w;schedule(g);}
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+  for(const e of entries){const s=state.get(e.target),w=Math.round(e.contentRect.width);
+   if(s&&w!==s.lastWidth){s.lastWidth=w;schedule(e.target);}
   }
  }):null;
- function discover(){
+ function apply(g){
+  const s=state.get(g);
+  if(!s||s.busy||!g._fullLayout||!g.layout||!window.Plotly)return;
+  // A largura do contêiner, não o modelo/resolução física do celular.
+  const width=Math.round(Math.min(g.getBoundingClientRect().width,g.parentElement?.clientWidth||Infinity));
+  if(width<100)return;
+  const cur=g.layout;
+  for(const k of Object.keys(s.applied)){
+   const v=read(cur,k);
+   if(!same(v,s.applied[k]))s.original[k]=copy(v);
+  }
+  const original=k=>Object.prototype.hasOwnProperty.call(s.original,k)?s.original[k]:read(cur,k);
+  const desired=media.matches?layoutMovel(width,g._fullLayout,original,g.data||[]):null;
+  const patch={};
+  if(desired){
+   g.style.setProperty('--painel-resp-altura',desired.height+'px');
+   g.classList.add('painel-resp-simples');
+  }else{
+   g.classList.remove('painel-resp-simples');g.style.removeProperty('--painel-resp-altura');
+  }
+  for(const k of Object.keys(s.applied)){
+   if(!desired||!(k in desired)){
+    if(!same(read(cur,k),s.original[k]))patch[k]=copy(s.original[k]);
+    delete s.applied[k];delete s.original[k];
+   }
+  }
+  for(const [k,v] of Object.entries(desired||{})){
+   if(!Object.prototype.hasOwnProperty.call(s.original,k))s.original[k]=copy(read(cur,k));
+   if(!same(read(cur,k),v))patch[k]=copy(v);
+  }
+  if(!Object.keys(patch).length)return;
+  s.busy=true;
+  Promise.resolve(Plotly.relayout(g,patch)).then(()=>{
+   for(const k of Object.keys(desired||{}))s.applied[k]=copy(read(g.layout,k));
+  }).catch(e=>console.warn('Responsividade:',e)).finally(()=>{s.busy=false;});
+ }
+ function scan(){
+  if(!window.Plotly)return;
   document.querySelectorAll('.js-plotly-plot').forEach(g=>{
-   if(!g._fullLayout||!g.layout||!window.Plotly)return;
+   if(!g._fullLayout||!g.layout)return;
    if(!state.has(g)){
-    const s={original:{},applied:{},busy:false,observedWidth:0,mobile:false};
-    state.set(g,s);ro?.observe(g);
+    const s={applied:{},original:{},busy:false,lastWidth:0};state.set(g,s);
+    observer?.observe(g);
     if(typeof g.on==='function')g.on('plotly_afterplot',()=>{if(!s.busy)schedule(g);});
    }
    schedule(g);
   });
-  document.querySelectorAll('.legenda-anos').forEach(el=>{
-   if(el.querySelector('.painel-resp-anos'))return;
-   const b=document.createElement('button');b.type='button';b.className='painel-resp-anos';
-   b.textContent='Selecionar outros anos';b.setAttribute('aria-expanded','false');
-   el.classList.add('painel-resp-recolhida');b.addEventListener('click',()=>{
-    const closed=el.classList.toggle('painel-resp-recolhida');
-    b.textContent=closed?'Selecionar outros anos':'Recolher anos não selecionados';b.setAttribute('aria-expanded',String(!closed));
-   });el.append(b);
-  });
  }
- function overlay(g,unit,active,full){
-  let label=g.querySelector(':scope > .painel-resp-unidade');
-  if(active&&unit){
-   if(!label){label=document.createElement('div');label.className='painel-resp-unidade';g.append(label);}
-   label.textContent=unit;label.style.color=g._fullLayout?.font?.color||'#344054';
-  }else label?.remove();
-  let b=g.querySelector(':scope > .painel-resp-expandir');
-  if((active||full)&&document.fullscreenEnabled&&typeof g.requestFullscreen==='function'){
-   if(!b){b=document.createElement('button');b.type='button';b.className='painel-resp-expandir';
-    b.addEventListener('click',e=>{e.stopPropagation();try{
-     const p=document.fullscreenElement===g?document.exitFullscreen():g.requestFullscreen();
-     Promise.resolve(p).catch(err=>console.warn('Tela cheia indisponível',err));
-    }catch(err){console.warn('Tela cheia indisponível',err);}});
-    g.append(b);
-   }
-   b.textContent=full?'Fechar ×':'Expandir ⛶';b.setAttribute('aria-label',full?'Sair da tela cheia':'Expandir gráfico em tela cheia');
-  }else b?.remove();
- }
- function sparse(axis,w){
-  const vals=axis.tickvals;if(!Array.isArray(vals)||!vals.length)return null;
-  const labels=Array.isArray(axis.ticktext)?axis.ticktext:vals.map(String);
-  const longest=Math.max(...labels.map(v=>String(v).length));
-  const max=Math.max(3,Math.floor((w-55)/(longest>7?64:42)));
-  if(vals.length<=max)return {vals,labels};
-  const step=Math.ceil((vals.length-1)/Math.max(1,max-1)),idx=[];
-  for(let i=0;i<vals.length-1;i+=step)idx.push(i);
-  // Preserva a última categoria, inclusive Ano/Dia nos gráficos consolidados.
-  if(idx.length>1&&vals.length-1-idx.at(-1)<step/2)idx.pop();
-  idx.push(vals.length-1);
-  return {vals:idx.map(i=>vals[i]),labels:idx.map(i=>labels[i])};
- }
- function adapt(g){
-  const s=state.get(g);
-  if(!s||s.busy||!g.layout||!g._fullLayout||!window.Plotly)return;
-  const w=Math.round(g.getBoundingClientRect().width);
-  if(w<100)return; // iframe oculto ou painel ainda não ativado
-  const full=document.fullscreenElement===g, mobile=mq.matches&&!full;
-  const current=g.layout,fl=g._fullLayout;
-  // Captura mudanças de layout feitas pelo próprio módulo (Plotly.react,
-  // filtros etc.) sem capturar novamente as mudanças desta camada.
-  for(const k of Object.keys(s.applied)){
-   const now=read(current,k);
-   if(!equal(now,s.applied[k]))s.original[k]=clone(now);
-  }
-  const original=k=>Object.prototype.hasOwnProperty.call(s.original,k)?s.original[k]:read(current,k);
-  const desired={};
-  let unit='';
-  if(mobile||full){
-   const xs=Object.keys(fl).filter(k=>/^xaxis\d*$/.test(k));
-   const ys=Object.keys(fl).filter(k=>/^yaxis\d*$/.test(k));
-   const simple=xs.length===1&&ys.length===1;
-   const hasTitle=Boolean(fl.title?.text&&fl.title.text!=='Click to enter Plot title');
-   const hasAxes=xs.length>0&&ys.length>0;
-   const ytitle=original('yaxis.title.text')||'';
-   const compact=w<=520;
-   const cartesian=hasAxes&&simple;
-   if(mobile&&cartesian&&!hasTitle&&ytitle){unit=String(ytitle);desired['yaxis.title.text']='';}
-   const baseHeight=Number(original('height'))||fl.height||450;
-   const long=baseHeight>=750||xs.length>1||ys.length>1;
-   const h=full?Math.max(240,window.innerHeight-2):long?Math.max(350,Math.round(baseHeight*.78)):Math.min(baseHeight,Math.max(300,Math.min(420,Math.round(w*.85))));
-   desired.height=h;
-   desired.autosize=true;
-   if(original('width')!=null)desired.width=null;
-   if(mobile){
-    const legend=fl.showlegend&&g.data?.some(t=>t.showlegend!==false&&t.visible!==false);
-    desired['margin.l']=hasAxes?(simple?(unit?43:55):Math.min(Number(original('margin.l'))||80,78)):10;
-    desired['margin.r']=hasAxes?(simple?12:Math.min(Number(original('margin.r'))||45,60)):10;
-    desired['margin.t']=Math.max(hasTitle?64:49,Math.min(Number(original('margin.t'))||24,72));
-    desired['margin.b']=Math.max(legend?85:49,Math.min(Number(original('margin.b'))||50,legend?115:80));
-    desired['font.size']=compact?11:12;
-    if(hasTitle)desired['title.font.size']=compact?12:14;
-    if(legend){
-     desired['legend.font.size']=compact?10:11;
-     if(cartesian){desired['legend.orientation']='h';desired['legend.x']=.5;desired['legend.xanchor']='center';desired['legend.y']=-.20;desired['legend.yanchor']='top';}
-    }
-    for(const k of xs){
-     const axis={...fl[k],tickvals:original(k+'.tickvals'),ticktext:original(k+'.ticktext')};
-     desired[k+'.tickfont.size']=compact?10:11;desired[k+'.automargin']=true;
-     desired[k+'.title.font.size']=compact?11:12;desired[k+'.title.standoff']=7;
-     if(axis.type!=='log'&&axis.type!=='multicategory'){
-      const ticks=sparse(axis,w);
-      if(ticks){
-       desired[k+'.tickmode']='array';desired[k+'.tickvals']=ticks.vals;desired[k+'.ticktext']=ticks.labels;
-       desired[k+'.tickangle']=ticks.labels.some(t=>String(t).length>8)?-35:0;
-      }else{
-       desired[k+'.tickmode']='auto';desired[k+'.nticks']=Math.max(3,Math.floor((w-55)/52));
-       desired[k+'.tickangle']=axis.type==='category'?-30:0;
-      }
-     }
-    }
-    for(const k of ys){
-     desired[k+'.tickfont.size']=compact?10:11;desired[k+'.automargin']=true;
-     desired[k+'.title.font.size']=compact?11:12;desired[k+'.title.standoff']=6;
-     if(!Array.isArray(original(k+'.tickvals'))&&fl[k].type!=='log'){desired[k+'.nticks']=6;}
-    }
-   }
-  }
-  g.classList.toggle('painel-resp-mobile',mobile);
-  g.style.setProperty('--painel-resp-bg',fl.paper_bgcolor||'#fff');
-  overlay(g,unit,mobile,full);
-  const patch={};
-  for(const k of Object.keys(s.applied)){
-   if(!(k in desired)){
-    if(!equal(read(current,k),s.original[k]))patch[k]=clone(s.original[k]);
-    delete s.applied[k];delete s.original[k];
-   }
-  }
-  for(const [k,v] of Object.entries(desired)){
-   if(!Object.prototype.hasOwnProperty.call(s.original,k))s.original[k]=clone(read(current,k));
-   if(!equal(read(current,k),v))patch[k]=clone(v);
-  }
-  s.mobile=mobile;
-  if(!Object.keys(patch).length)return;
-  s.busy=true;
-  Promise.resolve(Plotly.relayout(g,patch)).then(()=>{
-   for(const k of Object.keys(desired))s.applied[k]=clone(read(g.layout,k));
-  }).catch(err=>console.warn('Layout responsivo:',err)).finally(()=>{
-   s.busy=false;
-   if(g.isConnected){overlay(g,unit,mobile,full);}
-  });
- }
- function rescan(){discover();}
- window.addEventListener('resize',rescan,{passive:true});
- window.addEventListener('orientationchange',rescan);
- window.addEventListener('load',rescan);
- document.addEventListener('fullscreenchange',rescan);
- mq.addEventListener?.('change',rescan);
- window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.tipo==='ativar-painel-plotly')rescan();});
- // Gráficos criados após fetch ou pela troca de abas/filtros.
- let scanTimer;
+ let timer;
  const mo=new MutationObserver(records=>{
-  if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.js-plotly-plot,.legenda-anos')||n.querySelector?.('.js-plotly-plot,.legenda-anos'))))){
-   clearTimeout(scanTimer);scanTimer=setTimeout(rescan,80);
+  if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('.js-plotly-plot')||n.querySelector?.('.js-plotly-plot'))))){
+   clearTimeout(timer);timer=setTimeout(scan,100);
   }
  });
  mo.observe(document.body,{childList:true,subtree:true});
- discover();[250,800,1800,4000].forEach(ms=>setTimeout(rescan,ms));
+ window.addEventListener('load',scan);
+ window.addEventListener('resize',scan,{passive:true});
+ media.addEventListener?.('change',scan);
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.tipo==='ativar-painel-plotly')scan();});
+ scan();[300,1000,3000,7000].forEach(ms=>setTimeout(scan,ms));
 })();

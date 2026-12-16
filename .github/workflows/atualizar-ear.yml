@@ -217,6 +217,7 @@ jobs:
         run: |
           python web_ui/preparar_responsivo.py site
           node --check site/assets/responsive.js
+          node web_ui/test_responsive.cjs
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Enviar site

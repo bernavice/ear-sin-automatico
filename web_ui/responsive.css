@@ -1,32 +1,24 @@
-/* Camada visual compartilhada. Sem alterações nos dados ou nas séries. */
-.painel-resp-unidade,.painel-resp-expandir,.painel-resp-anos{display:none}
-@media screen and (max-width:1023px){
-  html,body{max-width:100%;min-width:0}
-  main,.area,.wrap,.conteudo,.molde,.aba,.painel,.panel,.section,.grafico-box,.plot-card,.chart-shell,.box{min-width:0;max-width:100%}
-  .js-plotly-plot{width:100%!important;max-width:100%;min-width:0!important;min-height:0!important}
-  .painel-resp-mobile .painel-resp-unidade{display:block;position:absolute;z-index:4;top:7px;left:9px;right:90px;font:600 11px/1.2 Arial,sans-serif;pointer-events:none}
-  .painel-resp-mobile .painel-resp-expandir,.js-plotly-plot:fullscreen .painel-resp-expandir{display:block;position:absolute;z-index:100;right:7px;top:3px;padding:4px 7px;border:1px solid #bac9d4;border-radius:6px;background:#fff;color:#176768;font:600 11px Arial,sans-serif;cursor:pointer}
-  .painel-resp-mobile .modebar{top:25px!important;right:2px!important}
-  .painel-resp-mobile .modebar-btn{font-size:13px!important;padding:2px!important}
-  .painel-resp-mobile .modebar-btn[data-title="Box Select"],.painel-resp-mobile .modebar-btn[data-title="Lasso Select"],.painel-resp-mobile .modebar-btn[data-title="Toggle Spike Lines"],.painel-resp-mobile .modebar-btn[data-title="Compare data on hover"],.painel-resp-mobile .modebar-btn[data-title="Show closest data on hover"]{display:none!important}
-  .legenda-externa,.legenda-anos,.filtro-mensal,.spread-controls,.controle-data,.toolbar,.filters,.controls{max-width:100%;gap:6px!important;flex-wrap:wrap}
-  .legenda-item,.filtro-ano,.filtro-sub{padding:5px 8px!important;min-width:0!important;font-size:11px!important}
-  .legenda-anos .painel-resp-anos{display:inline-flex;padding:6px 9px;border:1px solid #92bebc;border-radius:7px;background:#edf8f7;color:#176768;font:600 11px Arial,sans-serif;cursor:pointer}
-  .legenda-anos.painel-resp-recolhida .filtro-ano[aria-pressed="false"]{display:none}
-  .spread-scroll,.spread-table-wrap,.table-wrap,.matrix-wrap,.month-edit-wrap,.table-container{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
-  input,select{max-width:100%;box-sizing:border-box}
-  .hist-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important}
-  .topo .abas{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:10px 0 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
-  .topo .abas button{width:auto;flex:0 0 auto;white-space:nowrap;padding:9px 12px;font-size:12px}
-  .topo .banner{max-width:100%}
+/* Responsividade v2: preservar o desenho e os controles de cada módulo. */
+@media screen and (max-width:767px) {
+  .js-plotly-plot {max-width:100%;min-width:0}
+  .js-plotly-plot.painel-resp-simples {
+    width:100%!important;
+    height:var(--painel-resp-altura,400px)!important;
+    min-height:0!important;
+  }
+  .painel,.panel,.section,.grafico-box,.plot-card,.chart-shell,
+  .area,.wrap,.molde,.conteudo {min-width:0}
+  .spread-scroll,.spread-table-wrap,.table-wrap,.matrix-wrap,.month-edit-wrap,.table-container {
+    min-width:0;max-width:100%;overflow-x:auto
+  }
+  .legenda-anos {
+    flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;
+    padding:8px 12px!important;scrollbar-width:thin
+  }
+  .legenda-anos>* {flex-shrink:0}
+  .legenda-anos .filtro-ano[aria-pressed="true"] {order:-1}
+  .filtro-mensal,.legenda-externa {gap:7px!important;padding-left:10px!important;padding-right:10px!important}
+  .filtro-ano,.filtro-sub,.legenda-item {font-size:12px!important;padding:7px 10px!important}
+  .hist-cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
+  input,select {max-width:100%}
 }
-@media screen and (max-width:480px){
-  .barra-titulo,.bar{font-size:15px!important}
-  .subtitulo,.desc{font-size:11px!important}
-  .painel,.section,.molde{border-radius:9px}
-  .topo{padding:7px 8px 10px!important}
-  .conteudo{padding:0 4px 16px!important}
-}
-@media print{.painel-resp-unidade,.painel-resp-expandir,.painel-resp-anos{display:none!important}}
-.js-plotly-plot:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;background:var(--painel-resp-bg,#fff)}
-.js-plotly-plot:fullscreen .painel-resp-expandir{display:block;position:absolute;z-index:100;top:3px;right:8px;background:#fff;color:#176768;border:1px solid #bac9d4;border-radius:6px;padding:5px 9px;cursor:pointer}
