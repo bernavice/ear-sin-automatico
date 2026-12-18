@@ -42,14 +42,49 @@ def check_legend(frame):
     legend.locator('button[data-indice="0"][aria-pressed="'+pressed+'"]').wait_for(timeout=15000)
 
 def check_pld(frame):
-    for ident in ('plot-pld-0', 'plot-pld-mensal', 'hist-spread-chart', 'hist-precos-anuais', 'hist-risco-anuais'):
-        chart = frame.locator('#'+ident)
-        title = chart.locator('.g-ytitle text')
-        title.wait_for(state='visible',timeout=90000)
-        # O título Plotly é um elemento SVG, não um HTMLElement.
-        assert 'Preço' in (title.text_content() or ''), f'Título PLD ausente: {ident}'
-        assert title.evaluate("""e=>{const a=e.getBoundingClientRect(),b=e.closest('.js-plotly-plot').getBoundingClientRect();
-            return a.width>0&&a.height>0&&a.left>=b.left-2&&a.right<=b.right+2;}"""), f'Título cortado: {ident}'
+    charts = ('plot-pld-0', 'plot-pld-mensal', 'hist-spread-chart',
+              'hist-precos-anuais', 'hist-risco-anuais')
+    # O resize/relayout do Plotly pode substituir o SVG entre chamadas ao
+    # Playwright. Verificar os cinco gráficos a partir do documento atual,
+    # numa única avaliação por amostra, sem reter handles de títulos SVG.
+    # Aguardar uma janela estável, mas nunca aprovar título ausente/cortado.
+    result = frame.locator('html').evaluate("""(doc, ids) => new Promise(resolve => {
+        const deadline = performance.now() + 90000;
+        let stableSince = null;
+        function sample() {
+            const problems = ids.map(id => {
+                const chart = doc.querySelector('#' + id);
+                if (!chart || !chart.isConnected || !chart.matches('.js-plotly-plot'))
+                    return id + ': gráfico não renderizado';
+                const titles = [...chart.querySelectorAll('.g-ytitle text')];
+                if (titles.length !== 1) return id + ': ' + titles.length + ' títulos Y';
+                const title = titles[0];
+                if (!title.isConnected || title.closest('.js-plotly-plot') !== chart)
+                    return id + ': título em renderização';
+                const text = (title.textContent || '').trim();
+                if (!text.includes('Preço')) return id + ': título inválido (' + text + ')';
+                const a = title.getBoundingClientRect(), b = chart.getBoundingClientRect();
+                const style = getComputedStyle(title);
+                if (style.visibility !== 'visible' || style.display === 'none' ||
+                    !title.getClientRects().length || a.width <= 0 || a.height <= 0 ||
+                    b.width <= 0 || b.height <= 0 ||
+                    a.left < b.left - 2 || a.right > b.right + 2)
+                    return id + ': título invisível ou cortado (' + a.left + ', ' + a.right +
+                        '; gráfico ' + b.left + ', ' + b.right + ')';
+                return null;
+            }).filter(Boolean);
+            const now = performance.now();
+            if (problems.length) stableSince = null;
+            else if (stableSince === null) stableSince = now;
+            else if (now - stableSince >= 1000) return resolve({ok: true, problems: []});
+            if (now >= deadline)
+                return resolve({ok: false, problems: problems.length ? problems :
+                    ['Títulos PLD não permaneceram estáveis durante a janela de validação']});
+            setTimeout(sample, 100);
+        }
+        sample();
+    })""", list(charts))
+    assert result['ok'], 'Falha nos títulos PLD: ' + '; '.join(result['problems'])
 
 def activate(page, kind):
     page.locator('#botao-'+kind).click()
