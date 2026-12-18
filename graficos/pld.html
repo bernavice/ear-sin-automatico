@@ -114,7 +114,7 @@
       <label>Até <input id="hist-ate" type="month" value="2026-12" min="2003-05" max="2026-12"></label>
       <button type="button" id="hist-export" class="hist-export">↓ Exportar Excel (.xlsx)</button></div>
       <div id="hist-status" class="subtitulo" role="status"></div>
-      <div class="hist-heading">Estatísticas do período selecionado</div><div id="hist-metricas" class="hist-cards"></div>
+      <div class="hist-heading">Estatísticas do período selecionado — base anual</div><div id="hist-metricas" class="hist-cards"></div>
       <div class="hist-heading">Estatísticas por ano</div><div id="hist-anuais" class="hist-cards"></div>
       <div class="hist-heading">Descolamento mensal — evolução histórica</div><div id="hist-spread-chart"></div>
       <div class="hist-heading">PLD médio e descolamento consolidado por ano</div><div id="hist-precos-anuais"></div>
@@ -122,7 +122,7 @@
       <div class="hist-heading">Percentis empíricos do descolamento (R$/MWh)</div>
       <div class="controle-data"><label>Intervalo de percentis <select id="hist-passo"><option value="1">1%</option><option value="5" selected>5%</option><option value="10">10%</option></select></label></div>
       <div class="spread-scroll" id="hist-percentis"></div>
-      <footer class="fonte-dados">Cada ano: estatísticas dos descolamentos mensais pareados dentro do intervalo selecionado. Consolidado anual: média simples dos meses selecionados e válidos. CVaR 95%: média dos maiores 5% com ponderação fracionária; EVaR 95%: risco entrópico de cauda superior. Anos com menos de 12 meses são identificados. Fonte: planilha fornecida + base PLD.</footer></section></main>
+      <footer class="fonte-dados">Período selecionado: estatísticas dos descolamentos consolidados por ano, com o mesmo peso para cada ano (inclusive anos parciais). Cada ano: estatísticas dos descolamentos mensais pareados dentro do intervalo selecionado. Consolidado anual: média simples dos meses selecionados e válidos. CVaR 95%: média dos maiores 5% com ponderação fracionária; EVaR 95%: risco entrópico de cauda superior. Anos com menos de 12 meses são identificados. Fonte: planilha fornecida + base PLD.</footer></section></main>
 <script>
 (function() {
   document.querySelectorAll('.legenda-item').forEach(function(b) {
@@ -238,13 +238,14 @@
     for(const r of rows){const ano=r.mes.slice(0,4);if(!agrupados.has(ano))agrupados.set(ano,[]);agrupados.get(ano).push(r);}
     const media=(a,k)=>a.length?a.reduce((s,r)=>s+r[k],0)/a.length:null;
     const anuais=Array.from(agrupados,([ano,ms])=>({ano,meses:ms,media1:media(ms,'p1'),media2:media(ms,'p2'),...histStats(ms.map(r=>r.spread))}));
-    const total={ano:'Período',meses:rows,media1:media(rows,'p1'),media2:media(rows,'p2'),...histStats(rows.map(r=>r.spread))};
+    // O resumo do período usa uma observação por ano, não uma por mês.
+    const total={ano:'Período (anual)',meses:rows,nMeses:rows.length,nParciais:anuais.filter(a=>a.n<12).length,media1:media(anuais,'media1'),media2:media(anuais,'media2'),...histStats(anuais.map(a=>a.stats[0]))};
     const passo=Number(hid('hist-passo').value)||5;
     const percentis=Array.from({length:100/passo+1},(_,k)=>k*passo);
     return {de,ate,sub1:histNome('hist-sub1'),sub2:histNome('hist-sub2'),rows,anuais,total,percentis};
   }
   function histCard(a,periodo){
-    const nota=periodo?a.n+' meses válidos':a.n+' / 12 meses'+(a.n<12?' · parcial':'');
+    const nota=periodo?a.n+' anos válidos · '+a.nMeses+' meses'+(a.nParciais?' · '+a.nParciais+' ano(s) parcial(is)':''):a.n+' / 12 meses'+(a.n<12?' · parcial':'');
     return '<article class="hist-stat-card"><h3>'+a.ano+'</h3><table><tbody>'+histMetricas.map((m,i)=>'<tr><td>'+m+'</td><td>'+fmtHist(a.stats[i])+'</td></tr>').join('')+'</tbody></table><small>'+nota+' · R$/MWh</small></article>';
   }
   const histCores=['#007E80','#D97706','#DC2626','#2563EB','#64748B'];
@@ -312,8 +313,8 @@ function zipXlsx(files){
     const linha=a=>[a.ano,a.n,a.media1,a.media2,...a.stats];
     const cols=[st.total,...st.anuais];
     const sheets=[
-      ['Parâmetros',[['Parâmetro','Valor'],['Submercado 1',st.sub1],['Submercado 2',st.sub2],['Início',st.de],['Fim',st.ate],['Unidade','R$/MWh'],['Descolamento','Submercado 1 − Submercado 2 (com sinal)'],['Consolidação anual','Média simples dos meses válidos selecionados; ano parcial quando n < 12'],['CVaR 95%','Média ponderada dos maiores 5% dos descolamentos mensais'],['EVaR 95%','Risco entrópico empírico de cauda superior'],['Percentis','Interpolação linear; intervalo selecionado: '+(st.percentis[1]||5)+'%'],['Fonte','Planilha histórica fornecida e base PLD']]],
-      ['Resumo período',[header,linha(st.total)]],
+      ['Parâmetros',[['Parâmetro','Valor'],['Submercado 1',st.sub1],['Submercado 2',st.sub2],['Início',st.de],['Fim',st.ate],['Unidade','R$/MWh'],['Descolamento','Submercado 1 − Submercado 2 (com sinal)'],['Consolidação anual','Média simples dos meses válidos selecionados; ano parcial quando há menos de 12 meses'],['Resumo período','Estatísticas dos descolamentos consolidados por ano; mesmo peso por ano, inclusive anos parciais'],['CVaR 95%','Média ponderada dos maiores 5% dos descolamentos anuais no resumo do período e mensais em cada ano'],['EVaR 95%','Risco entrópico empírico de cauda superior; mesma base do CVaR'],['Percentis','Interpolação linear; intervalo selecionado: '+(st.percentis[1]||5)+'%'],['Fonte','Planilha histórica fornecida e base PLD']]],
+      ['Resumo período',[[header[0],'Anos válidos','Meses válidos','Anos parciais',...header.slice(2)],[st.total.ano,st.total.n,st.total.nMeses,st.total.nParciais,st.total.media1,st.total.media2,...st.total.stats]]],
       ['Consolidado anual',[header,...st.anuais.map(linha)]],
       ['Histórico mensal',[['Mês','PLD '+st.sub1+' (R$/MWh)','PLD '+st.sub2+' (R$/MWh)','Descolamento (R$/MWh)'],...st.rows.map(r=>[r.mes,r.p1,r.p2,r.spread])]],
       ['Percentis',[['Percentil (%)',...cols.map(a=>a.ano)],...st.percentis.map(p=>[p,...cols.map(a=>histPercentil(a.x,p))])]]
