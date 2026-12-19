@@ -16,7 +16,7 @@ concurrency:
 jobs:
   enviar-teste:
     # Disparar uma vez na instalacao; os proximos testes sao manuais.
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Configurar teste WhatsApp CallMeBot (envio unico)' && github.run_attempt == 1)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Diagnosticar resposta CallMeBot com seguranca' && github.run_attempt == 1)
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -57,7 +57,22 @@ jobs:
           except (URLError, OSError):
               raise SystemExit('::error::Falha de conexao ou timeout. Verifique o WhatsApp antes de repetir para evitar duplicidade.') from None
 
-          if not ('message queued' in result or 'message sent' in result):
+          # Classificar apenas termos fixos, sem imprimir dados retornados.
+          from html import unescape
+          result = unescape(re.sub(r'<[^>]*>', ' ', result))
+          result = ' '.join(result.split())
+          for label, patterns in {
+              'chave invalida': ('invalid apikey', 'invalid api key', 'apikey is invalid', 'wrong apikey', 'apikey not valid'),
+              'numero ou autorizacao': ('phone number', 'not authorized', 'not activated', 'not registered', 'not allowed'),
+              'limite de envio': ('rate limit', 'too many', 'limit reached', 'try again later'),
+              'servico indisponivel': ('maintenance', 'unavailable', 'offline', 'temporarily'),
+              'erro generico': ('error', 'failed', 'invalid'),
+              'aceite': ('message queued', 'message sent', 'message has been queued', 'message has been sent', 'message to be sent'),
+          }.items():
+              if any(p in result for p in patterns):
+                  print('Diagnostico: ' + label)
+          print('Tamanho da resposta: ' + str(len(result)))
+          if not any(p in result for p in ('message queued', 'message sent', 'message has been queued', 'message has been sent', 'message to be sent')):
               raise SystemExit('::error::CallMeBot nao confirmou o aceite da mensagem. Verifique a autorizacao do numero e a chave.') from None
           print('CallMeBot aceitou a mensagem de teste. A entrega deve ser confirmada no WhatsApp.')
           PY
