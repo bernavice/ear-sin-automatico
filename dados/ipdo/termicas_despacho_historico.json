@@ -12193,9 +12193,9 @@
         "data": "2026-12-14",
         "subsistema": "N",
         "horas": 24,
-        "total": 1994.638,
-        "merito": 521.137,
-        "inflexibilidade": 1364.114,
+        "total": 1996.366,
+        "merito": 521.316,
+        "inflexibilidade": 1365.663,
         "eletrica": 17.113,
         "gsub": 0.0,
         "gfom": 0.0,
@@ -12209,9 +12209,9 @@
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 7104.273,
-      "merito": 550.167,
-      "inflexibilidade": 6087.102,
+      "total": 7106.001,
+      "merito": 550.346,
+      "inflexibilidade": 6088.651,
       "eletrica": 296.583,
       "gsub": 0.0,
       "gfom": 0.0,
@@ -12306,17 +12306,17 @@
         "data": "2026-12-15",
         "subsistema": "SE/CO",
         "horas": 24,
-        "total": 4236.955,
+        "total": 4238.087,
         "merito": 68.762,
-        "inflexibilidade": 3431.085,
-        "eletrica": 409.366,
+        "inflexibilidade": 3431.85,
+        "eletrica": 409.558,
         "gsub": 0.0,
         "gfom": 0.0,
         "reposicao": 0.0,
         "garantia": 0.0,
         "exportacao": 0.0,
         "reservapotencia": 0.0,
-        "unitcommitment": 327.742,
+        "unitcommitment": 327.918,
         "outros": 0.0
       },
       {
@@ -12373,17 +12373,17 @@
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 8660.879,
+      "total": 8662.011,
       "merito": 759.861,
-      "inflexibilidade": 6618.258,
-      "eletrica": 729.443,
+      "inflexibilidade": 6619.023,
+      "eletrica": 729.635,
       "gsub": 0.0,
       "gfom": 0.0,
       "reposicao": 0.0,
       "garantia": 0.0,
       "exportacao": 0.0,
       "reservapotencia": 0.0,
-      "unitcommitment": 553.32,
+      "unitcommitment": 553.496,
       "outros": 0.001
     },
     "motivos": [
@@ -12470,9 +12470,9 @@
         "data": "2026-12-16",
         "subsistema": "SE/CO",
         "horas": 24,
-        "total": 4547.019,
+        "total": 4547.534,
         "merito": 295.062,
-        "inflexibilidade": 3810.864,
+        "inflexibilidade": 3811.316,
         "eletrica": 128.854,
         "gsub": 0.0,
         "gfom": 0.0,
@@ -12480,7 +12480,7 @@
         "garantia": 0.0,
         "exportacao": 0.0,
         "reservapotencia": 0.0,
-        "unitcommitment": 312.239,
+        "unitcommitment": 312.302,
         "outros": 0.0
       },
       {
@@ -12537,9 +12537,9 @@
     ],
     "sin": {
       "subsistema": "SIN",
-      "total": 8635.582,
+      "total": 8636.097,
       "merito": 890.824,
-      "inflexibilidade": 7077.814,
+      "inflexibilidade": 7078.266,
       "eletrica": 179.052,
       "gsub": 0.0,
       "gfom": 0.0,
@@ -12547,7 +12547,7 @@
       "garantia": 0.0,
       "exportacao": 0.0,
       "reservapotencia": 0.0,
-      "unitcommitment": 487.881,
+      "unitcommitment": 487.944,
       "outros": 0.012
     },
     "motivos": [
@@ -12621,7 +12621,7 @@
       {
         "usina": "Termorio",
         "subsistema": "SE/CO",
-        "mwmed": 574.67
+        "mwmed": 575.18
       }
     ],
     "cobertura_horaria_minima": 24,
