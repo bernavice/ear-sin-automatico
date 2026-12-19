@@ -16,7 +16,7 @@ concurrency:
 jobs:
   enviar-teste:
     # Disparar uma vez na instalacao; os proximos testes sao manuais.
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Diagnosticar resposta CallMeBot com seguranca' && github.run_attempt == 1)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Repetir teste WhatsApp apos ajuste da chave' && github.run_attempt == 1)
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
