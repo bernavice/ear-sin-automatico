@@ -1,0 +1,63 @@
+name: Teste WhatsApp (CallMeBot)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/teste-whatsapp.yml'
+
+permissions: {}
+
+concurrency:
+  group: teste-whatsapp-callmebot
+  cancel-in-progress: false
+
+jobs:
+  enviar-teste:
+    # Disparar uma vez na instalacao; os proximos testes sao manuais.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Configurar teste WhatsApp CallMeBot (envio unico)' && github.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Enviar mensagem de teste sem expor credenciais
+        env:
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+          phone = re.sub(r'[\s()-]', '', os.environ.get('WHATSAPP_PHONE', '').strip())
+          if not phone.startswith('+'):
+              phone = '+' + phone
+          key = os.environ.get('WHATSAPP_APIKEY', '').strip()
+          if not re.fullmatch(r'\+[1-9]\d{7,14}', phone) or not key:
+              raise SystemExit('::error::Verifique os secrets WHATSAPP_PHONE (codigo internacional e DDD) e WHATSAPP_APIKEY.')
+
+          # A API oficial usa os dados na query HTTPS. Nunca imprimir URL ou retorno bruto.
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          url = 'https://api.callmebot.com/whatsapp.php?' + urlencode({
+              'phone': phone,
+              'text': '✅ Painel atualizado.',
+              'apikey': key,
+          })
+          try:
+              with build_opener(NoRedirect()).open(Request(url), timeout=45) as response:
+                  result = response.read(65536).decode('utf-8', errors='replace').lower()
+          except HTTPError as exc:
+              raise SystemExit(f'::error::CallMeBot retornou HTTP {exc.code}. Nenhuma repeticao automatica.') from None
+          except (URLError, OSError):
+              raise SystemExit('::error::Falha de conexao ou timeout. Verifique o WhatsApp antes de repetir para evitar duplicidade.') from None
+
+          if not ('message queued' in result or 'message sent' in result):
+              raise SystemExit('::error::CallMeBot nao confirmou o aceite da mensagem. Verifique a autorizacao do numero e a chave.') from None
+          print('CallMeBot aceitou a mensagem de teste. A entrega deve ser confirmada no WhatsApp.')
+          PY
