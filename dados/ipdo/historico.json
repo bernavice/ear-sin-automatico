@@ -6100,5 +6100,184 @@
       "novo_recorde": false,
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     }
+  },
+  {
+    "data": "2026-12-20",
+    "origem": "pdf-ons",
+    "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/IPDO-20-12-2026.pdf",
+    "balanco": [
+      {
+        "fonte": "Hidro Nacional",
+        "programado": 37598,
+        "verificado": 36807
+      },
+      {
+        "fonte": "Itaipu Binacional",
+        "programado": 5588,
+        "verificado": 5914
+      },
+      {
+        "fonte": "Termo Nuclear",
+        "programado": 1990,
+        "verificado": 1993
+      },
+      {
+        "fonte": "Termo Convencional",
+        "programado": 8673,
+        "verificado": 8473
+      },
+      {
+        "fonte": "Eólica",
+        "programado": 13497,
+        "verificado": 14092
+      },
+      {
+        "fonte": "Solar",
+        "programado": 15365,
+        "verificado": 15345
+      },
+      {
+        "fonte": "Total SIN",
+        "programado": 82711,
+        "verificado": 82624
+      },
+      {
+        "fonte": "Carga",
+        "programado": 82711,
+        "verificado": 82624
+      }
+    ],
+    "reservatorios": [
+      {
+        "subsistema": "SIN",
+        "ear": 61.9
+      },
+      {
+        "subsistema": "SUL",
+        "ear": 86.3
+      },
+      {
+        "subsistema": "SE/CO",
+        "ear": 61.8
+      },
+      {
+        "subsistema": "N",
+        "ear": 43.2
+      },
+      {
+        "subsistema": "NE",
+        "ear": 58.8
+      }
+    ],
+    "destaques": [],
+    "restricoes": [],
+    "ocorrencias": [],
+    "status_destaques": "Não foi possível recuperar destaques completos; consulte a seção 4 do PDF.",
+    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
+    "diagnostico_texto": {
+      "secao4_encontrada": true,
+      "paginas": [
+        3,
+        4
+      ],
+      "subsecoes_detectadas": [],
+      "destaques_extraidos": 0,
+      "restricoes_extraidas": 0,
+      "outras_ocorrencias_extraidas": 0
+    },
+    "capacidade_55": {
+      "total": {
+        "usina": "Total",
+        "instalada_mw": 27409.0,
+        "disponivel_mw": 24411.0,
+        "diferenca_mw": 2998.0
+      },
+      "grupos": [
+        {
+          "motivo": "Por Manutenção",
+          "instalada_mw": 1287.0,
+          "disponivel_mw": 1020.0,
+          "diferenca_mw": 267.0
+        },
+        {
+          "motivo": "Por Restrição Operativa",
+          "instalada_mw": 4080.0,
+          "disponivel_mw": 2541.0,
+          "diferenca_mw": 1539.0
+        },
+        {
+          "motivo": "Por Restrição Operativa e Manutenção",
+          "instalada_mw": 2173.0,
+          "disponivel_mw": 1171.0,
+          "diferenca_mw": 1002.0
+        },
+        {
+          "motivo": "Demais Restrições Agregadas",
+          "instalada_mw": 19869.0,
+          "disponivel_mw": 19679.0,
+          "diferenca_mw": 190.0
+        }
+      ],
+      "top3": [
+        {
+          "usina": "GNA II",
+          "instalada_mw": 1673.0,
+          "disponivel_mw": 1080.0,
+          "diferenca_mw": 593.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Do Atlântico",
+          "instalada_mw": 490.0,
+          "disponivel_mw": 85.0,
+          "diferenca_mw": 405.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Vale do Açú",
+          "instalada_mw": 323.0,
+          "disponivel_mw": 110.0,
+          "diferenca_mw": 213.0,
+          "motivo": "Restrição operativa"
+        }
+      ],
+      "status": "extraído da seção 5.5"
+    },
+    "termicas_6": {
+      "destaques": [],
+      "top3": [
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 480.0,
+          "verificado_mwmed": 488.0,
+          "diferenca_mwmed": 8.0,
+          "motivo": "Controle de fluxos",
+          "justificativa": "Variação diária (verificado − programado): +8 MWmed. Motivo informado pelo ONS: Controle de fluxos."
+        }
+      ],
+      "tabela_diferencas": [
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 480.0,
+          "verificado_mwmed": 488.0,
+          "diferenca_mwmed": 8.0,
+          "motivo": "Controle de fluxos",
+          "justificativa": "Variação diária (verificado − programado): +8 MWmed. Motivo informado pelo ONS: Controle de fluxos."
+        }
+      ],
+      "status": "1 diferenças da tabela 6.1 validadas; top3 por desvio absoluto em MWmed.",
+      "paginas": [
+        12,
+        13
+      ]
+    },
+    "demanda_7": {
+      "verificada_mw": 94745,
+      "hora": "21:35",
+      "recorde_mw": 112186,
+      "recorde_data": "14/12/2026",
+      "novo_recorde": false,
+      "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
+    }
   }
 ]
