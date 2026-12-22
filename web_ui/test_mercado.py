@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 import math
+from io import BytesIO
 
 import pandas as pd
 from openpyxl import load_workbook
@@ -64,7 +65,7 @@ try:
                 }""")
                 with page.expect_download() as download:
                     page.evaluate('mtmExportExcel()')
-                wb = load_workbook(download.value.path(), data_only=True)
+                wb = load_workbook(BytesIO(download.value.path().read_bytes()), data_only=True)
                 row = list(wb['Memória de cálculo'].values)[1]
                 assert row[5] == 'Q3_26' and row[8] == 2208
                 assert math.isclose(row[9], expected, abs_tol=1e-8)
