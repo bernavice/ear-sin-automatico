@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'dados/todosnegocios.xlsx'
+      - 'dados/historico_precos_bbce_complementar.csv'
       - 'dados/preco_horario.csv'
       - 'dados/pld_agente/*.csv'
       - 'dados/pld_historico_mensal.csv'
@@ -221,6 +222,8 @@ jobs:
           node web_ui/test_responsive.cjs
       - name: Testar navegação e legendas no navegador
         run: python web_ui/test_navegacao.py
+      - name: Validar catálogo, PLD realizado e MTM Mercado
+        run: python web_ui/test_mercado.py
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Enviar site

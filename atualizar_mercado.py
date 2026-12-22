@@ -1,13 +1,13 @@
-"""Atualização incremental de 17 produtos BBCE e painel Preço de Mercado.
+"""Atualização incremental dos produtos convencionais SE/CO BBCE e painel Preço de Mercado.
 
 Entradas em dados/:
-  historico_precos_bbce.csv             — histórico filtrado inicial
+  historico_precos_bbce.csv             — histórico de negócios preservado
   todosnegocios.xlsx                    — novos negócios (nome único obrigatório)
 
 Saídas em dados/:
-  historico_precos_bbce.csv             — histórico de 17 produtos, atualizado
+  historico_precos_bbce.csv             — histórico atualizado
   precos_mercado_diario.csv             — médias diárias sem preenchimento artificial
-  produtos_mercado.csv                  — catálogo dos 17 produtos
+  produtos_mercado.csv                  — catálogo dinâmico de produtos
 Saída em gráficos/: mercado.html, além da atualização da aba no index.html.
 
 Média diária ponderada por Q.M (MWh). Preços dos dias não operados são
@@ -33,16 +33,16 @@ GRAFICOS = ROOT / 'graficos'
 CSV = DADOS / 'historico_precos_bbce.csv'
 DIARIO = DADOS / 'precos_mercado_diario.csv'
 CATALOGO = DADOS / 'produtos_mercado.csv'
+COMPLEMENTAR = DADOS / 'historico_precos_bbce_complementar.csv'
+PLD_HORARIO = DADOS / 'pld_historico_long.csv'
 HTML = GRAFICOS / 'mercado.html'
 INDEX = GRAFICOS / 'index.html'
 VERDE = '#007E80'
 COLUNAS = ['PRODUTO', 'DATA/HORA', 'Q.N', 'U.N.', 'Q.M', 'U.M.', 'PREÇO',
            'TIPO DE CONTRATO', 'TENDÊNCIA', 'STATUS']
 
-# Os 17 produtos são uma lista fechada, preservando os nomes oficiais.
-# Corrigidos dois erros de pontuação do pedido: MAR/27 e Q2_27 são itens
-# distintos, e o código do quarto trimestre de 2027 é Q4_27.
-PRODUTOS = [
+# Produtos originais mantidos para compatibilidade, incluindo operações salvas.
+PRODUTOS_INICIAIS = [
     ('FEN - SE CON MEN OUT/26 - Preço Fixo', 'OUT/26'),
     ('FEN - SE CON MEN NOV/26 - Preço Fixo', 'NOV/26'),
     ('FEN - SE CON MEN DEZ/26 - Preço Fixo', 'DEZ/26'),
@@ -61,8 +61,95 @@ PRODUTOS = [
     ('FEN - SE CON ANU JAN/31 DEZ/31 - Preço Fixo', '2031'),
     ('FEN - SE CON ANU JAN/32 DEZ/32 - Preço Fixo', '2032'),
 ]
+PRODUTOS = list(PRODUTOS_INICIAIS)
 ORIGINAL_A_APELIDO = dict(PRODUTOS)
 APELIDO_A_ORIGINAL = {apelido: original for original, apelido in PRODUTOS}
+MESES = ('JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ')
+PADRAO_PRODUTO = re.compile(r'FEN - SE CON (MEN|TRI|ANU) ([A-Z]{3})/(\d{2})(?: ([A-Z]{3})/(\d{2}))? - Preço Fixo')
+
+
+def interpretar_produto(nome):
+    # Somente energia convencional, preço fixo e submercado SE/CO.
+    m = PADRAO_PRODUTO.fullmatch(nome)
+    if not m or m[2] not in MESES:
+        return None
+    tipo, mes, ano, fim, ano_fim = m.groups()
+    y, n = 2000 + int(ano), MESES.index(mes) + 1
+    if tipo == 'MEN':
+        if fim is not None:
+            return None
+        alias, meses = f'{mes}/{ano}', 1
+    elif tipo == 'TRI':
+        if n not in (1, 4, 7, 10) or fim != MESES[n + 1] or ano_fim != ano:
+            return None
+        alias, meses = f'Q{(n-1)//3+1}_{ano}', 3
+    else:
+        if n != 1 or fim != 'DEZ' or ano_fim != ano:
+            return None
+        alias, meses = str(y), 12
+    inicio = pd.Timestamp(year=y, month=n, day=1)
+    final = inicio + pd.DateOffset(months=meses)
+    return alias, inicio, final, tipo
+
+
+def nome_produto(ano, mes, tipo):
+    yy = str(ano)[-2:]
+    primeiro = f'{MESES[mes-1]}/{yy}'
+    ultimo = '' if tipo == 'MEN' else f' {MESES[mes+1]}/{yy}' if tipo == 'TRI' else f' DEZ/{yy}'
+    return f'FEN - SE CON {tipo} {primeiro}{ultimo} - Preço Fixo'
+
+
+def montar_catalogo(hist, hoje):
+    # Calendário selecionável desde o início do PLD horário (2021), até o
+    # último ano negociado ou pelo menos o ano seguinte. Produtos sem negócio
+    # são referências de entrega, não cotações fabricadas.
+    global PRODUTOS, ORIGINAL_A_APELIDO, APELIDO_A_ORIGINAL
+    nomes = set(hist['PRODUTO']) | {n for n, _ in PRODUTOS_INICIAIS}
+    info = {n: interpretar_produto(n) for n in nomes}
+    anos = [v[1].year for v in info.values() if v]
+    for ano in range(min([2021, *anos]), max([hoje.year + 1, *anos]) + 1):
+        for tipo, meses in [('MEN', range(1, 13)), ('TRI', (1, 4, 7, 10)), ('ANU', (1,))]:
+            for mes in meses:
+                nome = nome_produto(ano, mes, tipo)
+                info[nome] = interpretar_produto(nome)
+    info = {n: v for n,v in info.items() if v}
+    ordenados = sorted(info, key=lambda n: (info[n][1], {'MEN':0,'TRI':1,'ANU':2}[info[n][3]]))
+    PRODUTOS = [(n, info[n][0]) for n in ordenados]
+    ORIGINAL_A_APELIDO = dict(PRODUTOS)
+    APELIDO_A_ORIGINAL = {a:n for n,a in PRODUTOS}
+    return {v[0]: {'start': v[1].strftime('%Y-%m-%d'), 'end': v[2].strftime('%Y-%m-%d'), 'tipo': v[3]}
+            for v in info.values()}
+
+
+def calcular_pld_realizado(meta, hoje, arquivo=None):
+    # Cada hora representa um MWh por MWm flat. Só incluímos produtos
+    # integralmente vencidos, com 24 horas únicas e finitas em TODOS os dias.
+    arquivo = PLD_HORARIO if arquivo is None else arquivo
+    if not arquivo.exists():
+        print('Mercado: PLD horário ausente; marcações vencidas indisponíveis.')
+        return {}
+    p = pd.read_csv(arquivo, sep=';', decimal=',', usecols=['data','hora','submercado','pld'])
+    p = p.loc[p['submercado'].eq('SE/CO')].copy()
+    p['data'] = pd.to_datetime(p['data'], format='%Y-%m-%d', errors='coerce')
+    p['hora'] = pd.to_numeric(p['hora'], errors='coerce')
+    p['pld'] = pd.to_numeric(p['pld'], errors='coerce')
+    p['valido'] = p['hora'].between(0,23) & p['hora'].mod(1).eq(0) & p['pld'].notna() & p['pld'].abs().lt(float('inf'))
+    d = p.groupby('data').agg(n=('hora','size'), unicas=('hora','nunique'), validas=('valido','sum'), soma=('pld','sum'))
+    d = d[(d.n == 24) & (d.unicas == 24) & (d.validas == 24)]['soma']
+    d = d[d.index >= pd.Timestamp('2021-01-01')]
+    resultado = {}
+    for alias, m in meta.items():
+        ini, fim = pd.Timestamp(m['start']), pd.Timestamp(m['end'])
+        if fim > hoje or ini < pd.Timestamp('2021-01-01'):
+            continue
+        dias = pd.date_range(ini, fim-pd.Timedelta(days=1))
+        valores = d.reindex(dias)
+        if valores.notna().all() and len(dias):
+            h = len(dias)*24
+            resultado[alias] = {'price': float(valores.sum()/h), 'hours': h,
+                                'reference': dias[-1].strftime('%Y-%m-%d'), 'available': m['end']}
+    print(f'Mercado: {len(resultado)} produtos vencidos com PLD SE/CO integralmente validado.')
+    return resultado
 DEFAULT_CARDS = ['Q1_27', '2027', '2028', '2029', '2030']
 PERIODOS = [('1d', 'Dia anterior'), ('7d', 'Semana anterior'),
             ('15d', '15 dias atrás'), ('30d', '30 dias atrás'),
@@ -109,7 +196,7 @@ def normalizar(df: pd.DataFrame) -> pd.DataFrame:
     out['DATA/HORA'] = pd.to_datetime(out['DATA/HORA'], dayfirst=True, errors='coerce')
     for c in ['Q.N', 'Q.M', 'PREÇO']:
         out[c] = out[c].map(numero).astype(float)
-    out = out[out['PRODUTO'].isin(ORIGINAL_A_APELIDO)].copy()
+    out = out[out['PRODUTO'].map(lambda nome: interpretar_produto(nome) is not None)].copy()
     # Descartamos negócios cancelados; mantemos o status histórico "Não".
     out = out[~out['STATUS'].str.casefold().isin(['cancelado', 'cancelada', 'inativo', 'inativa'])]
     out = out.dropna(subset=['DATA/HORA', 'PREÇO'])
@@ -117,16 +204,15 @@ def normalizar(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def carregar_historicos() -> pd.DataFrame:
-    """Lê exclusivamente o CSV histórico de 17 produtos, sem duplicar bases.
-
-    Os antigos arquivos .csv.gz não participam mais da leitura e podem ser
-    removidos do repositório depois da primeira atualização validada.
-    """
+    """Lê o CSV consolidado e o complemento histórico auditável, se disponível."""
     if not CSV.exists():
         raise FileNotFoundError('Envie dados/historico_precos_bbce.csv ao repositório.')
     bruto = pd.read_csv(CSV, encoding='utf-8-sig', low_memory=False)
     base = normalizar(bruto)
-    print(f'Mercado: {len(base):,} linhas dos produtos-alvo no histórico CSV.')
+    if COMPLEMENTAR.is_file():
+        extra = normalizar(pd.read_csv(COMPLEMENTAR, encoding='utf-8-sig', low_memory=False))
+        base = consolidar(base, extra)
+    print(f'Mercado: {len(base):,} linhas de produtos convencionais SE/CO no histórico CSV.')
     return base
 
 
@@ -150,7 +236,7 @@ def importar_novos() -> pd.DataFrame | None:
         return None
     bruto = pd.read_excel(excel, engine='openpyxl')
     novo = normalizar(bruto)
-    print(f'Mercado: {len(bruto):,} registros no Excel; {len(novo):,} válidos dos 17 produtos, excluídos cancelados.')
+    print(f'Mercado: {len(bruto):,} registros no Excel; {len(novo):,} válidos de produtos convencionais SE/CO, excluídos cancelados.')
     return novo
 
 
@@ -264,8 +350,9 @@ def inserir_aba_index():
     print('Mercado: aba integrada ao index.html sem alterar outras seções.')
 
 
-def pagina_mercado(diario, hoje):
-    # Catálogo fixo: todos os 17 produtos da solicitação continuam selecionáveis.
+def pagina_mercado(diario, hoje, meta=None, realizado=None):
+    meta = meta if meta is not None else {a: {'start': interpretar_produto(n)[1].strftime('%Y-%m-%d'), 'end': interpretar_produto(n)[2].strftime('%Y-%m-%d'), 'tipo': interpretar_produto(n)[3]} for n,a in PRODUTOS}
+    realizado = realizado if realizado is not None else {}
     mapa = {}
     for alias, g in diario.groupby('APELIDO'):
         mapa[alias] = {
@@ -281,6 +368,8 @@ def pagina_mercado(diario, hoje):
     originais_js = json.dumps(APELIDO_A_ORIGINAL, ensure_ascii=False).replace('</', '<\\/')
     periodos_js = json.dumps(PERIODOS, ensure_ascii=False)
     defaults_js = json.dumps(DEFAULT_CARDS)
+    meta_js = json.dumps(meta, ensure_ascii=False, separators=(',', ':'))
+    realizado_js = json.dumps(realizado, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     plotly_js = get_plotlyjs()
     # A data de referência é a data mais nova que o histórico contém, e não a data
     # de processamento. Quando não houver negociação, usa o último dia anterior.
@@ -316,12 +405,12 @@ body{margin:0;background:#fff;color:#193245;font-family:'Century Gothic',Century
 .card-foot{font-size:10px;color:#64748b;margin-top:9px;line-height:1.5;overflow-wrap:anywhere}
 .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 20px 8px}
 .search{min-width:205px;flex:1;font:inherit;font-size:13px;padding:11px 13px;border:1px solid #cbd8df;border-radius:9px}
-.toolbar button{padding:10px 13px;border:1px solid #c8d5db;border-radius:8px;background:#fff;color:#24525b;cursor:pointer;font:inherit;font-size:12px}
+.toolbar select{min-width:125px;padding:10px;border:1px solid #cbd8df;border-radius:8px;background:white;color:#24525b;font:inherit;font-size:12px}.catalog small{display:block;color:#64748b;font-size:10px}.catalog{align-content:start}.toolbar button{padding:10px 13px;border:1px solid #c8d5db;border-radius:8px;background:#fff;color:#24525b;cursor:pointer;font:inherit;font-size:12px}
 .selection{padding:2px 20px 10px;display:flex;flex-wrap:wrap;gap:7px}
 .chip{display:inline-flex;gap:8px;align-items:center;border-radius:20px;border:1px solid #d8e2ea;padding:7px 9px;font-size:12px;background:#f6fafb}
 .chip button{border:0;background:transparent;cursor:pointer;color:#637b83;font-size:14px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
-.catalog{padding:10px;max-height:118px;overflow:auto;margin:0 20px 8px;border:1px solid #e4eaf0;border-radius:9px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.catalog{padding:10px;max-height:224px;overflow:auto;margin:0 20px 8px;border:1px solid #e4eaf0;border-radius:9px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .catalog label{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12px;padding:7px;border-radius:7px;background:#f8fafb}
 .catalog input{accent-color:#007E80}.catalog label:hover{background:#e8f5f3}
 #market-chart{width:100%;height:610px;background:#0e0e0e}
@@ -372,13 +461,14 @@ body{margin:0;background:#fff;color:#193245;font-family:'Century Gothic',Century
 </section>
 
 <section class="panel"><div class="bar">Preço de Mercado — Evolução diária</div>
-<p class="caption">Preço médio diário ponderado por MWh. Nos dias sem negócios, mantém-se o último preço disponível.</p>
-<div class="toolbar"><input type="search" class="search" id="search" placeholder="Buscar produto (ex.: Q1_27, 2028, NOV/26)" aria-label="Buscar produto">
+<p class="caption">BBCE: preço médio diário ponderado pelo volume negociado, com última cotação anterior até o vencimento. PLD realizado: ponto separado após a entrega completa (SE/CO, perfil flat). Sem preço disponível, não há série fictícia.</p>
+<div class="toolbar"><input type="search" class="search" id="search" placeholder="Buscar produto (ex.: Q3/26, JUL/27, 2028)" aria-label="Buscar produto">
+<select id="market-tipo" aria-label="Tipo de produto"><option value="all">Todos os tipos</option><option value="MEN">Mensais</option><option value="TRI">Trimestrais</option><option value="ANU">Anuais</option></select><select id="market-status" aria-label="Situação da entrega"><option value="all">Todos os períodos</option><option value="past">Vencidos</option><option value="ongoing">Em entrega</option><option value="future">Futuros</option></select>
 <button type="button" id="clear">Limpar seleção</button><button type="button" id="add-visible">Adicionar resultados</button></div>
-<div class="selection" id="selected"></div>
+<div class="selection" id="selected"></div><p class="caption" id="market-count" role="status"></p>
 <div class="catalog" id="catalog" aria-label="Produtos negociados"></div>
 <div class="chart-shell"><div id="market-chart"></div></div>
-<footer class="note">Fonte: BBCE</footer>
+<footer class="note">Fontes: BBCE (negócios) e CCEE (PLD horário SE/CO realizado).</footer>
 </section>
 <section class="panel" id="mtm-section"><div class="bar">Marcação a Mercado (MTM) — Operações e Swaps</div>
 <div class="mtm-layout"><aside class="mtm-editor">
@@ -399,13 +489,13 @@ body{margin:0;background:#fff;color:#193245;font-family:'Century Gothic',Century
 </aside><div class="mtm-main">
 <div class="mtm-metrics"><div class="mtm-metric"><small>MTM consolidado da carteira</small><strong id="mtm-total">—</strong></div>
 <div class="mtm-metric"><small>Operações cadastradas</small><strong id="mtm-count">0</strong></div>
-<div class="mtm-metric"><small>Data da última cotação disponível</small><strong id="mtm-ref">—</strong></div></div>
+<div class="mtm-metric"><small>Última cotação BBCE</small><strong id="mtm-ref">—</strong></div></div>
 <div class="mtm-pick"><label for="mtm-focus" style="font-size:12px;font-weight:700">Escopo:</label><select id="mtm-focus"><option value="all">Carteira consolidada</option></select>
 <label for="mtm-view" style="font-size:12px;font-weight:700">Gráfico:</label><select id="mtm-view"><option value="products">MTM individual de cada produto (todas as séries)</option><option value="total">Soma da carteira (série única)</option></select></div>
 <div class="mtm-pick"><button type="button" class="mtm-btn" id="mtm-export-excel">Exportar Excel — gráficos e memória de cálculo</button></div>
 <div class="mtm-chart-shell"><div id="mtm-chart"></div></div>
 <div class="mtm-table-wrap"><table class="mtm-op-table"><thead><tr><th>Operação</th><th>Estrutura</th><th>Produtos / pontas</th><th>MTM (MMR$)</th><th></th></tr></thead><tbody id="mtm-rows"></tbody></table></div>
-<p class="mtm-small">Compra: (mercado − preço contratado) × MWm × horas / 1.000.000; venda: sinal inverso. Um swap soma o MTM de todas os seus produtos. Para produtos compostos, cada mês usa sua própria cotação e quantidade de horas. Na visualização por produto, cada série identifica o produto e a operação correspondente; produtos iguais em operações distintas aparecem em séries separadas. Sem cotação anterior, o MTM é indisponível. Fonte: BBCE. Operações salvas neste navegador, não compartilhadas entre dispositivos.</p>
+<p class="mtm-small">Compra: (mercado − preço contratado) × MWm × horas / 1.000.000; venda: sinal inverso. Um swap soma o MTM de todas os seus produtos. Para produtos compostos, cada mês usa sua própria cotação e quantidade de horas. Na visualização por produto, cada série identifica o produto e a operação correspondente; produtos iguais em operações distintas aparecem em séries separadas. Antes de encerrar a entrega, usa-se a última cotação BBCE disponível até a data da marcação. Após o vencimento integral, usa-se o PLD horário SE/CO realizado, ponderado pelas horas do período. Se faltar qualquer hora ou cotação aplicável, o MTM fica indisponível. Sem ajuste de horas remanescentes durante a entrega. Fontes: BBCE e CCEE. Operações salvas neste navegador, não compartilhadas entre dispositivos.</p>
 </div></div></section>
 <script>
 const DIAS=''' + dados_js + ''';
@@ -414,8 +504,10 @@ const ORIGINAIS=''' + originais_js + ''';
 const PERIODOS=''' + periodos_js + ''';
 const DEFAULTS=''' + defaults_js + ''';
 const HOJE=''' + json.dumps(hoje.strftime('%Y-%m-%d')) + ''';
+const MTM_META=''' + meta_js + ''';
+const REALIZADO=''' + realizado_js + ''';
 const ULTIMO=''' + json.dumps(pd.Timestamp(ultimo_dia).strftime('%Y-%m-%d')) + ''';
-const CORES=NOMES.map((_,i)=>`hsl(${Math.round((i*137.508)%360)}, ${i%3===0?77:72}%, ${i%4===0?62:55}%)`); // 17 cores diferentes, uma por produto
+const CORES=NOMES.map((_,i)=>`hsl(${Math.round((i*137.508)%360)}, ${i%3===0?77:72}%, ${i%4===0?62:55}%)`); // Uma cor por produto
 const CARTOES=Array.from({length:5},(_,i)=>({produto:DEFAULTS[i],periodo:'7d',dataReferencia:addDays(ULTIMO,-7)}));
 const ANO_CORRENTE=Number(HOJE.slice(0,4));
 const PRODUTO_INICIAL=NOMES.includes(String(ANO_CORRENTE))?String(ANO_CORRENTE):(NOMES.includes('Q4_'+String(ANO_CORRENTE).slice(-2))?'Q4_'+String(ANO_CORRENTE).slice(-2):NOMES.find(x=>x.includes('/'+String(ANO_CORRENTE).slice(-2)))||NOMES[0]);
@@ -431,26 +523,29 @@ function br(iso){return iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4
 function addDays(iso,n){let d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function subtractYear(iso){let d=new Date(iso+'T00:00:00Z');let dia=d.getUTCDate();d.setUTCFullYear(d.getUTCFullYear()-1);if(d.getUTCDate()!==dia)d.setUTCDate(0);return d.toISOString().slice(0,10)}
 function dataComparacao(d,p,personalizada){return p==='data'?(personalizada||addDays(d,-7)):p==='1d'?addDays(d,-1):p==='7d'?addDays(d,-7):p==='15d'?addDays(d,-15):p==='30d'?addDays(d,-30):subtractYear(d)}
-function acharPreco(nome,data){let d=DIAS[nome];if(!d||!d.datas.length)return null;
- let i=d.datas.length-1;while(i>=0&&d.datas[i]>data)i--;
- let futuro=false;if(i<0){i=0;futuro=true} // ausência anterior: usa o primeiro registro da série.
- return {valor:d.precos[i],dia:d.datas[i],semAnterior:futuro};}
+function acharPreco(nome,data){let q=mtmQuoteInfo(nome,data);return q?{valor:q.price,dia:q.reference,fonte:q.source}:null;}
+function situacao(p,d=HOJE){let m=MTM_META[p];return m.end<=d?'past':m.start<=d?'ongoing':'future';}
+function estadoProduto(p){const negociado=DIAS[p]&&DIAS[p].datas.length;
+ if(situacao(p)==='past')return REALIZADO[p]?(negociado?'BBCE + PLD realizado':'PLD realizado · sem negócio BBCE'):'PLD incompleto'+(negociado?' · BBCE disponível':'');
+ return negociado?'BBCE disponível':'Sem cotação BBCE';}
+function opcoesProdutos(escolhido){let grupos=[['MEN','Mensais'],['TRI','Trimestrais'],['ANU','Anuais']];
+ return grupos.map(([tipo,rot])=>`<optgroup label="${rot}">${NOMES.filter(p=>MTM_META[p].tipo===tipo).map(p=>`<option value="${safe(p)}" ${p===escolhido?'selected':''}>${safe(p)} — ${safe(estadoProduto(p))}</option>`).join('')}</optgroup>`).join('');}
 function montarCards(){cardEl.innerHTML=CARTOES.map((c,i)=>{
- let atual=acharPreco(c.produto,ULTIMO),alvo=dataComparacao(ULTIMO,c.periodo,c.dataReferencia),antigo=acharPreco(c.produto,alvo);
+ let atual=acharPreco(c.produto,HOJE),alvo=dataComparacao(HOJE,c.periodo,c.dataReferencia),antigo=acharPreco(c.produto,alvo);
  let delta=atual&&antigo?atual.valor-antigo.valor:null;
  // Índice de preços: referência = 100; sua diferença é expressa em pontos percentuais.
  let deltaIndice=atual&&antigo&&antigo.valor!==0?(100*atual.valor/antigo.valor-100):null;
  let classe=delta===null||Math.abs(delta)<.00001?'zero':delta>0?'pos':'neg';
  let sinal=delta===null?'':delta>0?'+':'';
- let opcoes=NOMES.map(p=>`<option value="${safe(p)}" ${p===c.produto?'selected':''}>${safe(p)}</option>`).join('');
+ let opcoes=opcoesProdutos(c.produto);
  let pp=PERIODOS.map(([id,rot])=>`<option value="${id}" ${id===c.periodo?'selected':''}>${rot}</option>`).join('');
- let aviso=antigo&&antigo.semAnterior?'Sem registro anterior à data-alvo; usado o primeiro preço disponível.':'';
- return `<article class="card" data-card="${i}"><div class="card-top"><span class="card-index">${safe(c.produto)}</span><span class="card-date">Ref. ${br(ULTIMO)}</span></div>
+ let aviso=!atual?'Marcação atual indisponível.':!antigo?'Sem preço válido na data de comparação.':'';
+ return `<article class="card" data-card="${i}"><div class="card-top"><span class="card-index">${safe(c.produto)}</span><span class="card-date">Ref. ${br(HOJE)}</span></div>
  <div class="field"><label>Produto</label><select class="card-produto" aria-label="Produto do card ${i+1}">${opcoes}</select></div>
  <div class="field"><label>Comparar com</label><select class="card-periodo" aria-label="Período do card ${i+1}">${pp}</select></div>
- ${c.periodo==='data'?`<div class="field calendario"><label>Data de referência</label><input class="card-data" type="date" aria-label="Data de referência do card ${i+1}" max="${ULTIMO}" value="${c.dataReferencia||addDays(ULTIMO,-7)}"></div>`:''}
- <div><div class="strong-number">${atual?'R$ '+fmt(atual.valor):'—'}</div><div class="metric-label">Preço atual · último registro ${atual?br(atual.dia):'—'}</div></div>
- <div class="comparison"><div><div class="compare-number">${antigo?'R$ '+fmt(antigo.valor):'—'}</div><div class="metric-label">Preço na referência · ${br(alvo)}${antigo?' (registro '+br(antigo.dia)+')':''}</div></div>
+ ${c.periodo==='data'?`<div class="field calendario"><label>Data de referência</label><input class="card-data" type="date" aria-label="Data de referência do card ${i+1}" max="${HOJE}" value="${c.dataReferencia||addDays(ULTIMO,-7)}"></div>`:''}
+ <div><div class="strong-number">${atual?'R$ '+fmt(atual.valor):'—'}</div><div class="metric-label">Marcação atual · ${atual?safe(atual.fonte)+' · '+br(atual.dia):'indisponível'}</div></div>
+ <div class="comparison"><div><div class="compare-number">${antigo?'R$ '+fmt(antigo.valor):'—'}</div><div class="metric-label">Preço na referência · ${br(alvo)}${antigo?' ('+safe(antigo.fonte)+' · '+br(antigo.dia)+')':''}</div></div>
  <div class="delta-duplo"><div class="delta ${classe}">Δ ${delta===null?'—':sinal+fmt(delta)} <span class="delta-unidade">R$/MWh</span></div>
  <div class="delta-indice ${classe}">Δ ${deltaIndice===null?'—':(deltaIndice>0?'+':'')+fmt(deltaIndice)} <span class="delta-unidade">p.p.</span></div></div></div>
  ${aviso?`<div class="card-foot">${aviso}</div>`:''}
@@ -460,27 +555,37 @@ function montarCards(){cardEl.innerHTML=CARTOES.map((c,i)=>{
   div.querySelector('.card-periodo').addEventListener('change',e=>{CARTOES[i].periodo=e.target.value;montarCards();ajustarAltura()});
   const calendario=div.querySelector('.card-data');
   if(calendario)calendario.addEventListener('change',e=>{
-    if(!e.target.value||e.target.value>ULTIMO)return;
+    if(!e.target.value||e.target.value>HOJE)return;
     CARTOES[i].dataReferencia=e.target.value;montarCards();ajustarAltura();
   });
  });}
 function cor(nome){return CORES[Math.max(0,NOMES.indexOf(nome))%CORES.length]}
-function catalogo(){const q=searchEl.value.trim().toUpperCase();catalogEl.innerHTML=NOMES.filter(p=>p.toUpperCase().includes(q)).map(p=>
- `<label title="${safe(ORIGINAIS[p])}"><input type="checkbox" data-name="${safe(p)}" ${SEL.has(p)?'checked':''}><span class="dot" style="background:${cor(p)}"></span>${safe(p)}</label>`).join('');
+function chaveBusca(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function produtosVisiveis(){const q=chaveBusca(searchEl.value),t=document.getElementById('market-tipo').value,st=document.getElementById('market-status').value;
+ return NOMES.filter(p=>(chaveBusca(p).includes(q)||chaveBusca(ORIGINAIS[p]).includes(q))&&(t==='all'||MTM_META[p].tipo===t)&&(st==='all'||situacao(p)===st));}
+function catalogo(){const lista=produtosVisiveis();document.getElementById('market-count').textContent=lista.length+' produtos no filtro. '+SEL.size+' selecionados.';
+ catalogEl.innerHTML=lista.map(p=>
+ `<label title="${safe(ORIGINAIS[p])}"><input type="checkbox" data-name="${safe(p)}" ${SEL.has(p)?'checked':''}><span class="dot" style="background:${cor(p)}"></span><span>${safe(p)}<small>${safe(estadoProduto(p))}</small></span></label>`).join('');
  catalogEl.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{el.checked?SEL.add(el.dataset.name):SEL.delete(el.dataset.name);atualizarChart()}));}
 function tokens(){selectedEl.innerHTML=[...SEL].map(p=>`<span class="chip"><span class="dot" style="background:${cor(p)}"></span>${safe(p)}<button title="Remover ${safe(p)}" data-name="${safe(p)}">×</button></span>`).join('');
  selectedEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{SEL.delete(b.dataset.name);atualizarChart()}));}
 function curve(nome){const d=DIAS[nome];if(!d||!d.datas.length)return null;
  let registros=new Map(d.datas.map((x,i)=>[x,{v:d.precos[i],q:d.qtd[i],vol:d.volumes[i]}]));
  let x=[],y=[],detalhe=[];let v=null;
- for(let t=Date.parse(d.datas[0]+'T00:00:00Z');t<=Date.parse(HOJE+'T00:00:00Z');t+=86400000){
+ const fim=MTM_META[nome].end, limite=fim<=HOJE?addDays(fim,-1):HOJE;
+ for(let t=Date.parse(d.datas[0]+'T00:00:00Z');t<=Date.parse(limite+'T00:00:00Z');t+=86400000){
   let iso=new Date(t).toISOString().slice(0,10),r=registros.get(iso);if(r)v=r.v;
   x.push(iso);y.push(v);detalhe.push(r?`Negociado (${r.q} negócios; ${fmt(r.vol)} MWh)`:'Carregado do último dia com negócio');
  }
- return {x,y,customdata:detalhe,name:nome,mode:'lines',line:{color:cor(nome),width:2.5,shape:'hv'},
+ return {x,y,customdata:detalhe,name:nome+' · BBCE',mode:'lines',line:{color:cor(nome),width:2.5,shape:'hv'},
  hovertemplate:'<b>'+safe(nome)+'</b><br>%{x|%d/%m/%Y}<br>R$ %{y:.2f}/MWh<br>%{customdata}<extra></extra>'};}
 function desenhar(){
- let trs=[...SEL].map(curve).filter(Boolean);
+ let trs=[...SEL].flatMap(nome=>{
+ const curva=curve(nome),r=REALIZADO[nome],out=[];
+ if(curva&&curva.x.length)out.push(curva);
+ if(r&&r.available<=HOJE)out.push({x:[r.available],y:[r.price],name:nome+' · PLD realizado',mode:'markers',marker:{color:cor(nome),size:12,symbol:'diamond'},hovertemplate:'<b>'+safe(nome)+' · PLD realizado SE/CO</b><br>Entrega concluída em '+br(r.reference)+'<br>R$ %{y:.2f}/MWh<extra></extra>'});
+ return out;
+ });
  const pequeno=window.innerWidth<850;
  Plotly.react(chart,trs,{
   height:pequeno?570:615,
@@ -501,28 +606,28 @@ function desenhar(){
     bgcolor:'rgba(20,20,20,.62)',bordercolor:'rgba(180,180,180,.2)',borderwidth:1,
     font:{color:'#fff',size:12}},
   showlegend:trs.length>0,
-  annotations:trs.length?[]:[{text:'Selecione um produto',x:.5,y:.5,xref:'paper',yref:'paper',
+  annotations:trs.length?[]:[{text:SEL.size?'Sem preços disponíveis para a seleção':'Selecione um produto',x:.5,y:.5,xref:'paper',yref:'paper',
     showarrow:false,font:{color:'#d5d5d5',size:16}}]
  },{responsive:true,displaylogo:false});}
 function atualizarChart(){catalogo();tokens();desenhar();ajustarAltura()}
-searchEl.addEventListener('input',catalogo);
+searchEl.addEventListener('input',catalogo);document.getElementById('market-tipo').addEventListener('change',catalogo);document.getElementById('market-status').addEventListener('change',catalogo);
 document.getElementById('clear').addEventListener('click',()=>{SEL.clear();atualizarChart()});
-document.getElementById('add-visible').addEventListener('click',()=>{let q=searchEl.value.trim().toUpperCase();NOMES.filter(x=>x.toUpperCase().includes(q)).forEach(x=>SEL.add(x));atualizarChart()});
+document.getElementById('add-visible').addEventListener('click',()=>{let lista=produtosVisiveis();if(lista.length>30){document.getElementById('market-count').textContent='Refine o filtro para adicionar até 30 produtos de uma vez.';return;}lista.forEach(x=>SEL.add(x));atualizarChart()});
 function ajustarAltura(){if(window.parent!==window)window.parent.postMessage({tipo:'altura-painel-ons',id:'mercado',altura:document.body.scrollHeight+24},'*')}
 window.addEventListener('load',ajustarAltura);window.addEventListener('resize',ajustarAltura);
 if(window.ResizeObserver)new ResizeObserver(ajustarAltura).observe(document.body);
 montarCards();atualizarChart();
 
-// MTM — utiliza exclusivamente preços da série BBCE e suporta múltiplas pontas por operação.
-const MTM_META={"OUT/26":{"start":"2026-10-01","end":"2026-11-01"},"NOV/26":{"start":"2026-11-01","end":"2026-12-01"},"DEZ/26":{"start":"2026-12-01","end":"2027-01-01"},"Q4_26":{"start":"2026-10-01","end":"2027-01-01"},"2027":{"start":"2027-01-01","end":"2028-01-01"},"Q1_27":{"start":"2027-01-01","end":"2027-04-01"},"JAN/27":{"start":"2027-01-01","end":"2027-02-01"},"FEV/27":{"start":"2027-02-01","end":"2027-03-01"},"MAR/27":{"start":"2027-03-01","end":"2027-04-01"},"Q2_27":{"start":"2027-04-01","end":"2027-07-01"},"Q3_27":{"start":"2027-07-01","end":"2027-10-01"},"Q4_27":{"start":"2027-10-01","end":"2028-01-01"},"2028":{"start":"2028-01-01","end":"2029-01-01"},"2029":{"start":"2029-01-01","end":"2030-01-01"},"2030":{"start":"2030-01-01","end":"2031-01-01"},"2031":{"start":"2031-01-01","end":"2032-01-01"},"2032":{"start":"2032-01-01","end":"2033-01-01"}};
+// MTM — BBCE até o vencimento, PLD integral realizado após a entrega; múltiplas pontas.
+// Metadados de entrega definidos pelo catálogo dinâmico acima.
 const mtmId=id=>document.getElementById(id);
 const mtmDate=mtmId('mtm-date');mtmDate.max=HOJE;mtmDate.value=ULTIMO<=HOJE?ULTIMO:HOJE;
-const mtmProd=mtmId('mtm-product');mtmProd.innerHTML=NOMES.map(s=>`<option value="${safe(s)}">${safe(s)}</option>`).join('');
+const mtmProd=mtmId('mtm-product');mtmProd.innerHTML=opcoesProdutos(DEFAULTS[0]);
 const mtmKey='mercado-bbce-mtm-v2';
 let mtmOps=[],mtmProducts=[],mtmDraftLegs=[];
 const mtmMoney=v=>v===null||!Number.isFinite(v)?'Indisponível':(v<0?'-':'')+'R$ '+fmt(Math.abs(v))+' MM';
 function mtmHours(s){let m=MTM_META[s];return m?Math.round((Date.parse(m.end+'T00:00:00Z')-Date.parse(m.start+'T00:00:00Z'))/3600000):0;}
-function mtmPrice(s,day){let x=DIAS[s];if(!x||!x.datas.length)return null;let a=0,b=x.datas.length-1,idx=-1;while(a<=b){let mid=(a+b)>>1;if(x.datas[mid]<=day){idx=mid;a=mid+1;}else b=mid-1;}return idx<0?null:Number(x.precos[idx]);}
+function mtmPrice(s,day){let q=mtmQuoteInfo(s,day);return q?q.price:null;}
 function mtmCheck(products){if(!Array.isArray(products)||!products.length||products.some(s=>!MTM_META[s]))return 'Selecione pelo menos um produto válido.';
  let r=products.map(s=>({name:s,start:MTM_META[s].start,end:MTM_META[s].end})).sort((a,b)=>a.start.localeCompare(b.start));
  for(let i=1;i<r.length;i++)if(r[i].start<r[i-1].end)return 'Os períodos '+r[i-1].name+' e '+r[i].name+' se sobrepõem na mesma ponta.';return '';}
@@ -572,10 +677,12 @@ mtmId('mtm-close').addEventListener('click',()=>{let date=mtmDate.value,legs=[..
 mtmId('mtm-focus').addEventListener('change',mtmDraw);mtmId('mtm-view').addEventListener('change',mtmDraw);
 // Exportação XLSX nativa/offline: pacote OOXML ZIP sem bibliotecas externas.
 function mtmQuoteInfo(prod,day){
+ const m=MTM_META[prod];if(!m)return null;
+ if(day>=m.end){const r=REALIZADO[prod];return r&&day>=r.available?{price:r.price,reference:r.reference,source:'PLD realizado SE/CO'}:null;}
  const x=DIAS[prod];if(!x||!x.datas.length)return null;
  let a=0,b=x.datas.length-1,k=-1;
  while(a<=b){let m=(a+b)>>1;if(x.datas[m]<=day){k=m;a=m+1;}else b=m-1;}
- return k<0?null:{price:Number(x.precos[k]),reference:x.datas[k]};
+ return k<0?null:{price:Number(x.precos[k]),reference:x.datas[k],source:'BBCE'};
 }
 function mtmDates(from){let days=[];for(let t=Date.parse(from+'T00:00:00Z'),end=Date.parse(HOJE+'T00:00:00Z');t<=end;t+=86400000)days.push(new Date(t).toISOString().slice(0,10));return days;}
 function mtmXlsxCol(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
@@ -606,7 +713,7 @@ function mtmExportExcel(){
  const focus=mtmId('mtm-focus').value,selected=focus==='all'?mtmOps:mtmOps.filter(o=>o.id===focus),series=selected.flatMap(op=>[...new Set(op.positions.flatMap(l=>l.products))].map(prod=>({op,prod,label:prod+' — '+op.name}))),start=selected.map(o=>o.date).sort()[0],days=mtmDates(start);
  const graphs=[['Data',...series.map(s=>'MTM '+s.label+' (MMR$)'),'Total carteira (MMR$)']];
  const selectedChart=[['Data',...(mtmId('mtm-view').value==='products'?series.map(s=>'MTM '+s.label+' (MMR$)'):['Total carteira (MMR$)'])]];
- const memo=[['Data MTM','Operação','Fechamento','Ponta','Compra/Venda','Produto','Volume MWm','Preço contratado R$/MWh','Horas','Preço BBCE R$/MWh','Data cotação BBCE','Sinal','MTM (MMR$)','Status cotação']];
+ const memo=[['Data MTM','Operação','Fechamento','Ponta','Compra/Venda','Produto','Volume MWm','Preço contratado R$/MWh','Horas','Preço de marcação R$/MWh','Data referência','Sinal','MTM (MMR$)','Status cotação','Fonte']];
  const operations=[['Operação','Data fechamento','Ponta','Compra/Venda','Produto','Volume MWm','Preço contratado R$/MWh','Horas','MTM atual (MMR$)']];
  selected.forEach(o=>o.positions.forEach((leg,index)=>leg.products.forEach(prod=>operations.push([o.name,o.date,index+1,leg.side,prod,leg.mw,leg.price,mtmHours(prod),mtmValuePosition(leg,prod,HOJE)]))));
  for(const day of days){
@@ -615,14 +722,14 @@ function mtmExportExcel(){
  for(const op of active){for(let legIndex=0;legIndex<op.positions.length;legIndex++){const leg=op.positions[legIndex];for(const prod of leg.products){
  const quote=mtmQuoteInfo(prod,day),hours=mtmHours(prod),sign=leg.side==='compra'?1:-1,mtm=quote?(quote.price-leg.price)*leg.mw*hours*sign/1000000:null;
  let rowIndex=memo.length+1;
- memo.push([day,op.name,op.date,legIndex+1,leg.side,prod,leg.mw,leg.price,hours,quote?quote.price:null,quote?quote.reference:'',sign,mtm===null?null:{formula:`(J${rowIndex}-H${rowIndex})*G${rowIndex}*I${rowIndex}*L${rowIndex}/1000000`,value:mtm},quote?(quote.reference===day?'Negociado no dia':'Última cotação anterior'):'Sem cotação anterior']);
+ memo.push([day,op.name,op.date,legIndex+1,leg.side,prod,leg.mw,leg.price,hours,quote?quote.price:null,quote?quote.reference:'',sign,mtm===null?null:{formula:`(J${rowIndex}-H${rowIndex})*G${rowIndex}*I${rowIndex}*L${rowIndex}/1000000`,value:mtm},quote?(quote.source==='BBCE'?(quote.reference===day?'Negociado no dia':'Última cotação anterior'):'Entrega integral concluída'):(day>=MTM_META[prod].end?'PLD integral indisponível':'Sem cotação anterior'),quote?quote.source:'']);
  if(mtm===null){valid=false;}else total+=mtm;
  }} }
  let vals=seriesValues,t=active.length&&valid?total:null;
  graphs.push([day,...vals,t]);selectedChart.push([day,...(mtmId('mtm-view').value==='products'?vals:[t])]);
  }
  const sheetList=[['Gráfico selecionado',selectedChart],['Séries por produto',graphs],['Memória de cálculo',memo],['Operações',operations],['Metodologia',[
- ['Fonte','BBCE; preços médios diários ponderados por MWh conforme dados do painel'],['Data de exportação',HOJE],['Escopo',focus==='all'?'Carteira consolidada':selected[0].name],['Unidade','MMR$ (milhões de reais)'],['Compra','(Preço BBCE - Preço contratado) × volume MWm × horas / 1.000.000'],['Venda','(Preço contratado - Preço BBCE) × volume MWm × horas / 1.000.000'],['Swap','Soma algébrica das pontas de compra e venda'],['Séries por produto','Cada coluna representa um produto em uma operação específica; o mesmo produto em operações distintas ocupa colunas diferentes'],['Cotação sem negociação','Última cotação registrada até a data da marcação; nunca antecipar cotação futura'],['Cotação indisponível','Célula em branco; sem negócio anterior válido'],['Observação','Horas correspondem ao período completo do produto; não há ajuste de horas remanescentes']]]];
+ ['Fonte','BBCE: preços médios diários ponderados por MWh; CCEE: PLD horário SE/CO realizado nos produtos vencidos'],['Data de exportação',HOJE],['Escopo',focus==='all'?'Carteira consolidada':selected[0].name],['Unidade','MMR$ (milhões de reais)'],['Compra','(Preço de marcação - Preço contratado) × volume MWm × horas / 1.000.000'],['Venda','(Preço contratado - Preço de marcação) × volume MWm × horas / 1.000.000'],['Swap','Soma algébrica das pontas de compra e venda'],['Séries por produto','Cada coluna representa um produto em uma operação específica; o mesmo produto em operações distintas ocupa colunas diferentes'],['Cotação sem negociação','Última cotação registrada até a data da marcação; nunca antecipar cotação futura'],['Cotação indisponível','Célula em branco; sem negócio anterior válido'],['Vencimento','A partir do primeiro dia após a entrega completa, PLD realizado médio ponderado por horas; exige cobertura integral. Sem antecipação do PLD.'],['Observação','Horas correspondem ao período completo do produto; não há ajuste de horas remanescentes durante a entrega']]]];
  const blob=mtmXlsx(sheetList),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='marcacao_mercado_'+HOJE+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);mtmId('mtm-message').textContent='Excel exportado com séries, operações e memória de cálculo.';
  }catch(e){console.error(e);mtmId('mtm-message').textContent='Erro na exportação Excel: '+e.message;}
 }
@@ -642,15 +749,17 @@ def main():
     base = carregar_historicos()
     novos = importar_novos()
     historico = consolidar(base, novos)
+    hoje = pd.Timestamp(args.data_referencia) if args.data_referencia else pd.Timestamp(datetime.now(ZoneInfo('America/Sao_Paulo')).date())
+    meta = montar_catalogo(historico, hoje)
     diario = calc_diario(historico)
+    realizado = calcular_pld_realizado(meta, hoje)
     # Somente o CSV é fonte de verdade; arquivos auxiliares são derivados.
     saida = historico[COLUNAS].copy()
     saida['DATA/HORA'] = saida['DATA/HORA'].dt.strftime('%d/%m/%Y %H:%M:%S')
     saida.to_csv(CSV, index=False, encoding='utf-8-sig', float_format='%.8g')
     diario.to_csv(DIARIO, index=False, encoding='utf-8-sig', date_format='%Y-%m-%d', float_format='%.5f')
     pd.DataFrame(PRODUTOS, columns=['PRODUTO', 'APELIDO']).to_csv(CATALOGO, index=False, encoding='utf-8-sig')
-    hoje = pd.Timestamp(args.data_referencia) if args.data_referencia else pd.Timestamp(datetime.now(ZoneInfo('America/Sao_Paulo')).date())
-    HTML.write_text(pagina_mercado(diario, hoje), encoding='utf-8')
+    HTML.write_text(pagina_mercado(diario, hoje, meta, realizado), encoding='utf-8')
     inserir_aba_index()
     print(f'Mercado: {len(historico):,} negócios, {len(PRODUTOS)} produtos, {len(diario):,} pontos diários. Última negociação {historico["DATA/HORA"].max():%d/%m/%Y}.')
     print(f'Mercado: gerado {HTML}')
