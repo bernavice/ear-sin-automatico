@@ -6490,5 +6490,244 @@
       "novo_recorde": false,
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     }
+  },
+  {
+    "data": "2026-12-22",
+    "origem": "pdf-ons",
+    "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/IPDO-22-12-2026.pdf",
+    "balanco": [
+      {
+        "fonte": "Hidro Nacional",
+        "programado": 47146,
+        "verificado": 48638
+      },
+      {
+        "fonte": "Itaipu Binacional",
+        "programado": 6416,
+        "verificado": 6754
+      },
+      {
+        "fonte": "Termo Nuclear",
+        "programado": 1990,
+        "verificado": 1992
+      },
+      {
+        "fonte": "Termo Convencional",
+        "programado": 9540,
+        "verificado": 9095
+      },
+      {
+        "fonte": "Eólica",
+        "programado": 14925,
+        "verificado": 16205
+      },
+      {
+        "fonte": "Solar",
+        "programado": 19712,
+        "verificado": 17666
+      },
+      {
+        "fonte": "Total SIN",
+        "programado": 99729,
+        "verificado": 100350
+      },
+      {
+        "fonte": "Intercâmbio Internacional",
+        "programado": 782,
+        "verificado": 707
+      },
+      {
+        "fonte": "Carga",
+        "programado": 98947,
+        "verificado": 99643
+      }
+    ],
+    "reservatorios": [
+      {
+        "subsistema": "SIN",
+        "ear": 61.8
+      },
+      {
+        "subsistema": "SUL",
+        "ear": 86.6
+      },
+      {
+        "subsistema": "SE/CO",
+        "ear": 61.6
+      },
+      {
+        "subsistema": "N",
+        "ear": 42.7
+      },
+      {
+        "subsistema": "NE",
+        "ear": 58.7
+      }
+    ],
+    "destaques": [],
+    "restricoes": [],
+    "ocorrencias": [],
+    "status_destaques": "Não foi possível recuperar destaques completos; consulte a seção 4 do PDF.",
+    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
+    "diagnostico_texto": {
+      "secao4_encontrada": true,
+      "paginas": [
+        3,
+        4,
+        5
+      ],
+      "subsecoes_detectadas": [],
+      "destaques_extraidos": 0,
+      "restricoes_extraidas": 0,
+      "outras_ocorrencias_extraidas": 0
+    },
+    "capacidade_55": {
+      "total": {
+        "usina": "Total",
+        "instalada_mw": 27409.0,
+        "disponivel_mw": 24555.0,
+        "diferenca_mw": 2854.0
+      },
+      "grupos": [
+        {
+          "motivo": "Por Manutenção",
+          "instalada_mw": 1131.0,
+          "disponivel_mw": 905.0,
+          "diferenca_mw": 226.0
+        },
+        {
+          "motivo": "Por Restrição Operativa",
+          "instalada_mw": 3435.0,
+          "disponivel_mw": 2007.0,
+          "diferenca_mw": 1428.0
+        },
+        {
+          "motivo": "Por Restrição Operativa e Manutenção",
+          "instalada_mw": 2163.0,
+          "disponivel_mw": 1170.0,
+          "diferenca_mw": 993.0
+        },
+        {
+          "motivo": "Demais Restrições Agregadas",
+          "instalada_mw": 20680.0,
+          "disponivel_mw": 20473.0,
+          "diferenca_mw": 207.0
+        }
+      ],
+      "top3": [
+        {
+          "usina": "GNA II",
+          "instalada_mw": 1673.0,
+          "disponivel_mw": 1080.0,
+          "diferenca_mw": 593.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Do Atlântico",
+          "instalada_mw": 490.0,
+          "disponivel_mw": 90.0,
+          "diferenca_mw": 400.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Vale do Açú",
+          "instalada_mw": 323.0,
+          "disponivel_mw": 110.0,
+          "diferenca_mw": 213.0,
+          "motivo": "Restrição operativa"
+        }
+      ],
+      "status": "extraído da seção 5.5"
+    },
+    "termicas_6": {
+      "destaques": [],
+      "top3": [
+        {
+          "usina": "Marlim Azul",
+          "programado_mwmed": 561.0,
+          "verificado_mwmed": 390.0,
+          "diferenca_mwmed": -171.0,
+          "motivo": "Rendimento",
+          "justificativa": "Variação diária (verificado − programado): -171 MWmed. Motivo informado pelo ONS: Rendimento."
+        },
+        {
+          "usina": "Manaus I",
+          "programado_mwmed": 115.0,
+          "verificado_mwmed": 67.0,
+          "diferenca_mwmed": -48.0,
+          "motivo": "Teste",
+          "justificativa": "Variação diária (verificado − programado): -48 MWmed. Motivo informado pelo ONS: Teste."
+        },
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 493.0,
+          "verificado_mwmed": 520.0,
+          "diferenca_mwmed": 27.0,
+          "motivo": "Controle de fluxo",
+          "justificativa": "Variação diária (verificado − programado): +27 MWmed. Motivo informado pelo ONS: Controle de fluxo."
+        }
+      ],
+      "tabela_diferencas": [
+        {
+          "usina": "Candiota III",
+          "programado_mwmed": 325.0,
+          "verificado_mwmed": 331.0,
+          "diferenca_mwmed": 6.0,
+          "motivo": "Comprovação de disponibilidade",
+          "justificativa": "Variação diária (verificado − programado): +6 MWmed. Motivo informado pelo ONS: Comprovação de disponibilidade."
+        },
+        {
+          "usina": "Manaus I",
+          "programado_mwmed": 115.0,
+          "verificado_mwmed": 67.0,
+          "diferenca_mwmed": -48.0,
+          "motivo": "Teste",
+          "justificativa": "Variação diária (verificado − programado): -48 MWmed. Motivo informado pelo ONS: Teste."
+        },
+        {
+          "usina": "Marlim Azul",
+          "programado_mwmed": 561.0,
+          "verificado_mwmed": 390.0,
+          "diferenca_mwmed": -171.0,
+          "motivo": "Rendimento",
+          "justificativa": "Variação diária (verificado − programado): -171 MWmed. Motivo informado pelo ONS: Rendimento."
+        },
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 493.0,
+          "verificado_mwmed": 520.0,
+          "diferenca_mwmed": 27.0,
+          "motivo": "Controle de fluxo",
+          "justificativa": "Variação diária (verificado − programado): +27 MWmed. Motivo informado pelo ONS: Controle de fluxo."
+        },
+        {
+          "usina": "Prosperidade III",
+          "programado_mwmed": 7.0,
+          "verificado_mwmed": 2.0,
+          "diferenca_mwmed": -5.0,
+          "motivo": "geradora",
+          "justificativa": "Variação diária (verificado − programado): -5 MWmed. Motivo informado pelo ONS: geradora."
+        }
+      ],
+      "status": "5 diferenças da tabela 6.1 validadas; top3 por desvio absoluto em MWmed.",
+      "paginas": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    "demanda_7": {
+      "verificada_mw": null,
+      "recorde_mw": null,
+      "novo_recorde": null,
+      "status": "seção 7 não localizada"
+    }
   }
 ]
