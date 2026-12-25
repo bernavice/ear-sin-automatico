@@ -1,0 +1,172 @@
+"""Barreira de integridade entre a base PLD, o artefato e o GitHub Pages."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from collections import Counter
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import urlencode, urljoin
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+COLS = ["data", "hora", "submercado", "pld"]
+SUBS = {"N", "NE", "SE/CO", "SUL"}
+EXPECTED = {(h, s) for h in range(24) for s in SUBS}
+STATUS = "status-publicacao.json"
+
+
+def ler_csv(path):
+    rows = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f, delimiter=";")
+        if reader.fieldnames != COLS:
+            raise ValueError(f"{path}: cabeçalho inválido")
+        for n, row in enumerate(reader, 2):
+            try:
+                d = date.fromisoformat(row["data"])
+                if d.isoformat() != row["data"] or not re.fullmatch(r"0|[1-9]|1[0-9]|2[0-3]", row["hora"]):
+                    raise ValueError("data ou hora inválida")
+                h, s = int(row["hora"]), row["submercado"]
+                raw = row["pld"]
+                if not re.fullmatch(r"[0-9]+(?:,[0-9]+)?", raw):
+                    raise ValueError("preço inválido")
+                value = Decimal(raw.replace(",", "."))
+                if s not in SUBS or not value.is_finite() or None in row:
+                    raise ValueError("submercado, preço ou coluna inválida")
+                k = (d, h, s)
+                if k in rows:
+                    raise ValueError(f"chave duplicada {k}")
+                rows[k] = value
+            except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
+                raise ValueError(f"{path}:{n}: {exc}") from exc
+    if not rows:
+        raise ValueError(f"{path}: CSV vazio")
+    dias = Counter(k[0] for k in rows)
+    incompletos = [str(d) for d, n in sorted(dias.items()) if n != len(EXPECTED)]
+    if incompletos:
+        raise ValueError(f"{path}: dias sem 96 combinações únicas: {', '.join(incompletos[:12])}")
+    return rows
+
+
+def validar_base(root):
+    data_dir = root / "dados"
+    base = ler_csv(data_dir / "pld_historico_long.csv")
+    dias = {k[0] for k in base}
+    primeiro, ultimo = min(dias), max(dias)
+    inicio = date(2020, 1, 1)
+    if primeiro > inicio or any(inicio + timedelta(days=i) not in dias
+                                 for i in range((ultimo - inicio).days + 1)):
+        raise ValueError("Base consolidada apresenta lacunas desde 2020-01-01")
+    limite = datetime.now(ZoneInfo("America/Sao_Paulo")).date() + timedelta(days=1)
+    if ultimo > limite:
+        raise ValueError(f"Base contém dia além de D+1: {ultimo}")
+    num_arquivos = 0
+    for path in sorted((data_dir / "pld_agente").glob("*.csv")):
+        num_arquivos += 1
+        fonte = ler_csv(path)
+        # Detecta arquivos fora da base e divergências, inclusive dias já completos.
+        # Nunca sobrescreve preços: interrompe a publicação para diagnóstico.
+        for k, value in fonte.items():
+            if k[0] > limite:
+                raise ValueError(f"{path}: dia além de D+1: {k[0]}")
+            if k not in base:
+                raise ValueError(f"{path}: PLD do agente não incorporado: {k}")
+            if base[k] != value:
+                raise ValueError(f"{path}: divergência em {k}: base={base[k]}, agente={value}")
+    print(f"PLD validado: {len(base)} registros, {len(dias)} dias, {num_arquivos} CSVs do agente; último dia {ultimo}")
+    return ultimo
+
+
+def validar_html(path, ultimo):
+    html = path.read_text(encoding="utf-8")
+    datas = re.findall(r"Dados disponíveis até:\s*(\d{2}/\d{2}/\d{4})", html)
+    esperado = ultimo.strftime("%d/%m/%Y")
+    if not datas or any(d != esperado for d in datas):
+        raise ValueError(f"Página PLD não corresponde à base ({esperado}): {datas}")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def preparar(root, site):
+    ultimo = validar_base(root)
+    digest = validar_html(site / "pld.html", ultimo)
+    commit_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    publication_id = f"{os.environ['GITHUB_RUN_ID']}.{os.environ['GITHUB_RUN_ATTEMPT']}"
+    status = {"publication_id": publication_id, "commit_sha": commit_sha,
+              "pld_ultima_data": ultimo.isoformat(), "pld_html_sha256": digest,
+              "gerado_em_utc": datetime.now(ZoneInfo("UTC")).isoformat()}
+    (site / STATUS).write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+        for key, value in status.items():
+            if key != "gerado_em_utc":
+                f.write(f"{key}={value}\n")
+    print("Artefato validado e identificado:", status)
+
+
+def obter(url, token):
+    query = urlencode({"ver": token, "ts": time.time_ns()})
+    req = Request(url + ("&" if "?" in url else "?") + query,
+                  headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity",
+                           "User-Agent": "Painel-Energia-Verificacao-Pages/1.0"})
+    with urlopen(req, timeout=25) as response:
+        return response.read()
+
+
+def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, commit_sha):
+    if not publication_id or not re.fullmatch(r"\d+\.\d+", publication_id):
+        raise ValueError("Identificador de publicação ausente ou inválido")
+    if not re.fullmatch(r"[a-f0-9]{64}", pld_html_sha256) or not re.fullmatch(r"[a-f0-9]{40}", commit_sha):
+        raise ValueError("Hashes esperados ausentes/inválidos")
+    date.fromisoformat(pld_ultima_data)
+    url = url.rstrip("/") + "/"
+    esperado = {"publication_id": publication_id, "pld_ultima_data": pld_ultima_data,
+                "pld_html_sha256": pld_html_sha256, "commit_sha": commit_sha}
+    erro = None
+    for i in range(8):
+        try:
+            status = json.loads(obter(urljoin(url, STATUS), publication_id))
+            if any(status.get(k) != v for k, v in esperado.items()):
+                raise ValueError(f"Marcador público ainda diferente do artefato: {status}")
+            digest = hashlib.sha256(obter(urljoin(url, "pld.html"), publication_id)).hexdigest()
+            if digest != pld_html_sha256:
+                raise ValueError("HTML público não corresponde ao artefato validado")
+            print(f"Publicação efetivamente confirmada: {publication_id}; PLD até {pld_ultima_data}; commit {commit_sha}")
+            return
+        except (OSError, ValueError, TypeError) as exc:
+            erro = exc
+            print(f"Tentativa de verificação pública {i + 1}/8: {exc}", flush=True)
+            if i < 7:
+                time.sleep(15)
+    raise RuntimeError(f"Publicação pública não confirmada: {erro}")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("mode", choices=["base", "prepare", "public"])
+    p.add_argument("--root", type=Path, default=Path("."))
+    p.add_argument("--site", type=Path, default=Path("site"))
+    p.add_argument("--url")
+    args = p.parse_args()
+    if args.mode == "base":
+        ultimo = validar_base(args.root)
+        validar_html(args.root / "graficos" / "pld.html", ultimo)
+    elif args.mode == "prepare":
+        preparar(args.root, args.site)
+    else:
+        verificar_publico(args.url, os.environ["EXPECTED_PUBLICATION_ID"],
+                         os.environ["EXPECTED_PLD_DATE"], os.environ["EXPECTED_PLD_HASH"],
+                         os.environ["EXPECTED_COMMIT_SHA"])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"::error title=Publicação não validada::{exc}", file=sys.stderr)
+        sys.exit(1)

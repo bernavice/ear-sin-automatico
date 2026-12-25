@@ -1,0 +1,84 @@
+name: Recuperar publicacao do painel
+
+on:
+  workflow_run:
+    workflows: ["Atualizar painel EAR, ENA, PLD, Mercado, Operacao SIN e Newave"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    # Verificação independente, inclusive se o evento de conclusão de uma repetição não chegar.
+    - cron: '37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: recuperacao-publicacao-painel
+  cancel-in-progress: false
+
+jobs:
+  recuperar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir fila e recuperar somente a ultima atualizacao necessaria
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner, repo = context.repo.repo;
+            const workflow_id = "atualizar-ear.yml";
+            const args = {owner, repo, workflow_id, branch: "main", per_page: 50};
+            const listar = async () => (await github.rest.actions.listWorkflowRuns(args)).data.workflow_runs;
+            const runs = await listar();
+            const ativos = runs.filter(r => r.status !== "completed");
+            if (ativos.length) {
+              core.notice("Já existe atualização ativa/na fila; não iniciar outra.");
+              return;
+            }
+            const latest = runs.sort((a,b) => b.run_number-a.run_number)[0];
+
+            // CSV do agente ou arquivo manual novo sem execução correspondente.
+            // A comparação é por ancestralidade, não por hora ou mensagem de commit.
+            let entradaPendente = !latest;
+            for (const path of ["dados/pld_agente", "dados/preco_horario.csv"]) {
+              const {data: commits} = await github.rest.repos.listCommits({owner, repo, sha:"main", path, per_page:1});
+              if (!commits.length || !latest) continue;
+              const {data: comp} = await github.rest.repos.compareCommitsWithBasehead({
+                owner, repo, basehead: commits[0].sha + "..." + latest.head_sha
+              });
+              if (!["identical", "ahead"].includes(comp.status)) {
+                entradaPendente = true;
+                core.notice("Entrada ainda não abrangida pela execução mais recente: " + path + " " + commits[0].sha);
+              }
+            }
+            const fresh = await listar();
+            if (fresh.some(r => r.status !== "completed") ||
+                fresh.sort((a,b) => b.run_number-a.run_number)[0]?.id !== latest?.id ||
+                fresh[0]?.run_attempt !== latest?.run_attempt) {
+              core.notice("Estado da fila mudou; próxima verificação assumirá.");
+              return;
+            }
+            if (entradaPendente) {
+              await github.request("POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches",
+                                   {owner, repo, workflow_id, ref:"main"});
+              core.notice("Nova execução solicitada para incluir entrada pendente.");
+              return;
+            }
+            if (latest.conclusion === "success") {
+              core.notice("Última execução e publicação confirmadas pelo workflow: " + latest.html_url);
+              return;
+            }
+            if (!["failure","timed_out","startup_failure"].includes(latest.conclusion)) {
+              core.setFailed("Execução exige inspeção (não sobrepor cancelamentos/aprovações): " + latest.html_url + " " + latest.conclusion);
+              return;
+            }
+            if (latest.run_attempt >= 3) {
+              core.setFailed("Limite de 3 tentativas atingido. Diagnóstico necessário: " + latest.html_url);
+              return;
+            }
+            const endpoint = latest.conclusion === "failure" ? "rerun-failed-jobs" : "rerun";
+            await github.request("POST /repos/{owner}/{repo}/actions/runs/{run_id}/" + endpoint,
+                                 {owner, repo, run_id:latest.id});
+            core.notice("Recuperação solicitada, tentativa " + (latest.run_attempt + 1) + ": " + latest.html_url);

@@ -33,6 +33,7 @@ on:
       - 'dados/Produtos Novo.xlsx'
       - 'dados/Produto Novo.xlsx'
       - 'requirements-ear.txt'
+      - 'validar_publicacao.py'
   schedule:
     - cron: '15 20 * * *'
       timezone: 'America/Sao_Paulo'
@@ -50,6 +51,12 @@ concurrency:
 jobs:
   atualizar-dados:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      publication_id: ${{ steps.status_publicacao.outputs.publication_id }}
+      commit_sha: ${{ steps.status_publicacao.outputs.commit_sha }}
+      pld_ultima_data: ${{ steps.status_publicacao.outputs.pld_ultima_data }}
+      pld_html_sha256: ${{ steps.status_publicacao.outputs.pld_html_sha256 }}
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
@@ -73,7 +80,8 @@ jobs:
       - name: Atualizar EAR
         run: python atualizar_ear.py
 
-      - name: Diagnosticar acesso à CCEE
+      - name: Diagnosticar acesso à CCEE (informativo)
+        continue-on-error: true
         run: |
           echo "=== DATA E HORA UTC ==="
           date -u
@@ -88,7 +96,8 @@ jobs:
             "https://dadosabertos.ccee.org.br/datastore/dump/3f279d6b-1069-42f7-9b0a-217b084729c4?bom=True"
 
       
-      - name: Diagnóstico real da API CCEE
+      - name: Diagnóstico real da API CCEE (informativo)
+        continue-on-error: true
         run: python atualizar_pld.py --diagnosticar-ccee
 
         
@@ -152,6 +161,8 @@ jobs:
           assert Path('dados/historico_precos_bbce.csv').exists()
           print('Painel EAR + ENA + PLD gerado. PLD ate', pld['data'].max())
           PYVALID
+      - name: Garantir incorporacao de todos os CSVs do agente e coerencia do PLD
+        run: python validar_publicacao.py base
       - name: Registrar dados e graficos
         run: |
           git config user.name "github-actions[bot]"
@@ -183,6 +194,8 @@ jobs:
                 git rebase --abort || true
                 exit 1
               fi
+              # Se chegou um CSV durante a execução, não publique gráficos que o omitam.
+              python validar_publicacao.py base
               if git push origin HEAD:main; then
                 publicado=true
                 break
@@ -224,6 +237,9 @@ jobs:
         run: python web_ui/test_navegacao.py
       - name: Validar catálogo, PLD realizado e MTM Mercado
         run: python web_ui/test_mercado.py
+      - name: Gerar marcador verificavel da publicacao
+        id: status_publicacao
+        run: python validar_publicacao.py prepare --site site
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Enviar site
@@ -234,10 +250,26 @@ jobs:
   publicar:
     needs: atualizar-dados
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Baixar verificador da versao gerada
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.atualizar-dados.outputs.commit_sha }}
+          sparse-checkout: validar_publicacao.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Publicar painel
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Confirmar que o painel publico corresponde ao artefato
+        env:
+          EXPECTED_PUBLICATION_ID: ${{ needs.atualizar-dados.outputs.publication_id }}
+          EXPECTED_PLD_DATE: ${{ needs.atualizar-dados.outputs.pld_ultima_data }}
+          EXPECTED_PLD_HASH: ${{ needs.atualizar-dados.outputs.pld_html_sha256 }}
+          EXPECTED_COMMIT_SHA: ${{ needs.atualizar-dados.outputs.commit_sha }}
+          PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 validar_publicacao.py public --url "$PUBLIC_URL"
