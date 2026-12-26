@@ -7138,5 +7138,241 @@
       "novo_recorde": false,
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     }
+  },
+  {
+    "data": "2026-12-25",
+    "origem": "pdf-ons",
+    "url": "https://www.ons.org.br/AcervoDigitalDocumentosEPublicacoes/IPDO-25-12-2026.pdf",
+    "balanco": [
+      {
+        "fonte": "Hidro Nacional",
+        "programado": 41689,
+        "verificado": 40068
+      },
+      {
+        "fonte": "Itaipu Binacional",
+        "programado": 5518,
+        "verificado": 5677
+      },
+      {
+        "fonte": "Termo Nuclear",
+        "programado": 1990,
+        "verificado": 1986
+      },
+      {
+        "fonte": "Termo Convencional",
+        "programado": 8042,
+        "verificado": 8105
+      },
+      {
+        "fonte": "Eólica",
+        "programado": 13244,
+        "verificado": 12569
+      },
+      {
+        "fonte": "Solar",
+        "programado": 17191,
+        "verificado": 17405
+      },
+      {
+        "fonte": "Total SIN",
+        "programado": 87674,
+        "verificado": 85810
+      },
+      {
+        "fonte": "Carga",
+        "programado": 87674,
+        "verificado": 85810
+      }
+    ],
+    "reservatorios": [
+      {
+        "subsistema": "SIN",
+        "ear": 61.5
+      },
+      {
+        "subsistema": "SUL",
+        "ear": 86.7
+      },
+      {
+        "subsistema": "SE/CO",
+        "ear": 61.3
+      },
+      {
+        "subsistema": "N",
+        "ear": 41.8
+      },
+      {
+        "subsistema": "NE",
+        "ear": 58.5
+      }
+    ],
+    "destaques": [],
+    "restricoes": [],
+    "ocorrencias": [],
+    "status_destaques": "Não foi possível recuperar destaques completos; consulte a seção 4 do PDF.",
+    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
+    "diagnostico_texto": {
+      "secao4_encontrada": true,
+      "paginas": [
+        3,
+        4
+      ],
+      "subsecoes_detectadas": [],
+      "destaques_extraidos": 0,
+      "restricoes_extraidas": 0,
+      "outras_ocorrencias_extraidas": 0
+    },
+    "capacidade_55": {
+      "total": {
+        "usina": "Total",
+        "instalada_mw": 27412.0,
+        "disponivel_mw": 24523.0,
+        "diferenca_mw": 2889.0
+      },
+      "grupos": [
+        {
+          "motivo": "Por Manutenção",
+          "instalada_mw": 1121.0,
+          "disponivel_mw": 899.0,
+          "diferenca_mw": 222.0
+        },
+        {
+          "motivo": "Por Restrição Operativa",
+          "instalada_mw": 3435.0,
+          "disponivel_mw": 2007.0,
+          "diferenca_mw": 1428.0
+        },
+        {
+          "motivo": "Por Restrição Operativa e Manutenção",
+          "instalada_mw": 2173.0,
+          "disponivel_mw": 1171.0,
+          "diferenca_mw": 1002.0
+        },
+        {
+          "motivo": "Demais Restrições Agregadas",
+          "instalada_mw": 20683.0,
+          "disponivel_mw": 20446.0,
+          "diferenca_mw": 237.0
+        }
+      ],
+      "top3": [
+        {
+          "usina": "GNA II",
+          "instalada_mw": 1673.0,
+          "disponivel_mw": 1080.0,
+          "diferenca_mw": 593.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Do Atlântico",
+          "instalada_mw": 490.0,
+          "disponivel_mw": 85.0,
+          "diferenca_mw": 405.0,
+          "motivo": "Restrição operativa e manutenção"
+        },
+        {
+          "usina": "Vale do Açú",
+          "instalada_mw": 323.0,
+          "disponivel_mw": 110.0,
+          "diferenca_mw": 213.0,
+          "motivo": "Restrição operativa"
+        }
+      ],
+      "status": "extraído da seção 5.5"
+    },
+    "termicas_6": {
+      "destaques": [],
+      "top3": [
+        {
+          "usina": "Termomacaé",
+          "programado_mwmed": 0.0,
+          "verificado_mwmed": 236.0,
+          "diferenca_mwmed": 236.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): +236 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Nova Piratininga",
+          "programado_mwmed": 0.0,
+          "verificado_mwmed": 85.0,
+          "diferenca_mwmed": 85.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): +85 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 480.0,
+          "verificado_mwmed": 404.0,
+          "diferenca_mwmed": -76.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -76 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        }
+      ],
+      "tabela_diferencas": [
+        {
+          "usina": "Juiz de Fora",
+          "programado_mwmed": 0.0,
+          "verificado_mwmed": 26.0,
+          "diferenca_mwmed": 26.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): +26 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Mauá 3",
+          "programado_mwmed": 480.0,
+          "verificado_mwmed": 404.0,
+          "diferenca_mwmed": -76.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): -76 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Nova Piratininga",
+          "programado_mwmed": 0.0,
+          "verificado_mwmed": 85.0,
+          "diferenca_mwmed": 85.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): +85 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Termomacaé",
+          "programado_mwmed": 0.0,
+          "verificado_mwmed": 236.0,
+          "diferenca_mwmed": 236.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): +236 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        },
+        {
+          "usina": "Termorio",
+          "programado_mwmed": 683.0,
+          "verificado_mwmed": 695.0,
+          "diferenca_mwmed": 12.0,
+          "motivo": "Rendimento",
+          "justificativa": "Variação diária (verificado − programado): +12 MWmed. Motivo informado pelo ONS: Rendimento."
+        },
+        {
+          "usina": "Três Lagoas",
+          "programado_mwmed": 0.0,
+          "verificado_mwmed": 53.0,
+          "diferenca_mwmed": 53.0,
+          "motivo": "Rampa de geração",
+          "justificativa": "Variação diária (verificado − programado): +53 MWmed. Motivo informado pelo ONS: Rampa de geração."
+        }
+      ],
+      "status": "6 diferenças da tabela 6.1 validadas; top3 por desvio absoluto em MWmed.",
+      "paginas": [
+        12,
+        13,
+        14
+      ]
+    },
+    "demanda_7": {
+      "verificada_mw": 96853,
+      "hora": "21:54",
+      "recorde_mw": 112186,
+      "recorde_data": "14/12/2026",
+      "novo_recorde": false,
+      "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
+    }
   }
 ]
