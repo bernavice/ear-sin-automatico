@@ -146,9 +146,42 @@ def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, com
     raise RuntimeError(f"Publicação pública não confirmada: {erro}")
 
 
+
+def data_exigida(agora):
+    """Antes das 20h: D. A partir das 20h de Brasília: D+1."""
+    local = agora.astimezone(ZoneInfo("America/Sao_Paulo"))
+    return local.date() + timedelta(days=int(local.hour >= 20))
+
+
+def auditar_prazo(root, url, agora=None):
+    agora = agora or datetime.now(ZoneInfo("America/Sao_Paulo"))
+    exigida = data_exigida(agora)
+    ultimo = validar_base(root)
+    url = url.rstrip("/") + "/"
+    status = json.loads(obter(urljoin(url, STATUS), "prazo"))
+    publicado = date.fromisoformat(status["pld_ultima_data"])
+    if not re.fullmatch(r"\d+\.\d+", status["publication_id"]):
+        raise ValueError("Identificador da publicação inválido")
+    if not re.fullmatch(r"[a-f0-9]{40}", status["commit_sha"]):
+        raise ValueError("Commit público inválido")
+    html = obter(urljoin(url, "pld.html"), status["publication_id"])
+    if hashlib.sha256(html).hexdigest() != status["pld_html_sha256"]:
+        raise ValueError("Hash público não corresponde ao marcador de publicação")
+    datas = re.findall(r"Dados disponíveis até:\s*(\d{2}/\d{2}/\d{4})", html.decode("utf-8"))
+    if not datas or any(d != publicado.strftime("%d/%m/%Y") for d in datas):
+        raise ValueError(f"Data do HTML público difere do marcador: {datas}")
+    if publicado != ultimo:
+        raise ValueError(f"PENDENTE: base GitHub até {ultimo}, painel público até {publicado}")
+    if ultimo < exigida:
+        raise ValueError(f"PRAZO PENDENTE: exigido PLD de {exigida}; base e painel até {ultimo}. "
+                         "Verificar publicação oficial CCEE e ingestão.")
+    print(f"PRAZO VALIDADO: exigido {exigida}; base e painel até {ultimo}; "
+          f"publicação {status['publication_id']}; verificação {agora.isoformat()}")
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["base", "prepare", "public"])
+    p.add_argument("mode", choices=["base", "prepare", "public", "prazo"])
     p.add_argument("--root", type=Path, default=Path("."))
     p.add_argument("--site", type=Path, default=Path("site"))
     p.add_argument("--url")
@@ -158,6 +191,8 @@ def main():
         validar_html(args.root / "graficos" / "pld.html", ultimo)
     elif args.mode == "prepare":
         preparar(args.root, args.site)
+    elif args.mode == "prazo":
+        auditar_prazo(args.root, args.url)
     else:
         verificar_publico(args.url, os.environ["EXPECTED_PUBLICATION_ID"],
                          os.environ["EXPECTED_PLD_DATE"], os.environ["EXPECTED_PLD_HASH"],
@@ -167,6 +202,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, RuntimeError) as exc:
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
         print(f"::error title=Publicação não validada::{exc}", file=sys.stderr)
         sys.exit(1)

@@ -8,6 +8,8 @@ on:
   schedule:
     # Verificação independente, inclusive se o evento de conclusão de uma repetição não chegar.
     - cron: '37 * * * *'
+    # Checagem adicional imediatamente após o prazo das 20h (Brasília, UTC-3).
+    - cron: '5 23 * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +23,10 @@ concurrency:
 jobs:
   recuperar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Conferir fila e recuperar somente a ultima atualizacao necessaria
+        id: fila
         uses: actions/github-script@v7
         with:
           script: |
@@ -67,7 +70,9 @@ jobs:
               return;
             }
             if (latest.conclusion === "success") {
-              core.notice("Última execução e publicação confirmadas pelo workflow: " + latest.html_url);
+              core.notice("Última execução concluída: " + latest.html_url + ". Conferir agora o prazo e o painel público.");
+              core.setOutput("auditar", "true");
+              core.setOutput("ultimo_run", String(latest.id));
               return;
             }
             if (!["failure","timed_out","startup_failure"].includes(latest.conclusion)) {
@@ -82,3 +87,39 @@ jobs:
             await github.request("POST /repos/{owner}/{repo}/actions/runs/{run_id}/" + endpoint,
                                  {owner, repo, run_id:latest.id});
             core.notice("Recuperação solicitada, tentativa " + (latest.run_attempt + 1) + ": " + latest.html_url);
+      - name: Baixar base e validador atuais
+        if: steps.fila.outputs.auditar == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validar prazo de PLD e painel publico
+        id: prazo
+        if: steps.fila.outputs.auditar == 'true'
+        continue-on-error: true
+        run: python3 validar_publicacao.py prazo --url https://bernavice.github.io/ear-sin-automatico/
+      - name: Solicitar nova coleta se prazo estiver pendente
+        if: steps.prazo.outcome == 'failure' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/github-script@v7
+        env:
+          RUN_ANTERIOR: ${{ steps.fila.outputs.ultimo_run }}
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const workflow_id = "atualizar-ear.yml";
+            const {data} = await github.rest.actions.listWorkflowRuns({owner, repo, workflow_id, branch:"main", per_page:50});
+            const runs = data.workflow_runs.sort((a,b)=>b.run_number-a.run_number);
+            if (runs.some(r=>r.status !== "completed") || String(runs[0]?.id) !== process.env.RUN_ANTERIOR) {
+              core.notice("Outra atualização já foi iniciada; aguardar a verificação seguinte.");
+              return;
+            }
+            // A coleta é renovada apenas nas verificações de horário/manuais.
+            // Em workflow_run apenas sinalizamos atraso: evita ciclo infinito.
+            await github.request("POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches",
+                                 {owner, repo, workflow_id, ref:"main"});
+            core.notice("Nova coleta solicitada pelo controle de prazo.");
+      - name: Sinalizar pendencia de prazo ou publicacao
+        if: always() && steps.prazo.outcome == 'failure'
+        run: |
+          echo "::error::PLD ainda não atende ao prazo ou a publicação não pôde ser validada. A próxima checagem programada retomará a recuperação."
+          exit 1
