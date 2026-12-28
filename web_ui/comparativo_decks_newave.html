@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparativo Decks Newave · Acompanhamento de mercado</title>
+<style>
+:root{--verde:#007e80;--texto:#263b4d;--borda:#dbe6eb;--fundo:#f5f9fa;--atual:#007e80;--anterior:#536caa;--positivo:#188b52;--negativo:#c34443}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--texto);font-family:'Century Gothic',CenturyGothic,Arial,sans-serif}
+main{max-width:1520px;margin:auto;padding:4px 10px 22px}
+.deck-section{margin:0 0 18px;border:1px solid var(--borda);border-radius:14px;overflow:hidden}
+.deck-bar{padding:12px 15px;background:var(--verde);color:white;font-size:17px;font-weight:700;text-align:center}
+.deck-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 19px;padding:13px 16px 3px;font-size:13px}
+.deck-summary b{color:var(--verde)}
+.deck-note{font-size:12px;color:#607180;line-height:1.6;margin:6px 16px 12px}
+.annual-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:10px 13px 15px}
+.annual-card{background:#f9fbfc;border:1px solid var(--borda);border-radius:10px;min-width:0;padding:12px;break-inside:avoid}
+.annual-card h3{margin:0 0 8px;color:var(--verde);font-size:20px}
+.annual-card table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.annual-card th,.annual-card td{padding:6px 3px;text-align:right;white-space:nowrap}
+.annual-card th:first-child,.annual-card td:first-child{text-align:left}
+.annual-card th{font-size:11px;color:#607180;border-bottom:1px solid var(--borda)}
+.annual-card td{border-bottom:1px solid #e4ebf0}
+.annual-card tr:last-child td{border-bottom:0}
+.annual-card tbody tr:first-child{font-weight:700;color:var(--verde);background:#edf7f7}
+.annual-card .coverage{font-size:11px;color:#607180;margin-top:7px}
+.delta-pos{color:var(--positivo);font-weight:700}.delta-neg{color:var(--negativo);font-weight:700}
+.deck-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 13px 14px}
+.deck-figure{margin:0;border:1px solid var(--borda);border-radius:10px;overflow:hidden;min-width:0}
+.deck-figure.full{grid-column:1/-1}
+.deck-figure h3{font-size:14px;margin:12px 10px 0;color:#34536a;text-align:center}
+.deck-plot{width:100%;height:365px;min-width:0}
+.deck-figure.full .deck-plot{height:445px}
+.deck-legend{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;padding:5px 12px 10px;font-size:12px}
+.deck-legend span{display:inline-flex;align-items:center;gap:5px}
+.deck-legend i{display:inline-block;width:12px;height:10px;border-radius:2px;background:var(--positivo)}
+.deck-legend .negative{background:var(--negativo)}
+@media(max-width:1100px){.annual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.annual-grid,.deck-grid{grid-template-columns:minmax(0,1fr);padding:8px}.annual-card{padding:8px}.annual-card table{font-size:11px}.annual-card th,.annual-card td{padding:6px 2px}.deck-plot,.deck-figure.full .deck-plot{height:365px}.deck-summary{padding:10px 11px 0}.deck-note{margin:6px 11px 10px}}
+@media(max-width:350px){.annual-card table{font-size:10px}.annual-card th{font-size:10px}}
+</style>
+<script>__PLOTLY__</script>
+</head>
+<body>
+<main id="deck-main" aria-label="Comparativo Decks Newave"></main>
+<script id="deck-data" type="application/json">__DECK_DADOS__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('deck-data').textContent);
+const main=document.getElementById('deck-main');
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const titulos={mercado:'Mercado de energia total — SISTEMA',ande:'Consumo do Paraguai — C_ADIC',mmgd:'Geração de MMGD — C_ADIC'};
+const nomes={'SE/CO':'Sudeste/Centro-Oeste','ANDE':'Paraguai · ANDE'};
+const corAtual='#007e80',corAnterior='#536caa',positivo='#188b52',negativo='#c34443';
+const fmt=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const sinal=v=>v==null?'—':(v>0?'+':'')+fmt(v);
+const ref=m=>MESES[Number(m.slice(5))-1]+'/'+m.slice(0,4);
+const label=m=>MESES[Number(m.slice(5))-1]+'/'+m.slice(2,4);
+function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
+function cell(row,tag,text,cls){row.append(el(tag,cls,text))}
+function cards(grupo,section){
+ if(!grupo.anual.length)return;
+ const grade=el('div','annual-grid');grade.setAttribute('aria-label','Valores absolutos anuais');
+ for(const ano of grupo.anual){
+  const card=el('article','annual-card');card.dataset.ano=ano.ano;card.append(el('h3',null,String(ano.ano)));
+  const table=el('table');const head=el('thead'),h=el('tr');
+  ['Subsistema',ref(grupo.atual.referencia),ref(grupo.anterior.referencia),'Δ MWm'].forEach(v=>cell(h,'th',v));
+  head.append(h);const b=el('tbody');
+  for(const linha of ano.linhas){const tr=el('tr');tr.dataset.sub=linha.nome;cell(tr,'td',linha.nome);cell(tr,'td',fmt(linha.atual));cell(tr,'td',fmt(linha.anterior));cell(tr,'td',sinal(linha.delta),linha.delta>0?'delta-pos':linha.delta<0?'delta-neg':null);b.append(tr)}
+  table.append(head,b);card.append(table,el('div','coverage','Meses: atual '+ano.meses_atual+'/12 · anterior '+ano.meses_anterior+'/12'+(ano.meses_atual!==ano.meses_anterior?' · delta não comparável':'')));
+  grade.append(card);
+ }
+ section.append(grade);
+}
+function tickConfig(grupo,width){
+ const pass=width<420?Math.max(3,Math.ceil(grupo.meses.length/4)):width<720?Math.max(3,Math.ceil(grupo.meses.length/6)):Math.max(1,Math.ceil(grupo.meses.length/10));
+ const indexes=grupo.meses.map((_,i)=>i).filter(i=>i%pass===0);
+ return {tickmode:'array',tickvals:indexes.map(i=>grupo.meses[i]+'-01'),ticktext:indexes.map(i=>label(grupo.meses[i]))};
+}
+function plot(grupo,serie,elem){
+ const x=grupo.meses.map(m=>m+'-01'), labels=grupo.meses.map(ref);
+ const atual=ref(grupo.atual.referencia),anterior=ref(grupo.anterior.referencia),unit=grupo.unidade;
+ const max=Math.max(1,...serie.delta.filter(v=>v!=null).map(Math.abs));
+ const lim=max*1.18;
+ const prevLast=serie.anterior.findLastIndex(v=>v!=null);
+ const shapes=[];
+ if(prevLast>=0&&prevLast<x.length-1)shapes.push({type:'rect',xref:'x',yref:'paper',x0:x[prevLast+1],x1:new Date(Date.UTC(Number(grupo.meses.at(-1).slice(0,4)),Number(grupo.meses.at(-1).slice(5)),1)).toISOString().slice(0,10),y0:0,y1:1,fillcolor:'#e8eef2',opacity:.65,line:{width:0},layer:'below'});
+ const data=[
+  {type:'bar',name:'Δ atual − anterior',x,y:serie.delta,yaxis:'y2',customdata:labels,marker:{color:serie.delta.map(v=>v>=0?positivo:negativo)},opacity:.60,hovertemplate:'Δ %{y:,.1f} '+unit+'<extra></extra>'},
+  {type:'scatter',mode:'lines',name:anterior,x,y:serie.anterior,connectgaps:false,customdata:labels,line:{color:corAnterior,width:2.2,dash:'dash'},hovertemplate:anterior+': %{y:,.1f} '+unit+'<extra></extra>'},
+  {type:'scatter',mode:'lines',name:atual,x,y:serie.atual,connectgaps:false,customdata:labels,line:{color:corAtual,width:2.6},hovertemplate:atual+': %{y:,.1f} '+unit+'<extra></extra>'}
+ ];
+ const small=elem.clientWidth<500;
+ const layout={autosize:true,margin:{l:small?50:76,r:small?53:74,t:15,b:86},font:{family:'Century Gothic,Arial,sans-serif',size:11,color:'#344054'},
+  paper_bgcolor:'#fff',plot_bgcolor:'#fff',separators:',.',hovermode:'x unified',hoverlabel:{namelength:-1},showlegend:true,
+  legend:{orientation:'h',x:.5,xanchor:'center',y:-.23,yanchor:'top',font:{size:10},traceorder:'reversed'},
+  xaxis:{type:'date',title:{text:'Mês',standoff:5},...tickConfig(grupo,elem.clientWidth),tickangle:0,showgrid:false,automargin:true,hoverformat:'%m/%Y'},
+  yaxis:{title:{text:'Valor ('+unit+')',standoff:4},tickformat:',.0f',gridcolor:'#e3edf0',automargin:true,zeroline:false},
+  yaxis2:{title:{text:'Δ ('+unit+')',standoff:5},overlaying:'y',side:'right',range:[-lim,lim],tickformat:',.0f',showgrid:false,zeroline:true,zerolinecolor:'#8697a0',zerolinewidth:1,automargin:true},
+  shapes,bargap:.22};
+ const config={responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']};
+ return Plotly.newPlot(elem,data,layout,config).then(()=>{
+  let largura=elem.clientWidth;
+  const ro=new ResizeObserver(()=>{const w=elem.clientWidth;if(Math.abs(w-largura)<4||w<10)return;largura=w;const t=tickConfig(grupo,w);Plotly.relayout(elem,{'xaxis.tickmode':t.tickmode,'xaxis.tickvals':t.tickvals,'xaxis.ticktext':t.ticktext}).catch(console.error)});
+  ro.observe(elem);
+ });
+}
+const pendentes=[];
+for(const grupo of D.grupos){
+ const section=el('section','deck-section');section.id='deck-'+grupo.tipo;section.append(el('div','deck-bar',titulos[grupo.tipo]));
+ const summary=el('div','deck-summary');
+ for(const [nome,val] of [['Atual',ref(grupo.atual.referencia)],['Anterior',ref(grupo.anterior.referencia)],['Horizonte',ref(grupo.meses[0])+' – '+ref(grupo.meses.at(-1))],['Meses comparáveis',grupo.meses_comuns+' de '+grupo.meses.length]]){
+  const span=el('span');span.append(el('b',null,nome+': '),document.createTextNode(val));summary.append(span);
+ }
+ section.append(summary);
+ const note=grupo.anual.length?'Valores anuais em MWm: média dos meses disponíveis ponderada pelas horas. Delta anual somente para períodos idênticos.':'Valores absolutos e diferenças em MW.';
+ section.append(el('p','deck-note',note+' POS não foi extrapolado; meses sem projeção anterior não têm delta.'));
+ cards(grupo,section);
+ const legenda=el('div','deck-legend');
+ for(const [cls,label] of [['','Aumento da projeção'],['negative','Redução da projeção']]){const span=el('span');span.append(el('i',cls),document.createTextNode(label));legenda.append(span)}
+ section.append(legenda);
+ const grid=el('div','deck-grid');section.append(grid);main.append(section);
+ for(const serie of grupo.series){
+  const f=el('figure','deck-figure'+(serie.nome==='SIN'||grupo.tipo==='ande'?' full':''));
+  const t=el('h3',null,nomes[serie.nome]||serie.nome);const g=el('div','deck-plot');g.dataset.sub=serie.nome;g.id='deck-plot-'+grupo.tipo+'-'+grupo.series.indexOf(serie);f.append(t,g);grid.append(f);pendentes.push(plot(grupo,serie,g));
+ }
+}
+function altura(){if(window.parent!==window)window.parent.postMessage({tipo:'altura-painel-ons',id:'comparativo_decks_newave',altura:main.scrollHeight+20},location.origin)}
+Promise.all(pendentes).then(()=>{main.dataset.pronto='true';altura()}).catch(e=>{main.dataset.pronto='false';console.error(e)});
+window.addEventListener('load',altura);new ResizeObserver(altura).observe(main);
+</script>
+</body>
+</html>

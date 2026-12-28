@@ -96,10 +96,14 @@ def validar_html(path, ultimo):
 def preparar(root, site):
     ultimo = validar_base(root)
     digest = validar_html(site / "pld.html", ultimo)
+    from atualizar_comparativo_decks_newave import validar as validar_decks
+    deck_data = validar_decks(root)
+    deck_html = hashlib.sha256((site / "comparativo_decks_newave.html").read_bytes()).hexdigest()
     commit_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     publication_id = f"{os.environ['GITHUB_RUN_ID']}.{os.environ['GITHUB_RUN_ATTEMPT']}"
     status = {"publication_id": publication_id, "commit_sha": commit_sha,
               "pld_ultima_data": ultimo.isoformat(), "pld_html_sha256": digest,
+              "comparativo_html_sha256": deck_html, "comparativo_dados_sha256": deck_data,
               "gerado_em_utc": datetime.now(ZoneInfo("UTC")).isoformat()}
     (site / STATUS).write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -118,15 +122,20 @@ def obter(url, token):
         return response.read()
 
 
-def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, commit_sha):
+def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, commit_sha,
+                     comparativo_html_sha256, comparativo_dados_sha256):
     if not publication_id or not re.fullmatch(r"\d+\.\d+", publication_id):
         raise ValueError("Identificador de publicação ausente ou inválido")
     if not re.fullmatch(r"[a-f0-9]{64}", pld_html_sha256) or not re.fullmatch(r"[a-f0-9]{40}", commit_sha):
         raise ValueError("Hashes esperados ausentes/inválidos")
+    if not all(re.fullmatch(r"[a-f0-9]{64}", value) for value in (comparativo_html_sha256, comparativo_dados_sha256)):
+        raise ValueError("Hashes do comparativo de decks ausentes/inválidos")
     date.fromisoformat(pld_ultima_data)
     url = url.rstrip("/") + "/"
     esperado = {"publication_id": publication_id, "pld_ultima_data": pld_ultima_data,
-                "pld_html_sha256": pld_html_sha256, "commit_sha": commit_sha}
+                "pld_html_sha256": pld_html_sha256, "commit_sha": commit_sha,
+                "comparativo_html_sha256": comparativo_html_sha256,
+                "comparativo_dados_sha256": comparativo_dados_sha256}
     erro = None
     for i in range(8):
         try:
@@ -136,6 +145,10 @@ def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, com
             digest = hashlib.sha256(obter(urljoin(url, "pld.html"), publication_id)).hexdigest()
             if digest != pld_html_sha256:
                 raise ValueError("HTML público não corresponde ao artefato validado")
+            deck_digest = hashlib.sha256(obter(urljoin(url, "comparativo_decks_newave.html"), publication_id)).hexdigest()
+            if deck_digest != comparativo_html_sha256:
+                raise ValueError("Comparativo dos decks público difere do artefato")
+            print("Comparativo dos decks Newave público: hash validado.")
             print(f"Publicação efetivamente confirmada: {publication_id}; PLD até {pld_ultima_data}; commit {commit_sha}")
             return
         except (OSError, ValueError, TypeError) as exc:
@@ -170,6 +183,14 @@ def auditar_prazo(root, url, agora=None):
     datas = re.findall(r"Dados disponíveis até:\s*(\d{2}/\d{2}/\d{4})", html.decode("utf-8"))
     if not datas or any(d != publicado.strftime("%d/%m/%Y") for d in datas):
         raise ValueError(f"Data do HTML público difere do marcador: {datas}")
+    if (root / "dados" / "comparativo_decks_newave.json").is_file():
+        from atualizar_comparativo_decks_newave import validar as validar_decks
+        deck_data = validar_decks(root)
+        if status.get("comparativo_dados_sha256") != deck_data:
+            raise ValueError("Comparativo público não corresponde aos decks mais recentes")
+        deck_html = obter(urljoin(url, "comparativo_decks_newave.html"), status["publication_id"])
+        if hashlib.sha256(deck_html).hexdigest() != status.get("comparativo_html_sha256"):
+            raise ValueError("Hash público do comparativo difere do marcador")
     if publicado != ultimo:
         raise ValueError(f"PENDENTE: base GitHub até {ultimo}, painel público até {publicado}")
     if ultimo < exigida:
@@ -196,7 +217,9 @@ def main():
     else:
         verificar_publico(args.url, os.environ["EXPECTED_PUBLICATION_ID"],
                          os.environ["EXPECTED_PLD_DATE"], os.environ["EXPECTED_PLD_HASH"],
-                         os.environ["EXPECTED_COMMIT_SHA"])
+                         os.environ["EXPECTED_COMMIT_SHA"],
+                         os.environ["EXPECTED_COMPARATIVO_HASH"],
+                         os.environ["EXPECTED_COMPARATIVO_DATA_HASH"])
 
 
 if __name__ == "__main__":
@@ -205,3 +228,4 @@ if __name__ == "__main__":
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
         print(f"::error title=Publicação não validada::{exc}", file=sys.stderr)
         sys.exit(1)
+

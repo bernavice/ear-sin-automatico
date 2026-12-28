@@ -94,6 +94,38 @@ def activate(page, kind):
     assert page.locator('main .aba:not(.ativa) iframe[src]').count() == 0, 'Iframe oculto não deve carregar um módulo'
     return f
 
+def check_comparativo(frame):
+    frame.locator('main[data-pronto="true"]').wait_for(timeout=90000)
+    result = frame.locator('main').evaluate("""main=>{
+        const d=JSON.parse(main.ownerDocument.getElementById('deck-data').textContent);
+        const plots=[...main.querySelectorAll('.deck-plot.js-plotly-plot')];
+        const expected=d.grupos.flatMap(g=>g.series.map((s,i)=>({g,s,id:'deck-plot-'+g.tipo+'-'+i})));
+        const fail=[];
+        if(plots.length!==11||expected.length!==11)fail.push('Esperados 11 gráficos');
+        for(const {g,s,id} of expected){
+            const plot=main.ownerDocument.getElementById(id);
+            if(!plot?._fullLayout?.yaxis2||plot.data.length!==3){fail.push(id+': gráfico/eixo secundário ausente');continue}
+            const bars=plot.data[0],prev=plot.data[1],now=plot.data[2];
+            const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+            if(bars.type!=='bar'||bars.yaxis!=='y2'||!equal(bars.y,s.delta)||!equal(prev.y,s.anterior)||!equal(now.y,s.atual))
+                fail.push(id+': linhas/barras divergentes');
+            const labels=[...plot.querySelectorAll('.g-ytitle text,.g-y2title text')];
+            if(labels.length!==2||labels.some(e=>!e.textContent.includes(g.unidade)))fail.push(id+': títulos dos dois eixos ausentes');
+        }
+        for(const g of d.grupos){
+            const cards=[...main.querySelectorAll('#deck-'+g.tipo+' .annual-card')];
+            if(cards.length!==g.anual.length)fail.push(g.tipo+': quantidade de cards divergente');
+            for(const [i,ano] of g.anual.entries()){
+                const card=cards[i];
+                if(!card||Number(card.dataset.ano)!==ano.ano||card.querySelectorAll('tbody tr').length!==5||!card.querySelector('tr[data-sub="SIN"]'))
+                    fail.push(g.tipo+' '+ano.ano+': card incompleto');
+            }
+        }
+        if(main.scrollWidth>main.clientWidth+2)fail.push('Overflow horizontal do comparativo');
+        return fail;
+    }""")
+    assert not result, '; '.join(result)
+
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
@@ -104,14 +136,16 @@ try:
             page.goto(base+'index.html',wait_until='domcontentloaded',timeout=90000)
             previous = {}
             for _ in range(2):
-                for kind,check in (('ear',check_labels),('operacao',check_legend),('pld',check_pld)):
+                for kind,check in (('ear',check_labels),('operacao',check_legend),('pld',check_pld),
+                                   ('comparativo_decks_newave',check_comparativo)):
                     frame=activate(page,kind)
                     origin=frame.locator('html').evaluate('()=>performance.timeOrigin')
                     assert origin != previous.get(kind), f'{kind}: documento não foi recarregado'
                     previous[kind]=origin
                     check(frame)
             ctx.close()
-            print(f'EAR, Operação e PLD: dois carregamentos por aba, títulos e legendas, largura {width}px.')
+            print(f'EAR, Operação, PLD e Comparativo Decks: dois carregamentos por aba, títulos, cards e legendas, largura {width}px.')
         browser.close()
 finally:
     server.shutdown()
+

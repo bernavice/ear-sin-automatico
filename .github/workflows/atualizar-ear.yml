@@ -18,6 +18,9 @@ on:
       - 'atualizar_operacao.py'
       - 'atualizar_newave.py'
       - 'tests/test_newave.py'
+      - 'atualizar_comparativo_decks_newave.py'
+      - 'tests/test_comparativo_decks_newave.py'
+      - 'dados/sistema_newave/**'
       - 'atualizar_decomp.py'
       - 'atualizar_impressao.py'
       - 'atualizar_mre.py'
@@ -58,6 +61,8 @@ jobs:
       commit_sha: ${{ steps.status_publicacao.outputs.commit_sha }}
       pld_ultima_data: ${{ steps.status_publicacao.outputs.pld_ultima_data }}
       pld_html_sha256: ${{ steps.status_publicacao.outputs.pld_html_sha256 }}
+      comparativo_html_sha256: ${{ steps.status_publicacao.outputs.comparativo_html_sha256 }}
+      comparativo_dados_sha256: ${{ steps.status_publicacao.outputs.comparativo_dados_sha256 }}
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
@@ -125,6 +130,10 @@ jobs:
         run: python atualizar_newave.py
       - name: Atualizar Projeções Decomp
         run: python atualizar_decomp.py
+      - name: Testar comparativo dos decks Newave
+        run: python -m unittest discover -s tests -p 'test_comparativo_decks_newave.py'
+      - name: Atualizar comparativo dos decks Newave
+        run: python atualizar_comparativo_decks_newave.py
       - name: Gerar relatorio de impressao PDF
         run: python atualizar_impressao.py
       - name: Atualizar Ajuste MRE — histórico e projeções
@@ -149,6 +158,9 @@ jobs:
           assert Path('graficos/operacao.html').exists()
           assert Path('graficos/newave.html').exists()
           assert 'botao-newave' in page
+          assert 'botao-comparativo_decks_newave' in page
+          assert Path('graficos/comparativo_decks_newave.html').exists()
+          assert Path('dados/comparativo_decks_newave.json').exists()
           assert 'botao-decomp' in page
           assert Path('graficos/decomp.html').exists()
           assert Path('graficos/impressao.html').exists()
@@ -174,6 +186,7 @@ jobs:
           git add dados/ear_diaria.csv dados/ear_mensal.csv dados/ena_diaria.csv dados/ena_mensal.csv dados/pld_historico_long.csv
           git add dados/historico_precos_bbce.csv dados/precos_mercado_diario.csv dados/produtos_mercado.csv
           git add graficos/ear_sin.html graficos/ena.html graficos/pld.html graficos/mercado.html graficos/operacao.html graficos/newave.html graficos/decomp.html graficos/impressao.html graficos/index.html
+          git add graficos/comparativo_decks_newave.html dados/comparativo_decks_newave.json
           git add graficos/ajuste_mre.html graficos/ajuste_mre.json
           git add graficos/ena_longo_prazo.html graficos/ena_longo_prazo.json
           git add graficos/ipdo.html graficos/ipdo.json
@@ -200,6 +213,7 @@ jobs:
               fi
               # Se chegou um CSV durante a execução, não publique gráficos que o omitam.
               python validar_publicacao.py base
+              python atualizar_comparativo_decks_newave.py --validar
               if git push origin HEAD:main; then
                 publicado=true
                 break
@@ -222,6 +236,7 @@ jobs:
           cp graficos/mercado.html site/mercado.html
           cp graficos/operacao.html site/operacao.html
           cp graficos/newave.html site/newave.html
+          cp graficos/comparativo_decks_newave.html site/comparativo_decks_newave.html
           cp graficos/decomp.html site/decomp.html
           cp graficos/impressao.html site/impressao.html
           cp graficos/ajuste_mre.html site/ajuste_mre.html
@@ -275,6 +290,9 @@ jobs:
           EXPECTED_PUBLICATION_ID: ${{ needs.atualizar-dados.outputs.publication_id }}
           EXPECTED_PLD_DATE: ${{ needs.atualizar-dados.outputs.pld_ultima_data }}
           EXPECTED_PLD_HASH: ${{ needs.atualizar-dados.outputs.pld_html_sha256 }}
+          EXPECTED_COMPARATIVO_HASH: ${{ needs.atualizar-dados.outputs.comparativo_html_sha256 }}
+          EXPECTED_COMPARATIVO_DATA_HASH: ${{ needs.atualizar-dados.outputs.comparativo_dados_sha256 }}
           EXPECTED_COMMIT_SHA: ${{ needs.atualizar-dados.outputs.commit_sha }}
           PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 validar_publicacao.py public --url "$PUBLIC_URL"
+
