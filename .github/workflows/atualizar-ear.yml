@@ -17,6 +17,7 @@ on:
       - 'atualizar_mercado.py'
       - 'atualizar_operacao.py'
       - 'atualizar_newave.py'
+      - 'tests/test_newave.py'
       - 'atualizar_decomp.py'
       - 'atualizar_impressao.py'
       - 'atualizar_mre.py'
@@ -118,6 +119,8 @@ jobs:
         run: python atualizar_mercado.py
       - name: Atualizar Operacao do SIN (ONS balanco horario)
         run: python atualizar_operacao.py
+      - name: Testar consolidacao Newave
+        run: python -m unittest discover -s tests -p 'test_newave.py'
       - name: Atualizar Projecoes Newave
         run: python atualizar_newave.py
       - name: Atualizar Projeções Decomp

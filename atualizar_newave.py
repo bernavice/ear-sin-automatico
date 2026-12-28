@@ -374,14 +374,25 @@ def consolidar(periodos,mat,nseries,ids_series=None):
     # Qual é o último mês com PLD completo nos quatro submercados E EAR de fechamento?
     completos={p for p in ears if all((p[0],p[1],s) in precos for s in SUBMERCADOS)}
     disponiveis=sorted(set(periodos).intersection(completos))
-    if not disponiveis:
-        raise ValueError('Sem mês completo comum de PLD e EAR para substituir nas projeções.')
-    ultimo=disponiveis[-1]
+    # Uma rodada cujo horizonte começa no mês corrente ou no futuro ainda
+    # não tem realizados por definição; manter todas as séries da planilha.
+    # Se o horizonte já inclui meses encerrados, a ausência total de dados
+    # comuns continua sendo uma falha de qualidade, não uma projeção válida.
+    hoje=date.today()
+    if not disponiveis and any(p<(hoje.year,hoje.month) for p in periodos):
+        raise ValueError('Sem mês completo comum de PLD e EAR no horizonte com meses encerrados.')
+    ultimo=disponiveis[-1] if disponiveis else None
+    if ultimo is None:
+        ref_ano,ref_mes=periodos[0]
+        print('Newave: horizonte sem meses encerrados; nenhuma série será substituída por realizados.')
+    else:
+        ref_ano=ultimo[0]+(1 if ultimo[1]==12 else 0)
+        ref_mes=ultimo[1]%12+1
     # Se não houver algum mês intermediário realizado, deixar os valores projetados,
     # mas não usá-lo como se tivesse sido efetivamente realizado.
     referencias={}
     for j,(ano,mes) in enumerate(periodos):
-        if (ano,mes)>ultimo:continue
+        if ultimo is None or (ano,mes)>ultimo:continue
         if (ano,mes) in completos:
             for s in SUBMERCADOS:
                 mat[s][:,j]=precos[(ano,mes,s)]
@@ -393,7 +404,7 @@ def consolidar(periodos,mat,nseries,ids_series=None):
     gsf=mat['GSF'].copy()
     meses_nao_informados=[]
     for j,(ano,mes) in enumerate(periodos):
-        if (ano,mes)<=ultimo and np.all(np.isclose(gsf[:,j],-1.0,equal_nan=False)):
+        if ultimo is not None and (ano,mes)<=ultimo and np.all(np.isclose(gsf[:,j],-1.0,equal_nan=False)):
             gsf[:,j]=np.nan
             meses_nao_informados.append(f'{ano}-{mes:02}')
     mat['GSF']=gsf*100.0 # arquivo usa fração; ex.: -0,08 = -8%
@@ -442,8 +453,8 @@ def consolidar(periodos,mat,nseries,ids_series=None):
     return {
         'periodos': [{'ano':a,'mes':m,'rotulo':f'{MESES[m-1]}/{str(a)[-2:]}','realizado':f'{a}-{m:02}' in referencias} for a,m in periodos],
         'anos':anos,'quantidade_series':nseries,
-        'newave_referencia':f'{MESES[ultimo[1]%12]}/{ultimo[0]+(1 if ultimo[1]==12 else 0)}',
-        'ultimo_realizado':f'{ultimo[0]}-{ultimo[1]:02}',
+        'newave_referencia':f'{MESES[ref_mes-1]}/{ref_ano}',
+        'ultimo_realizado':f'{ultimo[0]}-{ultimo[1]:02}' if ultimo is not None else None,
         'referencias_realizadas':referencias,
         'gsf_mes_sem_realizado':meses_nao_informados,
         'mensal':medias_mensais,'anual':resumos_anuais,'caixas':caixas,
@@ -606,7 +617,9 @@ function renderCards(){const el=document.getElementById('year-cards');const vars
 function populate(){['select-ano-preco','select-ano-gsf','select-ano-ear'].forEach(id=>{let sel=document.getElementById(id);sel.innerHTML=D.anos.map(y=>`<option value="${y}">${y}</option>`).join('');sel.value=String(D.anos.includes(2027)?2027:D.anos.at(-1));sel.addEventListener('change',()=>id==='select-ano-preco'?drawPrices():(id==='select-ano-gsf'?drawGSF():drawEAR()))});
  document.getElementById('refnewave').textContent='Newave '+D.newave_referencia;
  document.getElementById('nseries').textContent=Number(D.quantidade_series).toLocaleString('pt-BR');
- const [a,m]=D.ultimo_realizado.split('-');document.getElementById('realizado').textContent=meses[Number(m)-1]+'/'+a;
+ const realizado=document.getElementById('realizado');
+ if(D.ultimo_realizado){const [a,m]=D.ultimo_realizado.split('-');realizado.textContent=meses[Number(m)-1]+'/'+a;}
+ else{realizado.textContent='Nenhum no horizonte';}
 }
 function graphLayout(y){return {...layout0,margin:{...layout0.margin},xaxis:{...layout0.xaxis},yaxis:{...layout0.yaxis,title:{text:y,standoff:16}}};}
 function drawPrices(){const year=Number(document.getElementById('select-ano-preco').value);const ids=D.periodos.map((p,i)=>p.ano===year?i:-1).filter(i=>i>=0);
@@ -885,6 +898,7 @@ def main():
         return
     print('Newave: lendo',candidato)
     periodos,mat,n,ids_series=ler_xlsx(candidato,incluir_ids=True)
+    print(f'Newave: horizonte {MESES[periodos[0][1]-1]}/{periodos[0][0]} a {MESES[periodos[-1][1]-1]}/{periodos[-1][0]} ({len(periodos)} meses).')
     resumo=consolidar(periodos,mat,n,ids_series)
     RESUMO.write_text(json.dumps(resumo,ensure_ascii=False,separators=(',',':'),allow_nan=False),encoding='utf8')
     PAGINA.write_text(pagina_html(resumo),encoding='utf8')
