@@ -60,6 +60,7 @@ jobs:
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
+        timeout-minutes: 5
         with:
           # A fila pode conter commits anteriores à última publicação do painel.
           # Iniciar sempre a partir da main atual, já sob o grupo de concorrência.
@@ -257,6 +258,7 @@ jobs:
     steps:
       - name: Baixar verificador da versao gerada
         uses: actions/checkout@v4
+        timeout-minutes: 5
         with:
           ref: ${{ needs.atualizar-dados.outputs.commit_sha }}
           sparse-checkout: validar_publicacao.py

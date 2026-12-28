@@ -1,6 +1,10 @@
 name: Recuperar publicacao do painel
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/recuperar-publicacao.yml'
   workflow_run:
     workflows: ["Atualizar painel EAR, ENA, PLD, Mercado, Operacao SIN e Newave"]
     types: [completed]
@@ -37,6 +41,36 @@ jobs:
             const runs = await listar();
             const ativos = runs.filter(r => r.status !== "completed");
             if (ativos.length) {
+              // Liberar a fila SOMENTE quando houver uma atualização mais nova
+              // e a execução anterior estiver parada no checkout inicial.
+              const naFila = r => ["queued", "pending", "requested", "waiting"].includes(r.status);
+              const antigo = ativos.find(r => r.status === "in_progress" &&
+                ativos.some(n => naFila(n) && n.run_number > r.run_number));
+              const checkoutTravado = async run => {
+                const {data} = await github.rest.actions.listJobsForWorkflowRun({
+                  owner, repo, run_id: run.id, filter: "latest", per_page: 100
+                });
+                const job = data.jobs.find(j => j.name === "atualizar-dados" && j.status === "in_progress");
+                const steps = job?.steps || [];
+                const checkout = steps.find(s => s.name === "Baixar repositorio");
+                if (!checkout || checkout.status !== "in_progress" || !checkout.started_at) return false;
+                const elapsed = Date.now() - Date.parse(checkout.started_at);
+                return elapsed >= 5 * 60 * 1000 &&
+                  steps.filter(s => s.number > checkout.number).every(s => s.status === "pending" || s.status === "queued");
+              };
+              if (antigo && await checkoutTravado(antigo)) {
+                const atual = await listar();
+                const aindaAtivo = atual.find(r => r.id === antigo.id && r.status === "in_progress" &&
+                  r.run_attempt === antigo.run_attempt);
+                const novo = atual.find(r => naFila(r) && r.run_number > antigo.run_number);
+                if (aindaAtivo && novo && await checkoutTravado(aindaAtivo)) {
+                  await github.request("POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel",
+                                       {owner, repo, run_id: antigo.id});
+                  core.notice("Cancelamento solicitado apenas para checkout travado #" + antigo.run_number +
+                              "; atualização mais nova na fila #" + novo.run_number + ".");
+                  return;
+                }
+              }
               core.notice("Já existe atualização ativa/na fila; não iniciar outra.");
               return;
             }
@@ -90,6 +124,7 @@ jobs:
       - name: Baixar base e validador atuais
         if: steps.fila.outputs.auditar == 'true'
         uses: actions/checkout@v4
+        timeout-minutes: 5
         with:
           ref: main
           persist-credentials: false
