@@ -4,7 +4,8 @@
 
 Execução: python atualizar_ipdo.py
 Teste offline: python atualizar_ipdo.py --sem-rede --demo
-Arquivo PDF manual: salvar um IPDO-AAAA-MM-DD.pdf em dados/ipdo/ (sem substituir o link oficial).
+Fonte preferencial: exportação JSON pública validada pelo agente do IPDO Editável (Excel/SINtegre).
+PDF público ou manual: alternativa quando a edição editável não está disponível.
 Dependências: requests, PyMuPDF (fitz), bibliotecas padrão.
 """
 from __future__ import annotations
@@ -24,6 +25,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import requests
+from ipdo_agente import load_publications, merge_sections
 from ipdo_enrichment import (parse_ipdo_narratives, parse_capacidade_55, parse_termicas_6, parse_demanda_7,
                             load_curtailment, load_hydro_anomalies, get_ons_demanda, get_ons_hydro, load_thermal_dispatch)
 try:
@@ -367,6 +369,8 @@ select{border:1px solid #cddae6;border-radius:8px;padding:9px;background:white;f
 .empty{padding:20px;color:#60768b;font-size:13px;background:#f5f8fa;border-radius:8px}.meta{font-size:11px;color:#5d758b;margin-top:13px}
 .alert-red{background:#fff1ef;border-color:#dc5b50;color:#8b2822}.alert-green{background:#e8f8f3;border-color:#0d9972;color:#126c4d}.highlights-flex{display:grid;grid-template-columns:1fr 1fr;gap:12px}.highlights-flex .part{background:#f5f9fd;padding:13px;border-radius:9px}.panel{min-width:0}.wide{grid-column:1/-1}.control-col{display:flex;flex-direction:column;gap:5px;min-width:130px}.control-col select{min-height:105px;padding:5px;font-size:12px}.mini-table{overflow:auto;max-width:100%}.mini-table table{white-space:nowrap;font-size:11px}.mini-table td,.mini-table th{padding:8px 9px}.mini-table td:not(:first-child){text-align:right}.hint{font-size:11px;color:#6c8194}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{border:1px solid #cadae6;background:#fff;color:#204963;padding:8px 14px;border-radius:9px;cursor:pointer}.tabs button.active{background:#145b80;color:white;border-color:#145b80}.info-strip{display:flex;gap:13px;flex-wrap:wrap;margin:10px 0;color:#47687c;font-size:12px}.info-strip b{color:#173e5b}.footer{margin:22px 0;font-size:11px;color:#6d7b89}
 a{color:#087da6}a:visited{color:#3e6985}
+.record-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.record-card{padding:14px;border:1px solid #dce6ed;border-radius:10px;background:#f8fbfd}.record-card:first-child{background:#e9f5f7;border-color:#8bc4d0}.record-card strong{display:block;font-size:clamp(19px,2vw,28px);margin:7px 0;color:#103f59}.record-card small{display:block;line-height:1.65;color:#486278}.record-card .caption{font-size:11px;color:#496479;font-weight:bold}
+@media(max-width:980px){.record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){.record-grid{grid-template-columns:1fr}}
 @media(max-width:980px){.highlights-flex{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:500px){.wrap{padding:10px}.summary{grid-template-columns:1fr 1fr}.kpi{padding:13px}.kpi strong{font-size:21px}.hero{padding:17px}.plot{height:310px}}
 @media print {.wrap{max-width:100%}.plot{break-inside:avoid}.panel{break-inside:avoid}}
@@ -376,6 +380,8 @@ a{color:#087da6}a:visited{color:#3e6985}
 <p>Balanço de energia, despacho, restrições e variações da geração e carga no SIN</p></div><div class="stamp" id="reference">Carregando dados...</div></header>
 <div id="notice" class="notice"></div>
 <section class="panel" id="critical-card"><h2>⚑ Destaques e restrições operativas — prioridade do dia</h2><div id="highlights"></div></section>
+<section class="panel" style="margin-top:14px"><h2>Demanda máxima instantânea — recordes históricos oficiais</h2>
+<div id="demand-records" class="record-grid"></div><p id="demand-records-note" class="meta"></p></section>
 <div id="demand-alert" class="notice" style="display:none"></div>
 <section class="summary" id="kpis"></section>
 <div class="grid"><section class="panel"><h2>Programado × verificado — IPDO</h2><div id="balance" class="plot"></div></section>
@@ -386,6 +392,7 @@ a{color:#087da6}a:visited{color:#3e6985}
 <div class="hint">Use Ctrl+clique para escolher várias séries no computador.<br>As curvas indicam submercado e grandeza.</div></div>
 <div id="trend" class="plot" style="height:405px"></div><div id="trend-table" class="mini-table"></div><p class="meta" id="opnote"></p></section>
 <section class="panel" style="margin-top:14px"><h2>Curtailment — restrição de geração eólica e solar</h2>
+<div id="curtailment-official"></div>
 <div class="tabs" id="curt-tabs"><button data-level="dia" class="active">Diário</button><button data-level="mes">Mensal</button><button data-level="ano">Anual</button></div>
 <div id="curtailment-kpis" class="info-strip"></div><div id="curtailment" class="plot" style="height:390px"></div>
 <div id="curtailment-table" class="mini-table"></div><p class="meta" id="curtailment-note"></p></section>
@@ -421,6 +428,19 @@ function draw(){const ip=DATA.ipdo,op=DATA.operacao,bal=ip?.balanco||[],isDemo=D
   ip?(outdated?'ATENÇÃO: IPDO não atualizado há '+DATA.dias_desatualizacao+' dias. ':'')+
     'IPDO com dados preliminares de '+days(ip.data)+'. Operação do SIN atualizada até '+days(op.ultima_data)+'. Datas e definições podem diferir.':
     'IPDO indisponível nesta execução. Os dados da aba Operação do SIN permanecem disponíveis. Não foram inventados dados do boletim.';
+ const pub=DATA.demanda_detalhada;
+ const sourceName=(v)=>v==='excel-sintegre'?'IPDO Editável (Excel/SINtegre)':v==='pdf-ons'||v==='pdf-manual'?'IPDO público (PDF)': 'IPDO/ONS';
+ if(!isDemo&&ip){el('notice').textContent+=' Fonte da edição: '+sourceName(ip.origem)+'. O IPDO Editável é priorizado nas seções públicas validadas; se indisponível, utiliza-se a edição pública ou os últimos dados confirmados. '+(Object.values(ip.fontes_secoes||{}).includes('excel-sintegre')?('Seções complementadas pelo agente: '+Object.entries(ip.fontes_secoes).filter(([k,v])=>v==='excel-sintegre').map(([k])=>({balanco:'balanço',reservatorios:'reservatórios',destaques:'destaques',restricoes:'restrições',ocorrencias:'ocorrências',capacidade_55:'capacidade térmica',termicas_6:'geração térmica',demanda_7:'demanda'})[k]).filter(Boolean).join(', ')+'.'):'')+'';}
+ if(pub?.demanda?.length){
+  el('demand-records').innerHTML=pub.demanda.map(r=>`<div class="record-card"><b>${esc(({SIN:'SIN','SE/CO':'Sudeste/Centro-Oeste',SUL:'Sul',NE:'Nordeste',N:'Norte'})[r.subsistema])}</b><div class="caption" style="margin-top:8px">Recorde histórico</div><strong>${f(r.recorde_mw)} MW</strong><small>${esc(r.recorde_dia_semana)} · ${days(r.recorde_data)} às <b>${esc(r.recorde_hora)}</b></small><div style="border-top:1px solid #d8e5ec;margin:10px 0"></div><small>Pico de ${days(pub.data)}: <b>${f(r.verificada_mw)} MW</b> às ${esc(r.hora)}</small><small>${f(100*r.verificada_mw/r.recorde_mw,1)}% do recorde</small></div>`).join('');
+  el('demand-records-note').textContent='Referência dos picos diários: '+days(pub.data)+' · '+sourceName(pub.origem)+'. Recordes oficiais conforme seção 7 e históricos ONS; horários de Brasília. '+(DATA.ipdo_excel_data?'Última edição Excel validada: '+days(DATA.ipdo_excel_data)+'. ':'')+(DATA.demanda_ons?.data>pub.data?'A série pública já possui dia posterior; os cards aguardam validação dos horários e recordes dessa edição. ':'')+'Cada subsistema tem seu próprio horário de pico; não se somam os picos.';
+ }else{
+  el('demand-records').innerHTML='<div class="empty">Recordes completos e respectivos horários aguardando atualização oficial validada.</div>';
+ }
+ const official=DATA.curtailment_painel;
+ if(official?.fontes?.length){
+  el('curtailment-official').innerHTML=`<div class="info-strip"><b>Mapa Resumo do ONS — ${days(official.data)} · Geração de Referência (GNRa)</b></div><div class="record-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${official.fontes.map(r=>`<div class="record-card"><b>${esc(r.fonte)}</b><strong>${f(r.corte_mwmed)} MWmed</strong><small>${f(r.pct,1)}% da geração potencial</small><small>Gerada: ${f(r.geracao_mwmed)} · Potencial: ${f(r.potencial_mwmed)} MWmed</small></div>`).join('')}</div><div class="mini-table"><table><thead class="thead"><tr><th>Fonte</th><th>Energético (MWmed)</th><th>Confiabilidade (MWmed)</th><th>Indisp. externa (MWmed)</th></tr></thead><tbody>${official.fontes.map(r=>`<tr><td>${esc(r.fonte)}</td><td>${f(r.motivos.energetico)}</td><td>${f(r.motivos.confiabilidade)}</td><td>${f(r.motivos.indisponibilidade_externa)}</td></tr>`).join('')}</tbody></table></div><p class="meta">Valores arredondados do <a href="https://www.ons.org.br/Paginas/faq_curtailment.aspx" target="_blank" rel="noopener noreferrer">painel oficial de curtailment do ONS</a>. A série histórica abaixo usa a base de dados abertos e pode ter cobertura e critérios diferentes.</p>`;
+ }else{el('curtailment-official').textContent='Resumo diário do painel oficial ONS aguardando atualização validada.';}
  const by=Object.fromEntries(bal.map(x=>[x.fonte,x]));const get=(s)=>by[s]?.verificado??null;
  const opLast=(op.series||[]).filter(x=>x.subsistema==='SIN'&&Number.isFinite(x.carga)&&Number.isFinite(x.carga_liquida_proxy)&&x.carga>0).sort((a,b)=>a.data.localeCompare(b.data)).at(-1);
  const counts=[['Carga verificada — IPDO',get('Carga'),'MWmed'],['Geração hídrica + Itaipu',get('Hidro Nacional')===null?null:get('Hidro Nacional')+(get('Itaipu Binacional')||0),'MWmed'],['Térmica convencional',get('Termo Convencional'),'MWmed'],['Eólica + solar',(get('Eólica')===null||get('Solar')===null)?null:get('Eólica')+get('Solar'),'MWmed'],
@@ -475,7 +495,7 @@ function draw(){const ip=DATA.ipdo,op=DATA.operacao,bal=ip?.balanco||[],isDemo=D
   el('opnote').textContent='Variação diária: último dia − dia anterior. Semanal: média de 7 dias − média dos 7 dias anteriores. Mensal: média do mês corrente até a data − mesmo número de dias do mês anterior. Unidade MWmed; % sobre o período anterior. Série Operação do SIN até '+days(op.ultima_data)+'.';
  }
  el('sub').onchange=updateTrend;el('metric').onchange=updateTrend;updateTrend();
- if(ip?.reservatorios?.length&&window.Plotly){Plotly.newPlot('ear',[{type:'bar',x:ip.reservatorios.map(x=>x.subsistema),y:ip.reservatorios.map(x=>x.ear),marker:{color:'#149c8f'},text:ip.reservatorios.map(x=>f(x.ear,1)+'%'),textposition:'outside'}],{...layout,yaxis:{range:[0,100],title:'EAR (%)',gridcolor:'#eff3f7'},margin:{l:57,r:10,t:30,b:40}},plotCfg)}else{el('ear').innerHTML='<div class="empty">Os valores de EAR não foram extraídos com segurança desta edição do PDF. Consulte a aba EAR para dados consolidados.</div>'}
+ if(ip?.reservatorios?.length&&window.Plotly){Plotly.newPlot('ear',[{type:'bar',x:ip.reservatorios.map(x=>x.subsistema),y:ip.reservatorios.map(x=>x.ear),marker:{color:'#149c8f'},text:ip.reservatorios.map(x=>f(x.ear,1)+'%'),textposition:'outside'}],{...layout,yaxis:{range:[0,100],title:'EAR (%)',gridcolor:'#eff3f7'},margin:{l:57,r:10,t:30,b:40}},plotCfg)}else{el('ear').innerHTML='<div class="empty">Valores de EAR preliminares ainda não validados nesta edição do IPDO. Consulte a aba EAR para dados consolidados.</div>'}
  const highlights=(ip?.destaques||[]).map(x=>`<li>${esc(x)}</li>`).join('');
  const restrict=(ip?.restricoes||[]).map(x=>{
    const peak=Number.isFinite(x.maximo_mw)?`Pico de restrição: <b>${f(x.maximo_mw)} MW</b>`:'Limitação relatada sem valor máximo numérico em MW';
@@ -483,7 +503,7 @@ function draw(){const ip=DATA.ipdo,op=DATA.operacao,bal=ip?.balanco||[],isDemo=D
  }).join('');
  const hStatus=esc(ip?.status_destaques||'Não foi possível confirmar a leitura dos destaques; consulte o IPDO original.');
  const rStatus=esc(ip?.status_restricoes||'Não foi possível confirmar a leitura das restrições; consulte o IPDO original.');
- el('highlights').innerHTML='<div class="highlights-flex"><div class="part"><h3 style="font-size:13px">Destaques da operação</h3>'+(highlights?'<ul class="list">'+highlights+'</ul>':'<div class="empty">'+hStatus+'</div>')+'</div><div class="part"><h3 style="font-size:13px">Restrições de renováveis</h3>'+(restrict?'<ul class="list">'+restrict+'</ul>':'<div class="empty">'+rStatus+'</div>')+'</div></div>'+(ip?.diagnostico_texto?.secao4_encontrada?`<p class="meta">Leitura de texto do IPDO — páginas ${esc((ip.diagnostico_texto.paginas||[]).join(', '))}. O painel distingue informação não identificada de “Nada a relatar”.</p>`:'');
+ el('highlights').innerHTML='<div class="highlights-flex"><div class="part"><h3 style="font-size:13px">Destaques da operação</h3>'+(highlights?'<ul class="list">'+highlights+'</ul>':'<div class="empty">'+hStatus+'</div>')+'</div><div class="part"><h3 style="font-size:13px">Restrições de renováveis</h3>'+(restrict?'<ul class="list">'+restrict+'</ul>':'<div class="empty">'+rStatus+'</div>')+'</div></div>'+(ip?.fontes_secoes?.destaques==='excel-sintegre'?'<p class="meta">Fonte dos destaques: IPDO Editável, com equivalência pública verificada.</p>':ip?.diagnostico_texto?.secao4_encontrada?`<p class="meta">Destaques da edição pública do IPDO — páginas ${esc((ip.diagnostico_texto.paginas||[]).join(', '))}. O painel distingue informação não identificada de “Nada a relatar”.</p>`:'');
  // --- Enriquecimentos do IPDO, com dados ausentes claramente sinalizados ---
  const empty=(txt)=>'<div class="empty">'+esc(txt)+'</div>';
  const crt=DATA.curtailment||{}, crows=crt.series||[];
@@ -569,9 +589,10 @@ function draw(){const ip=DATA.ipdo,op=DATA.operacao,bal=ip?.balanco||[],isDemo=D
    {...layout,title:{text:'Relação carga líquida / carga global — histórico (%)',font:{size:12}},xaxis:{type:'date',tickformat:'%d/%m'},yaxis:{title:'%'},
      legend:{orientation:'h',x:0,y:-.28},margin:{l:65,r:15,t:42,b:85}},plotCfg);
  }else{el('netload').innerHTML='<div class="empty">Histórico sem dados suficientes.</div>';el('netload-ratio').innerHTML='';}
- const dm=DATA.demanda_ons?.verificada_mw!=null?DATA.demanda_ons:(ip?.demanda_7||{}),dh=DATA.demanda_historico||[];
+ const officialSin=pub?.demanda?.find(r=>r.subsistema==='SIN');
+ const dm=officialSin?{...officialSin,data:pub.data,recorde_vigente_mw:officialSin.recorde_mw,novo_recorde:null}:DATA.demanda_ons?.verificada_mw!=null?DATA.demanda_ons:(ip?.demanda_7||{}),dh=DATA.demanda_historico||[];
  if(dm.novo_recorde===true && !Number.isFinite(dm.recorde_mw))dm.novo_recorde=null;
- let demandTxt=dm.verificada_mw==null?'Não foi possível validar a linha SIN da seção 7; não há alerta automático sem números confirmados.':
+ let demandTxt=officialSin?`Pico verificado de ${days(pub.data)}: ${f(dm.verificada_mw)} MW às ${dm.hora}. Recorde histórico oficial: ${f(dm.recorde_mw)} MW, ${dm.recorde_dia_semana}, ${days(dm.recorde_data)} às ${dm.recorde_hora}.`:dm.verificada_mw==null?'Não foi possível validar a linha SIN da seção 7; não há alerta automático sem números confirmados.':
   `Pico verificado: ${f(dm.verificada_mw)} MW${dm.hora?' às '+esc(dm.hora):''}. Máximo anterior confirmado: ${f(dm.recorde_mw)} MW${dm.recorde_anterior_data?' ('+days(dm.recorde_anterior_data)+')':''}. Recorde vigente: ${f(dm.recorde_vigente_mw??Math.max(dm.verificada_mw,dm.recorde_mw??0))} MW. ${esc(dm.status||'')}`;
  el('demand-note').textContent=demandTxt+' Fonte ONS, dado preliminar/revisável; picos instantâneos são diferentes das médias diárias de carga.';
  if(dh.length&&window.Plotly){const last=dh.slice(-45);
@@ -591,18 +612,18 @@ function draw(){const ip=DATA.ipdo,op=DATA.operacao,bal=ip?.balanco||[],isDemo=D
    Plotly.react('thermal-reasons',traces,{...layout,barmode:'stack',xaxis:{type:'category'},yaxis:{title:'Geração verificada (MWmed)'},
      legend:{orientation:'h',x:0,y:-.24,font:{size:10}},margin:{l:75,r:10,b:150,t:20}},plotCfg);
    el('thermal-reasons-note').textContent='Fonte: ONS Geração Térmica por Motivo de Despacho (base horária, colunas val_verif*), '+days(thermalDay.data)+'. Média diária verificada das horas disponíveis, submercados e SIN. Todas as categorias verificadas presentes no CSV, com resíduos não classificados identificados; cobertura mínima '+thermalDay.cobertura_horaria_minima+' horas. A quinta barra é a soma das quatro anteriores, não geração adicional.';
- }else{el('thermal-reasons').innerHTML=empty('Dados horários por motivo de despacho não disponíveis. Não inferimos motivos a partir de texto fragmentado do IPDO.');
+ }else{el('thermal-reasons').innerHTML=empty('Dados horários por motivo de despacho aguardando atualização da base estruturada do ONS.');
    el('thermal-reasons-note').textContent='Fonte oficial: dados.ons.org.br/dataset/geracao-termica-despacho-2. É possível colocar CSV na pasta dados/ipdo/termicas.';}
  const cap=ip?.capacidade_55||{},total=cap.total,hist=DATA.capacidade_historico||[];
  const capTop=cap.top3||[];
  el('top-capacity').innerHTML=capTop.length?capTop.map((r,i)=>`<div style="border-bottom:1px solid #e5edf6;padding:11px 0"><b>${i+1}º · ${esc(r.usina)}</b><span class="down" style="float:right">${f(r.diferenca_mw)} MW</span><div class="meta">Instalada ${f(r.instalada_mw)} MW · Disponível ${f(r.disponivel_mw)} MW · Motivo (IPDO 5.5): ${esc(r.motivo)}</div></div>`).join(''):
- empty('Ranking indisponível: a tabela por usina da seção 5.5 ainda não foi reconhecida de forma confiável.');
+ empty('Ranking aguardando validação dos dados por usina da seção 5.5.');
  const thermal=ip?.termicas_6||{};
  el('thermal').innerHTML=(thermal.top3||[]).length?(thermal.top3||[]).map((x,i)=>`<div style="border-bottom:1px solid #e5edf6;padding:10px 0"><b>${i+1}. ${esc(x.usina)}</b><p style="font-size:12px;line-height:1.55">${esc(x.justificativa)}</p></div>`).join('')+'<p class="meta">'+esc(thermal.status||'Ranking conforme extração validada da seção 6.')+'</p>':
- empty('A seção 6 contém justificativas textuais, mas não foi possível atribuir usinas e motivos com segurança nesta edição.');
+ empty('Justificativas por usina da seção 6 aguardando confirmação na edição do IPDO.');
  const hy=DATA.hidraulica||{};
  el('hydro-alerts').innerHTML=(hy.alertas||[]).length?(hy.alertas||[]).map(x=>`<div style="border-bottom:1px solid #e5edf6;padding:10px 0"><b>${esc(x.usina)}${x.bacia?' · '+esc(x.bacia):''}</b><span class="down" style="float:right">${x.razao>1?'+':''}${f((x.razao-1)*100,0)}%</span><div class="meta">${f(x.vazao_m3s,1)} m³/s (${days(x.data)}); mediana anterior ${f(x.mediana_60d_m3s,1)} m³/s. Variação a conferir, não diagnóstico de anormalidade.</div></div>`).join(''):
- empty(hy.status||'Sem dados estruturados de vazões para comparar. Os diagramas do IPDO não permitem atribuição automática confiável de vazões às usinas.');
+ empty(hy.status||'Sem dados de vazões validados por usina para comparação.');
  el('sources').innerHTML=ip?.url?`<a href="${esc(ip.url)}" target="_blank" rel="noopener noreferrer">Abrir a edição IPDO na fonte</a>`:'<a href="https://www.ons.org.br/paginas/resultados-da-operacao/boletins-da-operacao" target="_blank" rel="noopener noreferrer">Boletins da Operação do ONS</a>';
  window.parent?.postMessage({tipo:'altura-painel-ons',id:'ipdo',altura:document.body.scrollHeight},'*');
 }
@@ -644,6 +665,7 @@ def main(args=None):
     history=read_json(SNAPSHOTS,[])
     if not isinstance(history,list):history=[]
     latest=history[-1] if history else None
+    publications=[]
     if ns.demo:
         latest=PREVIEW_DATA
     else:
@@ -662,7 +684,9 @@ def main(args=None):
                 latest=parsed
             except Exception as e:
                 LOG.error('IPDO %s encontrado, mas extração insegura: %s',date,e)
-        history=sorted(history,key=lambda r:r['data'])[-365:]
+        publications=load_publications(RAW,reference)
+        history=merge_sections(history,publications)
+        latest=history[-1] if history else None
         if history:write_json(SNAPSHOTS,history)
         if not latest: LOG.warning('IPDO ainda não capturado. A aba exibirá estado sem IPDO.')
     op=load_operation()
@@ -675,6 +699,9 @@ def main(args=None):
               for r in history if r.get('capacidade_55',{}).get('total')]
     demand_hist=[{'data':r['data'],'mw':r['demanda_7']['verificada_mw']}
                  for r in history if r.get('demanda_7',{}).get('verificada_mw') is not None]
+    demand_detail=publications[-1] if publications else None
+    latest_excel=max((x['data'] for x in publications if x['origem']=='excel-sintegre'),default=None)
+    panel=max((x['curtailment'] for x in publications if x.get('curtailment')),key=lambda x:x['data'],default=None)
     days=(reference-dt.date.fromisoformat(latest['data'])).days if latest else None
     data={'gerado_em':dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).isoformat(timespec='seconds'),
           'modo':'demonstracao' if ns.demo else 'producao','ipdo':latest,'dias_desatualizacao':days,
@@ -682,6 +709,8 @@ def main(args=None):
           'capacidade_historico':cap_hist,
           'demanda_historico':demanda_ons['historico'] or demand_hist,
           'demanda_ons':demanda_ons['dados'],
+          'demanda_detalhada':{k:v for k,v in demand_detail.items() if k!='secoes' and k!='curtailment'} if demand_detail else None,
+          'ipdo_excel_data':latest_excel,'curtailment_painel':panel,
           'panorama_insumos':{'ipdo_data':latest['data'] if latest else None,'operacao_data':op['ultima_data'],
             'balanco':latest.get('balanco',[]) if latest else [],
             'restricoes':latest.get('restricoes',[]) if latest else [],
@@ -690,7 +719,9 @@ def main(args=None):
             'perfil_carga_liquida':op['perfil_horario_sin'][-24:],
             'termicas_por_motivo':termicas_despacho['ultimo_dia'],
             'carga_liquida_proxy':next((x['carga_liquida_proxy'] for x in reversed(op['series']) if x['subsistema']=='SIN' and 'carga_liquida_proxy' in x),None),
-            'demanda_maxima':demanda_ons['dados'] or (latest.get('demanda_7') if latest else None),
+            'demanda_maxima':dict(demand_detail['demanda'][0],data=demand_detail['data'],origem=demand_detail['origem']) if demand_detail else demanda_ons['dados'] or (latest.get('demanda_7') if latest else None),
+            'demanda_maxima_subsistemas':demand_detail['demanda'] if demand_detail else [],
+            'curtailment_painel_ons':panel,
             'disponibilidade_termica':latest.get('capacidade_55') if latest else None,
             'destaques_termicos':latest.get('termicas_6') if latest else None,
             'curtailment_data':curtailment['data_mais_recente'],

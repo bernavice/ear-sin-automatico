@@ -1,0 +1,13 @@
+{
+  "versao": 1,
+  "data": "2026-12-28",
+  "origem": "excel-sintegre",
+  "validacao_publica": true,
+  "demanda": [
+    {"subsistema":"SIN","verificada_mw":104775,"hora":"21:30","recorde_mw":112186,"recorde_data":"2026-12-14","recorde_hora":"14:00"},
+    {"subsistema":"SE/CO","verificada_mw":59858,"hora":"21:30","recorde_mw":62456,"recorde_data":"2025-02-18","recorde_hora":"14:23"},
+    {"subsistema":"SUL","verificada_mw":17246,"hora":"19:58","recorde_mw":22978,"recorde_data":"2025-02-11","recorde_hora":"14:39"},
+    {"subsistema":"NE","verificada_mw":18647,"hora":"22:19","recorde_mw":19421,"recorde_data":"2026-12-17","recorde_hora":"22:41"},
+    {"subsistema":"N","verificada_mw":10043,"hora":"22:46","recorde_mw":11700,"recorde_data":"2026-11-25","recorde_hora":"14:29"}
+  ]
+}

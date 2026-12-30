@@ -29,6 +29,9 @@ on:
       - 'atualizar_ena_longo_prazo.py'
       - 'atualizar_ipdo.py'
       - 'ipdo_enrichment.py'
+      - 'ipdo_agente.py'
+      - 'dados/ipdo/agente/*.json'
+      - 'tests/test_ipdo_agente.py'
       - 'dados/ipdo/*.pdf'
       - 'dados/ipdo/*.csv'
       - 'dados/ipdo/curtailment/*.csv'
@@ -141,7 +144,9 @@ jobs:
       - name: Atualizar ENA - Projeção Longo Prazo (Climatempo)
         run: python atualizar_ena_longo_prazo.py
       - name: Atualizar IPDO - Operacao de Curtissimo Prazo
-        run: python atualizar_ipdo.py
+        run: |
+          python -m unittest discover -s tests -p 'test_ipdo_agente.py'
+          python atualizar_ipdo.py
       - name: Conferir painel completo
         run: |
           python - <<'PYVALID'

@@ -223,7 +223,7 @@ def parse_ipdo_narratives(doc):
         section.append({**line,'section':label})
     if not start:
         return {'destaques':[],'restricoes':[],'ocorrencias':[],
-                'status_destaques':'Seção 4 não localizada no PDF; verifique o documento original.',
+                'status_destaques':'Destaques da seção 4 aguardando validação na edição do IPDO.',
                 'status_restricoes':'Seção de restrições não localizada; não é ausência de restrição.',
                 'diagnostico_texto':{'secao4_encontrada':False,'paginas':[]}}
 
@@ -282,7 +282,7 @@ def parse_ipdo_narratives(doc):
     if highlights:st_h=f'{len(highlights)} destaques extraídos da seção 4 com contexto de submercado.'
     elif sections_present.intersection({'producao','transferencia'}) and none_marked['producao'] and none_marked['transferencia']:
         st_h='O IPDO informa Nada a relatar nos destaques e nas transferências.'
-    else:st_h='Não foi possível recuperar destaques completos; consulte a seção 4 do PDF.'
+    else:st_h='Destaques completos aguardando validação na seção 4 do IPDO.'
     if unique:st_r=f'{len(unique)} registros de restrição identificados na seção 4 (inclui limitações sem MW).'
     elif 'restricao' in sections_present and none_marked['restricao']:
         st_r='O IPDO informa Nada a relatar em restrições de renováveis.'
@@ -485,7 +485,7 @@ def parse_demanda_7(doc, day):
         if m: match=m;break
     if not match:
         return {'verificada_mw':None,'recorde_mw':None,'novo_recorde':None,
-                'status':'seção 7 encontrada, porém tabela SIN requer leitura estruturada; sem alerta especulativo'}
+                'status':'demanda do SIN aguardando validação da seção 7'}
     actual=int(match.group(1).replace('.',''))
     record=int(match.group(4).replace('.',''))
     recday=match.group(5)
