@@ -27,6 +27,10 @@ on:
       - 'dados/mre.xlsx'
       - 'dados/climatempo/**'
       - 'atualizar_ena_longo_prazo.py'
+      - 'atualizar_modulacao.py'
+      - 'atualizar_panorama.py'
+      - 'tests/test_modulacao.py'
+      - 'dados/operacao_sin/**'
       - 'atualizar_ipdo.py'
       - 'ipdo_enrichment.py'
       - 'ipdo_agente.py'
@@ -69,6 +73,11 @@ jobs:
       comparativo_dados_sha256: ${{ steps.status_publicacao.outputs.comparativo_dados_sha256 }}
       ipdo_html_sha256: ${{ steps.status_publicacao.outputs.ipdo_html_sha256 }}
       ipdo_json_sha256: ${{ steps.status_publicacao.outputs.ipdo_json_sha256 }}
+      modulacao_html_sha256: ${{ steps.status_publicacao.outputs.modulacao_html_sha256 }}
+      modulacao_json_sha256: ${{ steps.status_publicacao.outputs.modulacao_json_sha256 }}
+      modulacao_csv_sha256: ${{ steps.status_publicacao.outputs.modulacao_csv_sha256 }}
+      panorama_html_sha256: ${{ steps.status_publicacao.outputs.panorama_html_sha256 }}
+      panorama_json_sha256: ${{ steps.status_publicacao.outputs.panorama_json_sha256 }}
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
@@ -150,6 +159,11 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_ipdo_agente.py'
           python atualizar_ipdo.py
+      - name: Calcular modulação horária e panorama diário
+        run: |
+          python -m unittest discover -s tests -p 'test_modulacao.py'
+          python atualizar_modulacao.py
+          python atualizar_panorama.py
       - name: Conferir painel completo
         run: |
           python - <<'PYVALID'
@@ -176,6 +190,9 @@ jobs:
           assert Path('graficos/ajuste_mre.json').exists()
           assert 'botao-mre' in page
           assert 'botao-ena-lp' in page
+          assert 'botao-modulacao' in page and 'botao-panorama' in page
+          for filename in ('modulacao.html','modulacao.json','modulacao.csv','panorama.html','panorama.json'):
+              assert Path('graficos',filename).is_file()
           assert 'botao-ipdo' in page
           assert Path('graficos/ipdo.html').exists()
           assert Path('graficos/ipdo.json').exists()
@@ -198,6 +215,7 @@ jobs:
           git add graficos/ajuste_mre.html graficos/ajuste_mre.json
           git add graficos/ena_longo_prazo.html graficos/ena_longo_prazo.json
           git add graficos/ipdo.html graficos/ipdo.json
+          git add graficos/modulacao.html graficos/modulacao.json graficos/modulacao.csv graficos/panorama.html graficos/panorama.json
           if [ -f dados/ipdo/curtailment_historico.json ]; then git add dados/ipdo/curtailment_historico.json; fi
           if [ -f dados/ipdo/termicas_despacho_historico.json ]; then git add dados/ipdo/termicas_despacho_historico.json; fi
           if [ -f dados/ipdo/historico.json ]; then git add dados/ipdo/historico.json; fi
@@ -222,6 +240,7 @@ jobs:
               # Se chegou um CSV durante a execução, não publique gráficos que o omitam.
               python validar_publicacao.py base
               python atualizar_comparativo_decks_newave.py --validar
+              python atualizar_modulacao.py --validar
               if git push origin HEAD:main; then
                 publicado=true
                 break
@@ -253,6 +272,7 @@ jobs:
           cp graficos/ena_longo_prazo.json site/ena_longo_prazo.json
           cp graficos/ipdo.html site/ipdo.html
           cp graficos/ipdo.json site/ipdo.json
+          cp graficos/modulacao.html graficos/modulacao.json graficos/modulacao.csv graficos/panorama.html graficos/panorama.json site/
           cp -r graficos/operacao_sin site/operacao_sin
       - name: Aplicar responsividade compartilhada ao site
         run: |
@@ -303,6 +323,12 @@ jobs:
           EXPECTED_COMMIT_SHA: ${{ needs.atualizar-dados.outputs.commit_sha }}
           EXPECTED_IPDO_HTML_HASH: ${{ needs.atualizar-dados.outputs.ipdo_html_sha256 }}
           EXPECTED_IPDO_JSON_HASH: ${{ needs.atualizar-dados.outputs.ipdo_json_sha256 }}
+          EXPECTED_MODULACAO_HTML_HASH: ${{ needs.atualizar-dados.outputs.modulacao_html_sha256 }}
+          EXPECTED_MODULACAO_JSON_HASH: ${{ needs.atualizar-dados.outputs.modulacao_json_sha256 }}
+          EXPECTED_MODULACAO_CSV_HASH: ${{ needs.atualizar-dados.outputs.modulacao_csv_sha256 }}
+          EXPECTED_PANORAMA_HTML_HASH: ${{ needs.atualizar-dados.outputs.panorama_html_sha256 }}
+          EXPECTED_PANORAMA_JSON_HASH: ${{ needs.atualizar-dados.outputs.panorama_json_sha256 }}
           PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 validar_publicacao.py public --url "$PUBLIC_URL"
+
 

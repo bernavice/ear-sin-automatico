@@ -20,6 +20,10 @@ COLS = ["data", "hora", "submercado", "pld"]
 SUBS = {"N", "NE", "SE/CO", "SUL"}
 EXPECTED = {(h, s) for h in range(24) for s in SUBS}
 STATUS = "status-publicacao.json"
+EXTRA_FILES = ("modulacao.html","modulacao.json","modulacao.csv","panorama.html","panorama.json")
+def extra_key(name):
+    return name.replace(".", "_") + "_sha256"
+
 
 
 def ler_csv(path):
@@ -108,6 +112,17 @@ def preparar(root, site):
               "comparativo_html_sha256": deck_html, "comparativo_dados_sha256": deck_data,
               "ipdo_html_sha256": ipdo_html, "ipdo_json_sha256": ipdo_json,
               "gerado_em_utc": datetime.now(ZoneInfo("UTC")).isoformat()}
+    status.update({extra_key(name): hashlib.sha256((site / name).read_bytes()).hexdigest() for name in EXTRA_FILES})
+    # O infográfico deve publicar exatamente os mesmos valores mensais da nova aba.
+    mod = json.loads((site / "modulacao.json").read_text(encoding="utf-8"))
+    pano = json.loads((site / "panorama.json").read_text(encoding="utf-8"))
+    rows = {(r["mes"],r["fonte"],r["submercado"]):r for r in mod["linhas"]}
+    if len(rows) != len(mod["meses"])*12 or mod["meses"][0] != "2021-01" or len(pano["modulacao"]) != 3:
+        raise ValueError("Histórico de modulação incompleto")
+    if any(rows.get((r["mes"],r["fonte"],r["submercado"])) != r for r in pano["modulacao"]):
+        raise ValueError("Panorama difere da base de modulação")
+    if pano["pld_diario"] != mod["pld_diario"] or pano["pld_mtd"] != mod["pld_mtd"]:
+        raise ValueError("Panorama difere das estatísticas do PLD")
     (site / STATUS).write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
         for key, value in status.items():
@@ -126,7 +141,7 @@ def obter(url, token):
 
 
 def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, commit_sha,
-                     comparativo_html_sha256, comparativo_dados_sha256, ipdo_html_sha256=None, ipdo_json_sha256=None):
+                     comparativo_html_sha256, comparativo_dados_sha256, ipdo_html_sha256=None, ipdo_json_sha256=None, extra_hashes=None):
     if not publication_id or not re.fullmatch(r"\d+\.\d+", publication_id):
         raise ValueError("Identificador de publicação ausente ou inválido")
     if not re.fullmatch(r"[a-f0-9]{64}", pld_html_sha256) or not re.fullmatch(r"[a-f0-9]{40}", commit_sha):
@@ -143,6 +158,10 @@ def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, com
         if not all(isinstance(v,str) and re.fullmatch(r"[a-f0-9]{64}",v) for v in (ipdo_html_sha256,ipdo_json_sha256)):
             raise ValueError("Hashes esperados do IPDO inválidos")
         esperado.update(ipdo_html_sha256=ipdo_html_sha256,ipdo_json_sha256=ipdo_json_sha256)
+    if extra_hashes:
+        if set(extra_hashes) != set(EXTRA_FILES) or any(not isinstance(v,str) or not re.fullmatch(r"[a-f0-9]{64}",v) for v in extra_hashes.values()):
+            raise ValueError("Hashes esperados de Modulação/Panorama inválidos")
+        esperado.update({extra_key(name): v for name,v in extra_hashes.items()})
     erro = None
     for i in range(8):
         try:
@@ -160,6 +179,11 @@ def verificar_publico(url, publication_id, pld_ultima_data, pld_html_sha256, com
                     if hashlib.sha256(obter(urljoin(url,name),publication_id)).hexdigest()!=expected:
                         raise ValueError(f"IPDO público difere do artefato: {name}")
                 print("IPDO público: hashes do HTML e JSON validados.")
+            if extra_hashes:
+                for name, expected in extra_hashes.items():
+                    if hashlib.sha256(obter(urljoin(url,name),publication_id)).hexdigest()!=expected:
+                        raise ValueError(f"Página/dados públicos diferem do artefato: {name}")
+                print("Modulação e Panorama públicos: HTML, JSON e CSV validados.")
             print("Comparativo dos decks Newave público: hash validado.")
             print(f"Publicação efetivamente confirmada: {publication_id}; PLD até {pld_ultima_data}; commit {commit_sha}")
             return
@@ -232,7 +256,9 @@ def main():
                          os.environ["EXPECTED_COMMIT_SHA"],
                          os.environ["EXPECTED_COMPARATIVO_HASH"],
                          os.environ["EXPECTED_COMPARATIVO_DATA_HASH"],
-                         os.environ.get("EXPECTED_IPDO_HTML_HASH"),os.environ.get("EXPECTED_IPDO_JSON_HASH"))
+                         os.environ.get("EXPECTED_IPDO_HTML_HASH"),os.environ.get("EXPECTED_IPDO_JSON_HASH"),
+                         {name:os.environ.get("EXPECTED_"+name.replace(".","_").upper()+"_HASH") for name in EXTRA_FILES}
+                         if os.environ.get("EXPECTED_MODULACAO_HTML_HASH") else None)
 
 
 if __name__ == "__main__":
@@ -241,4 +267,5 @@ if __name__ == "__main__":
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
         print(f"::error title=Publicação não validada::{exc}", file=sys.stderr)
         sys.exit(1)
+
 

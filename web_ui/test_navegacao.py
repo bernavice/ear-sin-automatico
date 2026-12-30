@@ -153,6 +153,36 @@ def check_comparativo(frame):
     }""")
     assert not result, '; '.join(result)
 
+def check_modulacao(frame):
+    d=json.loads((ROOT/'modulacao.json').read_text(encoding='utf-8'))
+    frame.locator('main[data-pronto="true"]').wait_for(timeout=90000)
+    assert d["meses"][0]=="2021-01" and len(d["linhas"])==12*len(d["meses"])
+    assert frame.locator('#monthly-matrix tbody td:not(:first-child)').count()==12
+    assert frame.locator('#history tbody tr').count()==len(d["meses"])
+    for fonte in ('hidraulica','eolica','solar'):
+        plot=frame.locator('#mod-'+fonte+'.js-plotly-plot')
+        plot.wait_for(timeout=90000)
+        assert plot.evaluate("e=>e.data.length===4 && e.data.every(s=>s.x.length===s.y.length)")
+    assert frame.locator('#monthly-matrix tbody').inner_text()
+    month=frame.locator('#mes')
+    month.select_option(d['meses'][0])
+    assert month.input_value()==d['meses'][0] and 'dias' in frame.locator('#monthly-matrix tbody').inner_text()
+    month.select_option(d['mes_atual'])
+    assert frame.locator('main').evaluate("e=>e.scrollWidth<=e.clientWidth+2"), 'Modulação excede largura da tela'
+
+def check_panorama(frame):
+    d=json.loads((ROOT/'panorama.json').read_text(encoding='utf-8'))
+    assert frame.locator('#panorama-pld tbody tr').count()==4
+    assert frame.locator('#panorama-modulacao .stat').count()==3
+    assert frame.locator('#panorama-gsf .stat').count()==3
+    assert frame.locator('#panorama').evaluate("e=>e.scrollWidth<=e.clientWidth+2"), 'Panorama excede largura da tela'
+    assert len(d['modulacao'])==3 and d['gsf']['mes']
+    for r in d['modulacao']:
+        if r['valor_rs_mwh'] is not None:
+            v=0 if abs(r['valor_rs_mwh'])<.005 else r['valor_rs_mwh']
+            formatted=f"{v:+,.2f}".replace(',','X').replace('.',',').replace('X','.')
+            assert formatted in frame.locator('#panorama-modulacao').inner_text()
+
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
@@ -164,7 +194,7 @@ try:
             previous = {}
             for _ in range(2):
                 for kind,check in (('ear',check_labels),('operacao',check_legend),('pld',check_pld),
-                                   ('comparativo_decks_newave',check_comparativo),('ipdo',check_ipdo)):
+                                   ('comparativo_decks_newave',check_comparativo),('ipdo',check_ipdo),('modulacao',check_modulacao),('panorama',check_panorama)):
                     frame=activate(page,kind)
                     origin=frame.locator('html').evaluate('()=>performance.timeOrigin')
                     assert origin != previous.get(kind), f'{kind}: documento não foi recarregado'
@@ -175,4 +205,5 @@ try:
         browser.close()
 finally:
     server.shutdown()
+
 
