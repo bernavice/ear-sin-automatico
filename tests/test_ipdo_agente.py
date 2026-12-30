@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from ipdo_agente import load_publications, merge_sections, validate
+from ipdo_agente import load_publications, merge_sections, select_narratives, validate
 
 FIXTURE = '{\n  "versao":1,\n  "data":"2026-12-29",\n  "origem":"pdf-ons",\n  "validacao_publica":true,\n  "demanda":[\n    {"subsistema":"SIN","verificada_mw":108257,"hora":"21:45","recorde_mw":112186,"recorde_data":"2026-12-14","recorde_hora":"14:00"},\n    {"subsistema":"SE/CO","verificada_mw":61776,"hora":"21:37","recorde_mw":62456,"recorde_data":"2025-02-18","recorde_hora":"14:23"},\n    {"subsistema":"SUL","verificada_mw":18055,"hora":"11:28","recorde_mw":22978,"recorde_data":"2025-02-11","recorde_hora":"14:39"},\n    {"subsistema":"NE","verificada_mw":19009,"hora":"22:28","recorde_mw":19421,"recorde_data":"2026-12-17","recorde_hora":"22:41"},\n    {"subsistema":"N","verificada_mw":10284,"hora":"23:04","recorde_mw":11700,"recorde_data":"2026-11-25","recorde_hora":"14:29"}\n  ],\n  "curtailment":{\n    "data":"2026-12-29","criterio":"GNRa",\n    "fontes":{\n      "Total":{"corte_mwmed":4270,"geracao_mwmed":23880,"potencial_mwmed":28150,"pct":15.2,"motivos":{"energetico":3926,"confiabilidade":336,"indisponibilidade_externa":7}},\n      "Eólica":{"corte_mwmed":3295,"geracao_mwmed":17662,"potencial_mwmed":20957,"pct":15.7,"motivos":{"energetico":3027,"confiabilidade":263,"indisponibilidade_externa":5}},\n      "Solar":{"corte_mwmed":975,"geracao_mwmed":6218,"potencial_mwmed":7193,"pct":13.6,"motivos":{"energetico":899,"confiabilidade":73,"indisponibilidade_externa":3}}\n    }\n  }\n}\n'
 REF = dt.date(2026,12,30)
@@ -52,6 +52,18 @@ class TestIpdoAgent(unittest.TestCase):
         self.assertNotIn("diagnostico_texto",result)
         self.assertEqual(result["demanda_7"]["recorde_hora"],"14:00")
         self.assertEqual(result["balanco"],[])
+
+    def test_excel_narrative_kept_when_pdf_newer(self):
+        excel = {"data":"2026-12-28","origem":"excel-sintegre","secoes":{"destaques":["Excel 28"],"restricoes":[{"subsistema":"NE","maximo_mw":5226}]}}
+        pdf = {"data":"2026-12-29","origem":"pdf-ons","secoes":{"destaques":["PDF 29"],"restricoes":[{"subsistema":"NE","maximo_mw":10886}]}}
+        rows=select_narratives([excel,pdf],{"data":"2026-12-29"})
+        self.assertEqual([(r["origem"],r["data"]) for r in rows],[("excel-sintegre","2026-12-28"),("pdf-ons","2026-12-29")])
+        self.assertEqual(rows[0]["restricoes"][0]["maximo_mw"],5226)
+        self.assertEqual(rows[1]["restricoes"][0]["maximo_mw"],10886)
+
+    def test_same_day_excel_not_duplicated(self):
+        excel={"data":"2026-12-29","origem":"excel-sintegre","secoes":{"destaques":["Excel"],"restricoes":[]}}
+        self.assertEqual(len(select_narratives([excel],{"data":"2026-12-29"})),1)
 
     def test_invalid_json_does_not_block_panel(self):
         with tempfile.TemporaryDirectory() as tmp:

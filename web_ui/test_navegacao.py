@@ -1,4 +1,5 @@
 """Teste de navegação em navegador real, utilizando páginas e dados gerados no build."""
+import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -94,6 +95,30 @@ def activate(page, kind):
     assert page.locator('main .aba:not(.ativa) iframe[src]').count() == 0, 'Iframe oculto não deve carregar um módulo'
     return f
 
+def check_ipdo(frame):
+    data=json.loads((ROOT/'ipdo.json').read_text(encoding='utf-8'))
+    expected=data.get('demanda_detalhada')
+    if expected and expected.get('demanda'):
+        sin=next(x for x in expected['demanda'] if x['subsistema']=='SIN')
+        terms=[f"{sin['recorde_mw']:,.0f}".replace(',','.')+' MW',
+               '/'.join(reversed(sin['recorde_data'].split('-'))),sin['recorde_hora'],sin['recorde_dia_semana']]
+        frame.locator('#demand-record-summary strong').wait_for(timeout=90000)
+        for selector in ('#recorde-sin-top','#demand-record-summary','#demand-note'):
+            text=frame.locator(selector).inner_text()
+            assert all(t in text for t in terms), f'IPDO: recorde sem dia/hora em {selector}: {text}'
+    editions=data.get('destaques_edicoes') or []
+    if editions:
+        frame.locator('#highlights .highlights-flex').first.wait_for(timeout=90000)
+        text=frame.locator('#highlights').inner_text()
+        for ed in editions:
+            assert '/'.join(reversed(ed['data'].split('-'))) in text
+            if ed['origem']=='excel-sintegre':
+                assert 'Excel/SINtegre' in text
+            for item in ed.get('destaques',[]):
+                assert item in text,'Destaque validado ausente no painel'
+        assert 'v=' in frame.locator('html').evaluate('()=>location.search'), 'iframe IPDO sem versão'
+
+
 def check_comparativo(frame):
     frame.locator('main[data-pronto="true"]').wait_for(timeout=90000)
     result = frame.locator('main').evaluate("""main=>{
@@ -137,14 +162,14 @@ try:
             previous = {}
             for _ in range(2):
                 for kind,check in (('ear',check_labels),('operacao',check_legend),('pld',check_pld),
-                                   ('comparativo_decks_newave',check_comparativo)):
+                                   ('comparativo_decks_newave',check_comparativo),('ipdo',check_ipdo)):
                     frame=activate(page,kind)
                     origin=frame.locator('html').evaluate('()=>performance.timeOrigin')
                     assert origin != previous.get(kind), f'{kind}: documento não foi recarregado'
                     previous[kind]=origin
                     check(frame)
             ctx.close()
-            print(f'EAR, Operação, PLD e Comparativo Decks: dois carregamentos por aba, títulos, cards e legendas, largura {width}px.')
+            print(f'EAR, Operação, PLD, Comparativo Decks e IPDO: dois carregamentos por aba, títulos, cards e legendas, largura {width}px.')
         browser.close()
 finally:
     server.shutdown()

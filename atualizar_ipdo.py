@@ -25,7 +25,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 import requests
-from ipdo_agente import load_publications, merge_sections
+from hashlib import sha256
+from ipdo_agente import load_publications, merge_sections, select_narratives
 from ipdo_enrichment import (parse_ipdo_narratives, parse_capacidade_55, parse_termicas_6, parse_demanda_7,
                             load_curtailment, load_hydro_anomalies, get_ons_demanda, get_ons_hydro, load_thermal_dispatch)
 try:
@@ -379,6 +380,7 @@ a{color:#087da6}a:visited{color:#3e6985}
 <main class="wrap"><header class="hero"><div><h1>IPDO · Operação de Curtíssimo Prazo</h1>
 <p>Balanço de energia, despacho, restrições e variações da geração e carga no SIN</p></div><div class="stamp" id="reference">Carregando dados...</div></header>
 <div id="notice" class="notice"></div>
+<div id="recorde-sin-top" class="notice good" style="font-size:15px;font-weight:bold"></div>
 <section class="panel" id="critical-card"><h2>⚑ Destaques e restrições operativas — prioridade do dia</h2><div id="highlights"></div></section>
 <section class="panel" style="margin-top:14px"><h2>Demanda máxima instantânea — recordes históricos oficiais</h2>
 <div id="demand-records" class="record-grid"></div><p id="demand-records-note" class="meta"></p></section>
@@ -403,7 +405,7 @@ a{color:#087da6}a:visited{color:#3e6985}
 <div id="netload-ratio" class="plot" style="height:285px"></div>
 <p class="meta">Indicador aproximado: carga líquida = carga global − geração eólica − geração solar. Razão (%) = carga líquida / carga global. Perfil horário em MW; médias históricas em MWmed. Os losangos em “Média” representam os consolidados de todas as séries uma hora após 23h; não são dados horários.</p></section>
 <div class="grid"><section class="panel"><h2>Demanda máxima instantânea do SIN — seção 7</h2>
-<div id="demand-max" class="plot"></div><p class="meta" id="demand-note"></p></section>
+<div id="demand-record-summary" class="record-card" style="margin-bottom:10px"></div><div id="demand-max" class="plot"></div><p class="meta" id="demand-note"></p></section>
 <section class="panel"><h2>Geração térmica — motivo do despacho (ONS)</h2>
 <div id="thermal-reasons" class="plot" style="height:480px"></div><p class="meta" id="thermal-reasons-note"></p></section></div>
 <div class="grid"><section class="panel"><h2>Top 3 — diferenças entre capacidade instalada e disponível</h2>
@@ -432,9 +434,17 @@ function draw(){const ip=DATA.ipdo,op=DATA.operacao,bal=ip?.balanco||[],isDemo=D
  const sourceName=(v)=>v==='excel-sintegre'?'IPDO Editável (Excel/SINtegre)':v==='pdf-ons'||v==='pdf-manual'?'IPDO público (PDF)': 'IPDO/ONS';
  if(!isDemo&&ip){el('notice').textContent+=' Fonte da edição: '+sourceName(ip.origem)+'. O IPDO Editável é priorizado nas seções públicas validadas; se indisponível, utiliza-se a edição pública ou os últimos dados confirmados. '+(Object.values(ip.fontes_secoes||{}).includes('excel-sintegre')?('Seções complementadas pelo agente: '+Object.entries(ip.fontes_secoes).filter(([k,v])=>v==='excel-sintegre').map(([k])=>({balanco:'balanço',reservatorios:'reservatórios',destaques:'destaques',restricoes:'restrições',ocorrencias:'ocorrências',capacidade_55:'capacidade térmica',termicas_6:'geração térmica',demanda_7:'demanda'})[k]).filter(Boolean).join(', ')+'.'):'')+'';}
  if(pub?.demanda?.length){
+  const sin=pub.demanda.find(r=>r.subsistema==='SIN');
+  if(sin){
+   const recorde=`Recorde histórico SIN: ${f(sin.recorde_mw)} MW — ${esc(sin.recorde_dia_semana)}, ${days(sin.recorde_data)} às ${esc(sin.recorde_hora)} (Brasília).`;
+   el('recorde-sin-top').textContent=recorde;
+   el('demand-record-summary').innerHTML=`<div class="caption">Recorde histórico oficial do SIN</div><strong>${f(sin.recorde_mw)} MW</strong><b>${esc(sin.recorde_dia_semana)}, ${days(sin.recorde_data)} às ${esc(sin.recorde_hora)}</b><small>Pico de ${days(pub.data)}: ${f(sin.verificada_mw)} MW às ${esc(sin.hora)}</small>`;
+  }
   el('demand-records').innerHTML=pub.demanda.map(r=>`<div class="record-card"><b>${esc(({SIN:'SIN','SE/CO':'Sudeste/Centro-Oeste',SUL:'Sul',NE:'Nordeste',N:'Norte'})[r.subsistema])}</b><div class="caption" style="margin-top:8px">Recorde histórico</div><strong>${f(r.recorde_mw)} MW</strong><small>${esc(r.recorde_dia_semana)} · ${days(r.recorde_data)} às <b>${esc(r.recorde_hora)}</b></small><div style="border-top:1px solid #d8e5ec;margin:10px 0"></div><small>Pico de ${days(pub.data)}: <b>${f(r.verificada_mw)} MW</b> às ${esc(r.hora)}</small><small>${f(100*r.verificada_mw/r.recorde_mw,1)}% do recorde</small></div>`).join('');
   el('demand-records-note').textContent='Referência dos picos diários: '+days(pub.data)+' · '+sourceName(pub.origem)+'. Recordes oficiais conforme seção 7 e históricos ONS; horários de Brasília. '+(DATA.ipdo_excel_data?'Última edição Excel validada: '+days(DATA.ipdo_excel_data)+'. ':'')+(DATA.demanda_ons?.data>pub.data?'A série pública já possui dia posterior; os cards aguardam validação dos horários e recordes dessa edição. ':'')+'Cada subsistema tem seu próprio horário de pico; não se somam os picos.';
  }else{
+  el('recorde-sin-top').textContent='Recorde histórico completo — aguardando validação oficial.';
+  el('demand-record-summary').textContent='Recorde histórico completo — aguardando validação oficial.';
   el('demand-records').innerHTML='<div class="empty">Recordes completos e respectivos horários aguardando atualização oficial validada.</div>';
  }
  const official=DATA.curtailment_painel;
@@ -496,14 +506,19 @@ function draw(){const ip=DATA.ipdo,op=DATA.operacao,bal=ip?.balanco||[],isDemo=D
  }
  el('sub').onchange=updateTrend;el('metric').onchange=updateTrend;updateTrend();
  if(ip?.reservatorios?.length&&window.Plotly){Plotly.newPlot('ear',[{type:'bar',x:ip.reservatorios.map(x=>x.subsistema),y:ip.reservatorios.map(x=>x.ear),marker:{color:'#149c8f'},text:ip.reservatorios.map(x=>f(x.ear,1)+'%'),textposition:'outside'}],{...layout,yaxis:{range:[0,100],title:'EAR (%)',gridcolor:'#eff3f7'},margin:{l:57,r:10,t:30,b:40}},plotCfg)}else{el('ear').innerHTML='<div class="empty">Valores de EAR preliminares ainda não validados nesta edição do IPDO. Consulte a aba EAR para dados consolidados.</div>'}
- const highlights=(ip?.destaques||[]).map(x=>`<li>${esc(x)}</li>`).join('');
- const restrict=(ip?.restricoes||[]).map(x=>{
-   const peak=Number.isFinite(x.maximo_mw)?`Pico de restrição: <b>${f(x.maximo_mw)} MW</b>`:'Limitação relatada sem valor máximo numérico em MW';
-   return `<li><b>${esc(x.subsistema||'?')}</b>: ${peak}${x.periodo?' · '+esc(x.periodo):''}${x.motivo?' · Motivo: '+esc(x.motivo):''}</li>`;
- }).join('');
- const hStatus=esc(ip?.status_destaques||'Não foi possível confirmar a leitura dos destaques; consulte o IPDO original.');
- const rStatus=esc(ip?.status_restricoes||'Não foi possível confirmar a leitura das restrições; consulte o IPDO original.');
- el('highlights').innerHTML='<div class="highlights-flex"><div class="part"><h3 style="font-size:13px">Destaques da operação</h3>'+(highlights?'<ul class="list">'+highlights+'</ul>':'<div class="empty">'+hStatus+'</div>')+'</div><div class="part"><h3 style="font-size:13px">Restrições de renováveis</h3>'+(restrict?'<ul class="list">'+restrict+'</ul>':'<div class="empty">'+rStatus+'</div>')+'</div></div>'+(ip?.fontes_secoes?.destaques==='excel-sintegre'?'<p class="meta">Fonte dos destaques: IPDO Editável, com equivalência pública verificada.</p>':ip?.diagnostico_texto?.secao4_encontrada?`<p class="meta">Destaques da edição pública do IPDO — páginas ${esc((ip.diagnostico_texto.paginas||[]).join(', '))}. O painel distingue informação não identificada de “Nada a relatar”.</p>`:'');
+ const narr=DATA.destaques_edicoes?.length?DATA.destaques_edicoes:(ip?[{...ip,origem:ip.fontes_secoes?.destaques||ip.origem}]:[]);
+ const catNames={ocorrencias:'Ocorrências',integracao:'Novas instalações',adicionais:'Informações adicionais'};
+ function renderNarrative(ed){
+   const high=(ed.destaques||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+   const rest=(ed.restricoes||[]).map(x=>{
+     const peak=Number.isFinite(x.maximo_mw)?`Pico: <b>${f(x.maximo_mw)} MW</b>`:'Limitação sem pico numérico informado';
+     return `<li><b>${esc(x.subsistema||'?')}</b>: ${peak}${x.periodo?' · '+esc(x.periodo):''}${x.motivo?' · '+esc(x.motivo):''}</li>`;
+   }).join('');
+   const occ=(ed.ocorrencias||[]).map(o=>`<li><b>${esc(catNames[o.categoria]||'Ocorrência')}:</b> ${esc(o.texto||o)}</li>`).join('');
+   const excel=ed.origem==='excel-sintegre';
+   return `<div style="margin-bottom:17px"><div style="border-bottom:1px solid #dbe5ec;padding:8px 0;margin-bottom:10px;color:#143956"><b>${excel?'IPDO Editável — Excel/SINtegre':'IPDO público — edição PDF'} · ${days(ed.data)}</b>${excel&&ip?.data>ed.data?' <small>(última edição Excel validada)</small>':''}</div><div class="highlights-flex"><div class="part"><h3 style="font-size:13px">Destaques da operação</h3>${high?'<ul class="list">'+high+'</ul>':'<div class="empty">'+esc(ed.status_destaques||'Destaques aguardando confirmação na fonte.')+'</div>'}</div><div class="part"><h3 style="font-size:13px">Restrições de renováveis</h3>${rest?'<ul class="list">'+rest+'</ul>':'<div class="empty">'+esc(ed.status_restricoes||'Restrições aguardando confirmação; não representa zero.')+'</div>'}</div></div>${occ?'<div class="part" style="margin-top:10px;padding:13px;background:#f5f9fd;border-radius:9px"><h3 style="font-size:13px">Ocorrências e informações adicionais</h3><ul class="list">'+occ+'</ul></div>':''}<p class="meta">${esc(ed.status_destaques||'Fonte: '+sourceName(ed.origem))}</p></div>`;
+ }
+ el('highlights').innerHTML=narr.length?narr.map(renderNarrative).join(''):'<div class="empty">Destaques aguardando uma edição validada.</div>';
  // --- Enriquecimentos do IPDO, com dados ausentes claramente sinalizados ---
  const empty=(txt)=>'<div class="empty">'+esc(txt)+'</div>';
  const crt=DATA.curtailment||{}, crows=crt.series||[];
@@ -652,6 +667,12 @@ def inject_index():
         s=s.replace('<section class="aba" id="aba-ena"',pane+'\n<section class="aba" id="aba-ena"',1)
     if 'id="botao-ipdo"' not in s or 'id="aba-ipdo"' not in s:
         raise RuntimeError('Não foi possível integrar IPDO na página inicial; verificar layout do índice')
+    # Identificador do conteúdo força novo carregamento do iframe em cada publicação.
+    version=sha256(PREVIEW.read_bytes()).hexdigest()[:12]
+    def version_frame(match):
+        tag=match.group(0)
+        return re.sub(r'(\s(?:data-)?src=")ipdo\.html(?:\?[^"]*)?"',lambda m:m.group(1)+'ipdo.html?v='+version+'"',tag,count=1)
+    s=re.sub(r'<iframe\b[^>]*\bid="quadro-ipdo"[^>]*>',version_frame,s)
     path.write_text(s,encoding='utf-8')
 
 def main(args=None):
@@ -711,6 +732,7 @@ def main(args=None):
           'demanda_ons':demanda_ons['dados'],
           'demanda_detalhada':{k:v for k,v in demand_detail.items() if k!='secoes' and k!='curtailment'} if demand_detail else None,
           'ipdo_excel_data':latest_excel,'curtailment_painel':panel,
+          'destaques_edicoes':select_narratives(publications,latest),
           'panorama_insumos':{'ipdo_data':latest['data'] if latest else None,'operacao_data':op['ultima_data'],
             'balanco':latest.get('balanco',[]) if latest else [],
             'restricoes':latest.get('restricoes',[]) if latest else [],

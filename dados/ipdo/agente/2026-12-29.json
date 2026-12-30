@@ -1,21 +1,138 @@
 {
-  "versao":1,
-  "data":"2026-12-29",
-  "origem":"pdf-ons",
-  "validacao_publica":true,
-  "demanda":[
-    {"subsistema":"SIN","verificada_mw":108257,"hora":"21:45","recorde_mw":112186,"recorde_data":"2026-12-14","recorde_hora":"14:00"},
-    {"subsistema":"SE/CO","verificada_mw":61776,"hora":"21:37","recorde_mw":62456,"recorde_data":"2025-02-18","recorde_hora":"14:23"},
-    {"subsistema":"SUL","verificada_mw":18055,"hora":"11:28","recorde_mw":22978,"recorde_data":"2025-02-11","recorde_hora":"14:39"},
-    {"subsistema":"NE","verificada_mw":19009,"hora":"22:28","recorde_mw":19421,"recorde_data":"2026-12-17","recorde_hora":"22:41"},
-    {"subsistema":"N","verificada_mw":10284,"hora":"23:04","recorde_mw":11700,"recorde_data":"2026-11-25","recorde_hora":"14:29"}
-  ],
-  "curtailment":{
-    "data":"2026-12-29","criterio":"GNRa",
-    "fontes":{
-      "Total":{"corte_mwmed":4270,"geracao_mwmed":23880,"potencial_mwmed":28150,"pct":15.2,"motivos":{"energetico":3926,"confiabilidade":336,"indisponibilidade_externa":7}},
-      "Eólica":{"corte_mwmed":3295,"geracao_mwmed":17662,"potencial_mwmed":20957,"pct":15.7,"motivos":{"energetico":3027,"confiabilidade":263,"indisponibilidade_externa":5}},
-      "Solar":{"corte_mwmed":975,"geracao_mwmed":6218,"potencial_mwmed":7193,"pct":13.6,"motivos":{"energetico":899,"confiabilidade":73,"indisponibilidade_externa":3}}
+  "versao": 1,
+  "data": "2026-12-29",
+  "origem": "pdf-ons",
+  "validacao_publica": true,
+  "demanda": [
+    {
+      "subsistema": "SIN",
+      "verificada_mw": 108257,
+      "hora": "21:45",
+      "recorde_mw": 112186,
+      "recorde_data": "2026-12-14",
+      "recorde_hora": "14:00"
+    },
+    {
+      "subsistema": "SE/CO",
+      "verificada_mw": 61776,
+      "hora": "21:37",
+      "recorde_mw": 62456,
+      "recorde_data": "2025-02-18",
+      "recorde_hora": "14:23"
+    },
+    {
+      "subsistema": "SUL",
+      "verificada_mw": 18055,
+      "hora": "11:28",
+      "recorde_mw": 22978,
+      "recorde_data": "2025-02-11",
+      "recorde_hora": "14:39"
+    },
+    {
+      "subsistema": "NE",
+      "verificada_mw": 19009,
+      "hora": "22:28",
+      "recorde_mw": 19421,
+      "recorde_data": "2026-12-17",
+      "recorde_hora": "22:41"
+    },
+    {
+      "subsistema": "N",
+      "verificada_mw": 10284,
+      "hora": "23:04",
+      "recorde_mw": 11700,
+      "recorde_data": "2026-11-25",
+      "recorde_hora": "14:29"
     }
+  ],
+  "curtailment": {
+    "data": "2026-12-29",
+    "criterio": "GNRa",
+    "fontes": {
+      "Total": {
+        "corte_mwmed": 4270,
+        "geracao_mwmed": 23880,
+        "potencial_mwmed": 28150,
+        "pct": 15.2,
+        "motivos": {
+          "energetico": 3926,
+          "confiabilidade": 336,
+          "indisponibilidade_externa": 7
+        }
+      },
+      "Eólica": {
+        "corte_mwmed": 3295,
+        "geracao_mwmed": 17662,
+        "potencial_mwmed": 20957,
+        "pct": 15.7,
+        "motivos": {
+          "energetico": 3027,
+          "confiabilidade": 263,
+          "indisponibilidade_externa": 5
+        }
+      },
+      "Solar": {
+        "corte_mwmed": 975,
+        "geracao_mwmed": 6218,
+        "potencial_mwmed": 7193,
+        "pct": 13.6,
+        "motivos": {
+          "energetico": 899,
+          "confiabilidade": 73,
+          "indisponibilidade_externa": 3
+        }
+      }
+    }
+  },
+  "secoes": {
+    "destaques": [
+      "Sul: hidrelétricas produziram menos que o programado, acompanhando a carga regional inferior à previsão.",
+      "Sudeste/Centro-Oeste: geração hidráulica menor que o previsto, com demanda menor no Sul e produção eólica maior no NE.",
+      "Itaipu: produção destinada ao Brasil abaixo da programação devido a restrições operacionais associadas ao alerta de condições meteorológicas severas.",
+      "Intercâmbios: o fluxo para o Sul ficou abaixo do programado, com inversão de sentido e carga inferior à previsão. O intercâmbio do Nordeste ficou superior ao programado pela maior geração eólica.",
+      "Exportação Brasil–Argentina via Garabi I abaixo do programado, associada à maior demanda e à menor geração térmica no sistema argentino."
+    ],
+    "restricoes": [
+      {
+        "subsistema": "SUL",
+        "maximo_mw": 120,
+        "periodo": "06:51–15:30",
+        "motivo": "Energético"
+      },
+      {
+        "subsistema": "SE/CO",
+        "maximo_mw": 499,
+        "periodo": "06:51–15:43",
+        "motivo": "Confiabilidade e energético"
+      },
+      {
+        "subsistema": "NE",
+        "maximo_mw": 10886,
+        "periodo": "00:00–02:00, 02:04–19:15 e 19:40–22:06",
+        "motivo": "Confiabilidade, elétrico e energético"
+      },
+      {
+        "subsistema": "N",
+        "maximo_mw": null,
+        "periodo": "06:51–13:18",
+        "motivo": "Energético; apenas limitação, sem pico numérico reportado"
+      }
+    ],
+    "ocorrencias": [
+      {
+        "categoria": "ocorrencias",
+        "texto": "O ONS informou que não havia ocorrências a relatar."
+      },
+      {
+        "categoria": "integracao",
+        "texto": "Entrada de unidade geradora da UTE Portocém I, no Pará, reforçando o atendimento da carga e a confiabilidade."
+      },
+      {
+        "categoria": "adicionais",
+        "texto": "Recorde de carga média no SE/CO: 55.887 MWmed, superando 55.559 MWmed de 18/02/2025. Não confundir com demanda máxima instantânea."
+      }
+    ],
+    "status_destaques": "Seção 4 do IPDO público, conferida nas páginas 3 e 4; Excel desta data ainda não localizado no SINtegre.",
+    "status_restricoes": "Quatro submercados com restrições informadas; três com pico numérico e Norte apenas com limitação."
   }
 }

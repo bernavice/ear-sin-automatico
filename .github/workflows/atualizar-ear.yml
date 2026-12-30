@@ -30,6 +30,7 @@ on:
       - 'atualizar_ipdo.py'
       - 'ipdo_enrichment.py'
       - 'ipdo_agente.py'
+      - 'ipdo_excel_texto.py'
       - 'dados/ipdo/agente/*.json'
       - 'tests/test_ipdo_agente.py'
       - 'dados/ipdo/*.pdf'
@@ -66,6 +67,8 @@ jobs:
       pld_html_sha256: ${{ steps.status_publicacao.outputs.pld_html_sha256 }}
       comparativo_html_sha256: ${{ steps.status_publicacao.outputs.comparativo_html_sha256 }}
       comparativo_dados_sha256: ${{ steps.status_publicacao.outputs.comparativo_dados_sha256 }}
+      ipdo_html_sha256: ${{ steps.status_publicacao.outputs.ipdo_html_sha256 }}
+      ipdo_json_sha256: ${{ steps.status_publicacao.outputs.ipdo_json_sha256 }}
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
@@ -298,6 +301,8 @@ jobs:
           EXPECTED_COMPARATIVO_HASH: ${{ needs.atualizar-dados.outputs.comparativo_html_sha256 }}
           EXPECTED_COMPARATIVO_DATA_HASH: ${{ needs.atualizar-dados.outputs.comparativo_dados_sha256 }}
           EXPECTED_COMMIT_SHA: ${{ needs.atualizar-dados.outputs.commit_sha }}
+          EXPECTED_IPDO_HTML_HASH: ${{ needs.atualizar-dados.outputs.ipdo_html_sha256 }}
+          EXPECTED_IPDO_JSON_HASH: ${{ needs.atualizar-dados.outputs.ipdo_json_sha256 }}
           PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 validar_publicacao.py public --url "$PUBLIC_URL"
 

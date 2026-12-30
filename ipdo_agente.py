@@ -162,3 +162,23 @@ def merge_sections(history, publications):
         entry["fontes_secoes"] = {**entry.get("fontes_secoes", {}), "demanda_7": publication["origem"]}
         bydate[day] = entry
     return sorted(bydate.values(), key=lambda r: r["data"])[-365:]
+
+
+def select_narratives(publications, latest):
+    """Mostra a última seção 4 do Excel sem confundi-la com uma edição pública posterior."""
+    def block(day, origin, sections):
+        return {"data":day,"origem":origin, **{k:sections[k] for k in
+                ("destaques","restricoes","ocorrencias","status_destaques","status_restricoes") if k in sections}}
+    valid = [p for p in publications if {"destaques","restricoes"}.issubset(p["secoes"])]
+    excel = next((p for p in reversed(valid) if p["origem"]=="excel-sintegre"),None)
+    newest = valid[-1] if valid else None
+    result=[]
+    if excel:
+        result.append(block(excel["data"],excel["origem"],excel["secoes"]))
+    if newest and (not excel or newest["data"]!=excel["data"]):
+        result.append(block(newest["data"],newest["origem"],newest["secoes"]))
+    # Se o IPDO do dia tiver avançado e ainda não houver saída do agente, não
+    # apresentar a seção 4 de ontem como sendo a de hoje.
+    if latest and (not newest or latest["data"]>newest["data"]):
+        result.append(block(latest["data"],latest.get("fontes_secoes",{}).get("destaques",latest.get("origem")),latest))
+    return result
