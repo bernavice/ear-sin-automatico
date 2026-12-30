@@ -7927,22 +7927,56 @@
         "ear": 56.8
       }
     ],
-    "destaques": [],
-    "restricoes": [],
-    "ocorrencias": [],
-    "status_destaques": "Não foi possível recuperar destaques completos; consulte a seção 4 do PDF.",
-    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
-    "diagnostico_texto": {
-      "secao4_encontrada": true,
-      "paginas": [
-        3,
-        4
-      ],
-      "subsecoes_detectadas": [],
-      "destaques_extraidos": 0,
-      "restricoes_extraidas": 0,
-      "outras_ocorrencias_extraidas": 0
-    },
+    "destaques": [
+      "Sul: geração hidrelétrica abaixo do programado, com carga regional menor e produção renovável do SIN acima da previsão.",
+      "Sudeste/Centro-Oeste: geração hidrelétrica menor que a programada, diante da carga abaixo da previsão e de maior produção renovável no SIN.",
+      "Nordeste: carga abaixo da previsão. Norte: o ONS não relatou desvios nessa subseção.",
+      "Intercâmbios: Sul e Nordeste apresentaram valores superiores à programação. No Sul, a carga menor foi o fator indicado; no NE, carga menor e mais geração eólica.",
+      "Norte: recebimento de energia inferior ao previsto, associado à geração térmica acima do programado.",
+      "Exportação Brasil–Argentina, via Garabi I, abaixo da programação em razão da menor demanda argentina."
+    ],
+    "restricoes": [
+      {
+        "subsistema": "SUL",
+        "maximo_mw": 95,
+        "periodo": "06:50–14:39",
+        "motivo": "Energético"
+      },
+      {
+        "subsistema": "SE/CO",
+        "maximo_mw": 452,
+        "periodo": "06:52–14:44",
+        "motivo": "Energético"
+      },
+      {
+        "subsistema": "NE",
+        "maximo_mw": 5226,
+        "periodo": "06:53–18:34 e 19:12–23:59",
+        "motivo": "Confiabilidade e energético"
+      },
+      {
+        "subsistema": "N",
+        "maximo_mw": 105,
+        "periodo": "06:50–13:46",
+        "motivo": "Energético"
+      }
+    ],
+    "ocorrencias": [
+      {
+        "categoria": "ocorrencias",
+        "texto": "O ONS informou que não havia ocorrências a relatar."
+      },
+      {
+        "categoria": "integracao",
+        "texto": "Não houve informação a relatar sobre integração de novas instalações."
+      },
+      {
+        "categoria": "adicionais",
+        "texto": "Sem informações adicionais no boletim."
+      }
+    ],
+    "status_destaques": "Seção 4 do IPDO Editável, caixas de texto DrawingML; conferida integralmente com o PDF oficial da mesma data.",
+    "status_restricoes": "Quatro submercados com restrições informadas; picos instantâneos em MW.",
     "capacidade_55": {
       "total": {
         "usina": "Total",
@@ -8020,7 +8054,12 @@
       "novo_recorde": null
     },
     "fontes_secoes": {
-      "demanda_7": "excel-sintegre"
+      "demanda_7": "excel-sintegre",
+      "destaques": "excel-sintegre",
+      "restricoes": "excel-sintegre",
+      "ocorrencias": "excel-sintegre",
+      "status_destaques": "excel-sintegre",
+      "status_restricoes": "excel-sintegre"
     }
   },
   {
@@ -8096,22 +8135,55 @@
         "ear": 57.7
       }
     ],
-    "destaques": [],
-    "restricoes": [],
-    "ocorrencias": [],
-    "status_destaques": "Destaques completos aguardando validação na seção 4 do IPDO.",
-    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
-    "diagnostico_texto": {
-      "secao4_encontrada": true,
-      "paginas": [
-        3,
-        4
-      ],
-      "subsecoes_detectadas": [],
-      "destaques_extraidos": 0,
-      "restricoes_extraidas": 0,
-      "outras_ocorrencias_extraidas": 0
-    },
+    "destaques": [
+      "Sul: hidrelétricas produziram menos que o programado, acompanhando a carga regional inferior à previsão.",
+      "Sudeste/Centro-Oeste: geração hidráulica menor que o previsto, com demanda menor no Sul e produção eólica maior no NE.",
+      "Itaipu: produção destinada ao Brasil abaixo da programação devido a restrições operacionais associadas ao alerta de condições meteorológicas severas.",
+      "Intercâmbios: o fluxo para o Sul ficou abaixo do programado, com inversão de sentido e carga inferior à previsão. O intercâmbio do Nordeste ficou superior ao programado pela maior geração eólica.",
+      "Exportação Brasil–Argentina via Garabi I abaixo do programado, associada à maior demanda e à menor geração térmica no sistema argentino."
+    ],
+    "restricoes": [
+      {
+        "subsistema": "SUL",
+        "maximo_mw": 120,
+        "periodo": "06:51–15:30",
+        "motivo": "Energético"
+      },
+      {
+        "subsistema": "SE/CO",
+        "maximo_mw": 499,
+        "periodo": "06:51–15:43",
+        "motivo": "Confiabilidade e energético"
+      },
+      {
+        "subsistema": "NE",
+        "maximo_mw": 10886,
+        "periodo": "00:00–02:00, 02:04–19:15 e 19:40–22:06",
+        "motivo": "Confiabilidade, elétrico e energético"
+      },
+      {
+        "subsistema": "N",
+        "maximo_mw": null,
+        "periodo": "06:51–13:18",
+        "motivo": "Energético; apenas limitação, sem pico numérico reportado"
+      }
+    ],
+    "ocorrencias": [
+      {
+        "categoria": "ocorrencias",
+        "texto": "O ONS informou que não havia ocorrências a relatar."
+      },
+      {
+        "categoria": "integracao",
+        "texto": "Entrada de unidade geradora da UTE Portocém I, no Pará, reforçando o atendimento da carga e a confiabilidade."
+      },
+      {
+        "categoria": "adicionais",
+        "texto": "Recorde de carga média no SE/CO: 55.887 MWmed, superando 55.559 MWmed de 18/02/2025. Não confundir com demanda máxima instantânea."
+      }
+    ],
+    "status_destaques": "Seção 4 do IPDO público, conferida nas páginas 3 e 4; Excel desta data ainda não localizado no SINtegre.",
+    "status_restricoes": "Quatro submercados com restrições informadas; três com pico numérico e Norte apenas com limitação.",
     "capacidade_55": {
       "total": {
         "usina": "Total",
@@ -8279,6 +8351,11 @@
       "novo_recorde": null
     },
     "fontes_secoes": {
+      "destaques": "pdf-ons",
+      "restricoes": "pdf-ons",
+      "ocorrencias": "pdf-ons",
+      "status_destaques": "pdf-ons",
+      "status_restricoes": "pdf-ons",
       "demanda_7": "pdf-ons"
     }
   }
