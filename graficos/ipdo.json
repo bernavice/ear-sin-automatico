@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-30T14:18:03-03:00",
+  "gerado_em": "2026-12-30T14:31:11-03:00",
   "modo": "producao",
   "ipdo": {
     "data": "2026-12-29",
@@ -73535,60 +73535,6 @@
     ]
   },
   "destaques_edicoes": [
-    {
-      "data": "2026-12-28",
-      "origem": "excel-sintegre",
-      "destaques": [
-        "Sul: geração hidrelétrica abaixo do programado, com carga regional menor e produção renovável do SIN acima da previsão.",
-        "Sudeste/Centro-Oeste: geração hidrelétrica menor que a programada, diante da carga abaixo da previsão e de maior produção renovável no SIN.",
-        "Nordeste: carga abaixo da previsão. Norte: o ONS não relatou desvios nessa subseção.",
-        "Intercâmbios: Sul e Nordeste apresentaram valores superiores à programação. No Sul, a carga menor foi o fator indicado; no NE, carga menor e mais geração eólica.",
-        "Norte: recebimento de energia inferior ao previsto, associado à geração térmica acima do programado.",
-        "Exportação Brasil–Argentina, via Garabi I, abaixo da programação em razão da menor demanda argentina."
-      ],
-      "restricoes": [
-        {
-          "subsistema": "SUL",
-          "maximo_mw": 95,
-          "periodo": "06:50–14:39",
-          "motivo": "Energético"
-        },
-        {
-          "subsistema": "SE/CO",
-          "maximo_mw": 452,
-          "periodo": "06:52–14:44",
-          "motivo": "Energético"
-        },
-        {
-          "subsistema": "NE",
-          "maximo_mw": 5226,
-          "periodo": "06:53–18:34 e 19:12–23:59",
-          "motivo": "Confiabilidade e energético"
-        },
-        {
-          "subsistema": "N",
-          "maximo_mw": 105,
-          "periodo": "06:50–13:46",
-          "motivo": "Energético"
-        }
-      ],
-      "ocorrencias": [
-        {
-          "categoria": "ocorrencias",
-          "texto": "O ONS informou que não havia ocorrências a relatar."
-        },
-        {
-          "categoria": "integracao",
-          "texto": "Não houve informação a relatar sobre integração de novas instalações."
-        },
-        {
-          "categoria": "adicionais",
-          "texto": "Sem informações adicionais no boletim."
-        }
-      ],
-      "status_destaques": "Seção 4 do IPDO Editável, caixas de texto DrawingML; conferida integralmente com o PDF oficial da mesma data.",
-      "status_restricoes": "Quatro submercados com restrições informadas; picos instantâneos em MW."
-    },
     {
       "data": "2026-12-29",
       "origem": "pdf-ons",
