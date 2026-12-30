@@ -39,11 +39,13 @@
 
 
 
+<button role="tab" id="botao-panorama" aria-selected="false" aria-controls="aba-panorama" onclick="selecionar('panorama')">Panorama · Diário</button>
 <button role="tab" id="botao-operacao" aria-selected="true" aria-controls="aba-operacao" onclick="selecionar('operacao')">Operação</button>
 <button role="tab" id="botao-ipdo" aria-selected="false" aria-controls="aba-ipdo" onclick="selecionar('ipdo')">IPDO · Curto Prazo</button>
 <button role="tab" id="botao-ena" aria-selected="false" aria-controls="aba-ena" onclick="selecionar('ena')">ENA · Afluências</button>
 <button role="tab" id="botao-ear" aria-selected="false" aria-controls="aba-ear" onclick="selecionar('ear')">EAR · Armazenamento</button>
 <button role="tab" id="botao-pld" aria-selected="false" aria-controls="aba-pld" onclick="selecionar('pld')">PLD · Preços</button>
+<button role="tab" id="botao-modulacao" aria-selected="false" aria-controls="aba-modulacao" onclick="selecionar('modulacao')">Modulação</button>
 <button role="tab" id="botao-mercado" aria-selected="false" aria-controls="aba-mercado" onclick="selecionar('mercado')">Mercado · Negócios</button>
 <button role="tab" id="botao-newave" aria-selected="false" aria-controls="aba-newave" onclick="selecionar('newave')">Projeções Newave</button>
 <button role="tab" id="botao-comparativo_decks_newave" aria-selected="false" aria-controls="aba-comparativo_decks_newave" onclick="selecionar('comparativo_decks_newave')">Comparativo Decks Newave</button>
@@ -58,7 +60,7 @@
 
 
 <section class="aba ativa" id="aba-operacao" role="tabpanel" aria-labelledby="botao-operacao"><div class="molde"><iframe id="quadro-operacao" title="Operação do SIN" src="operacao.html" loading="eager" style="height:3450px"></iframe></div></section>
-<section class="aba" id="aba-ipdo" role="tabpanel" aria-labelledby="botao-ipdo"><div class="molde"><iframe id="quadro-ipdo" title="IPDO - Operação de Curtíssimo Prazo" src="ipdo.html?v=022915bc93cc" loading="lazy" style="height:2000px"></iframe></div></section>
+<section class="aba" id="aba-ipdo" role="tabpanel" aria-labelledby="botao-ipdo"><div class="molde"><iframe id="quadro-ipdo" title="IPDO - Operação de Curtíssimo Prazo" src="ipdo.html?v=ffc4336a5b89" loading="lazy" style="height:2000px"></iframe></div></section>
 <section class="aba" id="aba-ena" role="tabpanel" aria-labelledby="botao-ena"><div class="molde"><iframe id="quadro-ena" title="Energia natural afluente" src="ena.html" loading="eager" style="height:1900px"></iframe></div></section>
 <section class="aba" id="aba-ear" role="tabpanel" aria-labelledby="botao-ear"><div class="molde"><iframe id="quadro-ear" title="Energia armazenada" src="ear_sin.html" loading="eager" style="height:1900px"></iframe></div></section>
 <section class="aba" id="aba-pld" role="tabpanel" aria-labelledby="botao-pld"><div class="molde"><iframe id="quadro-pld" title="PLD" src="pld.html" loading="eager" style="height:3300px"></iframe></div></section>
@@ -68,6 +70,8 @@
 <section class="aba" id="aba-decomp" role="tabpanel" aria-labelledby="botao-decomp"><div class="molde"><iframe id="quadro-decomp" title="Projeções Decomp" src="decomp.html" loading="lazy" style="height:4200px"></iframe></div></section>
 <section class="aba" id="aba-mre" role="tabpanel" aria-labelledby="botao-mre"><div class="molde"><iframe id="quadro-mre" title="Ajuste MRE" src="ajuste_mre.html" loading="lazy" style="height:2100px"></iframe></div></section>
 <section class="aba" id="aba-ena-lp" role="tabpanel" aria-labelledby="botao-ena-lp"><div class="molde"><iframe id="quadro-ena-lp" title="ENA - Projeção Longo Prazo" src="ena_longo_prazo.html" loading="lazy" style="height:1900px"></iframe></div></section>
+<section class="aba" id="aba-modulacao" role="tabpanel" aria-labelledby="botao-modulacao"><div class="molde"><iframe id="quadro-modulacao" title="Modulação" src="modulacao.html?v=4471db7d1732" loading="lazy" style="height:1600px"></iframe></div></section>
+<section class="aba" id="aba-panorama" role="tabpanel" aria-labelledby="botao-panorama"><div class="molde"><iframe id="quadro-panorama" title="Panorama · Diário" src="panorama.html?v=291222c3e9d6" loading="lazy" style="height:1600px"></iframe></div></section>
 </main>
 <script>
   // Os graficos do Plotly carregados em iframes ocultos precisam ser
