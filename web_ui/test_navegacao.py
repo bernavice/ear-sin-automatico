@@ -108,7 +108,9 @@ def check_ipdo(frame):
             assert all(t in text for t in terms), f'IPDO: recorde sem dia/hora em {selector}: {text}'
     editions=data.get('destaques_edicoes') or []
     if editions:
+        assert len(editions)==1, 'IPDO deve conter apenas a edição mais recente'
         frame.locator('#highlights .highlights-flex').first.wait_for(timeout=90000)
+        assert frame.locator('#highlights .highlights-flex').count()==1, 'IPDO exibiu mais de uma edição'
         text=frame.locator('#highlights').inner_text()
         for ed in editions:
             assert '/'.join(reversed(ed['data'].split('-'))) in text

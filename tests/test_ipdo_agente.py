@@ -53,17 +53,29 @@ class TestIpdoAgent(unittest.TestCase):
         self.assertEqual(result["demanda_7"]["recorde_hora"],"14:00")
         self.assertEqual(result["balanco"],[])
 
-    def test_excel_narrative_kept_when_pdf_newer(self):
+    def test_only_latest_pdf_when_excel_older(self):
         excel = {"data":"2026-12-28","origem":"excel-sintegre","secoes":{"destaques":["Excel 28"],"restricoes":[{"subsistema":"NE","maximo_mw":5226}]}}
         pdf = {"data":"2026-12-29","origem":"pdf-ons","secoes":{"destaques":["PDF 29"],"restricoes":[{"subsistema":"NE","maximo_mw":10886}]}}
         rows=select_narratives([excel,pdf],{"data":"2026-12-29"})
-        self.assertEqual([(r["origem"],r["data"]) for r in rows],[("excel-sintegre","2026-12-28"),("pdf-ons","2026-12-29")])
-        self.assertEqual(rows[0]["restricoes"][0]["maximo_mw"],5226)
-        self.assertEqual(rows[1]["restricoes"][0]["maximo_mw"],10886)
+        self.assertEqual([(r["origem"],r["data"]) for r in rows],[("pdf-ons","2026-12-29")])
+        self.assertEqual(rows[0]["restricoes"][0]["maximo_mw"],10886)
 
     def test_same_day_excel_not_duplicated(self):
         excel={"data":"2026-12-29","origem":"excel-sintegre","secoes":{"destaques":["Excel"],"restricoes":[]}}
-        self.assertEqual(len(select_narratives([excel],{"data":"2026-12-29"})),1)
+        pdf={"data":"2026-12-29","origem":"pdf-ons","secoes":{"destaques":["PDF"],"restricoes":[]}}
+        rows=select_narratives([excel,pdf],{"data":"2026-12-29"})
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["origem"],"excel-sintegre")
+        self.assertEqual(rows[0]["destaques"],["Excel"])
+
+    def test_newer_edition_without_narrative_never_shows_old_text(self):
+        excel={"data":"2026-12-28","origem":"excel-sintegre","secoes":{"destaques":["Excel antigo"],"restricoes":[]}}
+        pdf={"data":"2026-12-29","origem":"pdf-ons","secoes":{}}
+        rows=select_narratives([excel,pdf],{"data":"2026-12-28"})
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["data"],"2026-12-29")
+        self.assertEqual(rows[0]["destaques"],[])
+        self.assertEqual(select_narratives([excel],{"data":"2026-12-30","origem":"pdf-ons","destaques":["Novo"],"restricoes":[]})[0]["destaques"],["Novo"])
 
     def test_invalid_json_does_not_block_panel(self):
         with tempfile.TemporaryDirectory() as tmp:

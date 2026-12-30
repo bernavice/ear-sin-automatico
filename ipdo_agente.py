@@ -165,20 +165,31 @@ def merge_sections(history, publications):
 
 
 def select_narratives(publications, latest):
-    """Mostra a última seção 4 do Excel sem confundi-la com uma edição pública posterior."""
+    """Exibe exclusivamente a seção 4 da edição de operação mais recente.
+
+    Excel tem prioridade apenas quando é da mesma data da edição mais recente.
+    Não recuperar destaques de dia anterior quando faltar texto do dia atual.
+    """
     def block(day, origin, sections):
         return {"data":day,"origem":origin, **{k:sections[k] for k in
                 ("destaques","restricoes","ocorrencias","status_destaques","status_restricoes") if k in sections}}
-    valid = [p for p in publications if {"destaques","restricoes"}.issubset(p["secoes"])]
-    excel = next((p for p in reversed(valid) if p["origem"]=="excel-sintegre"),None)
-    newest = valid[-1] if valid else None
-    result=[]
-    if excel:
-        result.append(block(excel["data"],excel["origem"],excel["secoes"]))
-    if newest and (not excel or newest["data"]!=excel["data"]):
-        result.append(block(newest["data"],newest["origem"],newest["secoes"]))
-    # Se o IPDO do dia tiver avançado e ainda não houver saída do agente, não
-    # apresentar a seção 4 de ontem como sendo a de hoje.
-    if latest and (not newest or latest["data"]>newest["data"]):
-        result.append(block(latest["data"],latest.get("fontes_secoes",{}).get("destaques",latest.get("origem")),latest))
-    return result
+    dates = [p["data"] for p in publications]
+    if latest:
+        dates.append(latest["data"])
+    if not dates:
+        return []
+    day = max(dates)
+    current = [p for p in publications if p["data"] == day]
+    valid = [p for p in current if {"destaques","restricoes"}.issubset(p["secoes"])]
+    if valid:
+        selected=max(valid,key=lambda p:p["origem"]=="excel-sintegre")
+        return [block(day,selected["origem"],selected["secoes"])]
+    if latest and latest["data"] == day:
+        return [block(day,latest.get("fontes_secoes",{}).get("destaques",latest.get("origem")),latest)]
+    # Uma edição nova já foi identificada, mas ainda não tem a seção 4 validada.
+    selected=max(current,key=lambda p:p["origem"]=="excel-sintegre")
+    return [block(day,selected["origem"],{
+        "destaques":[],"restricoes":[],"ocorrencias":[],
+        "status_destaques":"Destaques da edição mais recente aguardando validação.",
+        "status_restricoes":"Restrições da edição mais recente aguardando validação."
+    })]
