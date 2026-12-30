@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "data": "2026-12-30",
+  "insumos_sha256": "83cca49824adf01bdcf650447455f36ef333a54e24ee749c88d8b4ef53efd8ff",
+  "horizontes": [
+    {
+      "id": "curto",
+      "vies": "Spot confortável; prêmio no futuro",
+      "texto": "PLD de 30/12 em R$ 57,31/MWh nos quatro submercados, EAR SIN de 61,3% e ENA diária de 104% da MLT sustentam o alívio. Porém, Norte e NE têm ENA abaixo de 50% da MLT nesse dia. Os negócios de 30/12 indicam jan/27 a R$ 94,28 e Q1 a R$ 132,41, acima das médias NEWAVE de janeiro a março (R$ 46,32–68,64). Vejo prêmio pelo risco hidrológico, apesar do cenário central favorável.",
+      "atencao": "Chuvas SE/CO: projeção VE de 96,7%, 90,1% e 87,9% da MLT de jan a mar; descolamento e restrições de renováveis."
+    },
+    {
+      "id": "medio",
+      "vies": "Pressão sazonal de alta; risco de GSF",
+      "texto": "Os negócios em 30/12 sobem de R$ 202,00 no Q2 para R$ 239,17 no Q3 e R$ 281,00 no Q4. O NEWAVE Jan/27 (2.000 séries) aponta média SE/CO de R$ 347,10/MWh no ano e R$ 574,12 em setembro, frente ao anual negociado a R$ 240,21 (+9,4%). A combinação de menor ENA projetada no período seco e GSF realizado de 87,9% em jan–nov/26 recomenda cautela com exposição descoberta.",
+      "atencao": "EAR ao fim da estação úmida, revisão da curva, GSF de dez estimado em 83,7% e risco de liquidação."
+    },
+    {
+      "id": "longo",
+      "vies": "Dispersão elevada; perfil de entrega importa",
+      "texto": "O anual 2028 negociou R$ 255,25 em 23/12, frente à média NEWAVE de R$ 404,82. Os negócios de 2029–2031 são mais antigos e indicam R$ 210–231/MWh; não equivalem a preços atuais ou aos cenários simulados. Além do risco hidrológico, o corte GNRa de 15,2% em 29/12 e a modulação solar SE/CO de −R$ 8,98/MWh no mês mostram que preço médio não basta para avaliar a receita.",
+      "atencao": "Expansão da oferta, transmissão e flexibilidade; liquidez, preço de captura e modulação (hídrica SE/CO +R$ 1,96; eólica NE +R$ 3,09)."
+    }
+  ]
+}

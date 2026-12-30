@@ -29,6 +29,9 @@ on:
       - 'atualizar_ena_longo_prazo.py'
       - 'atualizar_modulacao.py'
       - 'atualizar_panorama.py'
+      - 'panorama_analise.py'
+      - 'dados/panorama/analise_ia.json'
+      - 'tests/test_panorama_analise.py'
       - 'tests/test_modulacao.py'
       - 'dados/operacao_sin/**'
       - 'atualizar_ipdo.py'
@@ -162,6 +165,7 @@ jobs:
       - name: Calcular modulação horária e panorama diário
         run: |
           python -m unittest discover -s tests -p 'test_modulacao.py'
+          python -m unittest discover -s tests -p 'test_panorama_analise.py'
           python atualizar_modulacao.py
           python atualizar_panorama.py
       - name: Conferir painel completo
@@ -330,5 +334,6 @@ jobs:
           EXPECTED_PANORAMA_JSON_HASH: ${{ needs.atualizar-dados.outputs.panorama_json_sha256 }}
           PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 validar_publicacao.py public --url "$PUBLIC_URL"
+
 
 
