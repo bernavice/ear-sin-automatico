@@ -3,7 +3,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 from atualizar_modulacao import calculate, FONTES, SUBS
-from atualizar_panorama import gsf_summary
+from panorama_indicadores import gsf_indicators
 
 
 def sample():
@@ -62,11 +62,12 @@ class ModulationTests(unittest.TestCase):
             self.assertEqual((r["media"],r["minimo"],r["maximo"],r["amplitude"]),(10,0,20,20))
 
     def test_gsf_factor(self):
-        d={"meta":{"g_default":.9,"gf_default":1},"tabelas":{"gsf":{"2026":{"1":-.2,"2":0}},"gf_sem":{"2026":{"3":100}}},"ons":{"2026":{"3":100}}}
-        r=gsf_summary(d,date(2026,3,10))
-        self.assertIsNone(r["realizado_mes"])
-        self.assertAlmostEqual(r["ytd_realizado"],(80*31+100*28)/59)
-        self.assertAlmostEqual(r["projecao_mes"],90)
+        d={"meta":{"g_default":.9,"gf_default":1},"tabelas":{"gsf":{"2026":{"1":-.2,"2":0}},"gf_aj":{"2026":{"1":100,"2":100}},"gf_sem":{"2026":{"3":100}}},"ons":{"2026":{"3":100}}}
+        r=gsf_indicators(d,{},date(2026,3,10),date(2026,3,10))
+        self.assertEqual(r["mensal_status"],"estimado ONS")
+        self.assertAlmostEqual(r["ytd"],(80*31+100*28+90*10)/69)
+        self.assertAlmostEqual(r["mensal"],90)
+        self.assertIsNone(r["fechamento"])
 
 
 if __name__=="__main__":unittest.main()
