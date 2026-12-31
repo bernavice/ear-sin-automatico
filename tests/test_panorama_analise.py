@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
-from panorama_analise import build_inputs, digest, enrich, delivery, market_curve
+from panorama_analise import build_inputs, digest, enrich, delivery, market_curve, history_summary, structural_inputs
 
 class TestAnalise(unittest.TestCase):
     def setUp(self):
@@ -38,6 +38,31 @@ class TestAnalise(unittest.TestCase):
         self.assertNotEqual(d["analise_insumos_hash"],h)
         self.assertEqual(len(d["analise_mercado"]["horizontes"]),3)
         self.assertEqual(enrich(self.root,copy.deepcopy(self.pano),date(2026,12,31))["analise_mercado"]["origem"],"regras")
+    def test_history_same_cutoff_and_weighted_ena(self):
+        ear=["data;earsin"]
+        ena=["data;enasinabs;enasinmlt"]
+        for y in range(2021,2027):
+            ear.append(f"{y}-12-02;{40+y-2021}")
+            # Day 1 at 100% MLT, day 2 at 200% with three times the weight.
+            ena.extend([f"{y}-12-01;100;100",f"{y}-12-02;600;300"])
+        ear.append("2026-12-03;99")
+        ena.append("2026-12-03;10000;1")
+        (self.root/"dados/ear_diaria.csv").write_text("\n".join(ear))
+        (self.root/"dados/ena_diaria.csv").write_text("\n".join(ena))
+        p={"ear":{"data":"2026-12-02"},"ena":{"data":"2026-12-02"}}
+        h=history_summary(self.root,p,self.asof)
+        er=h["ear"]["linhas"][0];nr=h["ena"]["linhas"][0]
+        self.assertEqual((er["atual"],er["media_5"],er["posicao"]),(45,42,1))
+        self.assertEqual(nr["atual"],175)
+        self.assertEqual(nr["anos_anteriores"],5)
+        # Missing day and duplicate day are not silently replaced with zero.
+        (self.root/"dados/ena_diaria.csv").write_text("\n".join(ena[:-2]))
+        self.assertIsNone(history_summary(self.root,p,self.asof)["ena"]["linhas"][0]["atual"])
+    def test_structural_input_excludes_partial_years(self):
+        g={"tipo":"mercado","unidade":"MWm","atual":{"referencia":"2027-01"},"anual":[{"ano":2026,"meses_atual":12},{"ano":2027,"meses_atual":12},{"ano":2028,"meses_atual":11}]}
+        v=structural_inputs({"grupos":[g]},self.asof)
+        self.assertEqual([a["ano"] for a in v["mercado"]["anual"]],[2027])
+        self.assertNotIn("saldo",v)
     def test_missing_sources(self):
         (self.root/"dados/precos_mercado_diario.csv").unlink()
         result=enrich(self.root,{},self.asof)
@@ -45,3 +70,4 @@ class TestAnalise(unittest.TestCase):
         self.assertEqual(len(result["analise_mercado"]["horizontes"]),3)
 
 if __name__=="__main__":unittest.main()
+

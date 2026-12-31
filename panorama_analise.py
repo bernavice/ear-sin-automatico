@@ -77,6 +77,71 @@ def market_curve(root,asof):
 def pick(d,keys):
     return {k:d.get(k) for k in keys}
 
+SUBS_HIDRO = (
+    ("SIN","earsin","enasinabs","enasinmlt"),
+    ("SE/CO","earse","enaseabs","enasemlt"),
+    ("Sul","earsu","enasuabs","enasunmlt"),
+    ("Nordeste","earne","enaneabs","enanenmlt"),
+    ("Norte","earn","enanabs","enannmlt"),
+)
+
+def history_summary(root, pano, asof):
+    """Compara a mesma época do ano, sem assumir dados ausentes como zero.
+    EAR: estoque na data exata. ENA: soma da ENA diária / soma da MLT
+    diária, do início do mês à mesma data de corte; exige todos os dias.
+    Cada fonte tem sua própria data. Anos anteriores ausentes ficam explícitos.
+    """
+    result={}
+    for key in ("ear","ena"):
+        ref=(pano.get(key) or {}).get("data")
+        try:
+            cutoff=date.fromisoformat(ref)
+            if cutoff>asof: continue
+            t=pd.read_csv(root/f"dados/{key}_diaria.csv",sep=";",decimal=",")
+            t["data"]=pd.to_datetime(t["data"],format="%Y-%m-%d",errors="coerce")
+            t=t.dropna(subset=["data"])
+        except (OSError,ValueError,TypeError,KeyError):
+            continue
+        rows=[]
+        for sub,ear_col,abs_col,mlt_col in SUBS_HIDRO:
+            vals=[]
+            for year in range(cutoff.year-5,cutoff.year+1):
+                try: end=date(year,cutoff.month,cutoff.day)
+                except ValueError: continue
+                if key=="ear":
+                    a=t.loc[t.data.eq(pd.Timestamp(end))]
+                    value=num(a.iloc[0].get(ear_col)) if len(a)==1 else None
+                    if value is not None and not 0<=value<=100: value=None
+                else:
+                    a=t.loc[t.data.between(pd.Timestamp(end.replace(day=1)),pd.Timestamp(end))]
+                    if len(a)!=end.day or a.data.nunique()!=end.day or not {abs_col,mlt_col}.issubset(a.columns):
+                        continue
+                    av=[num(v) for v in a[abs_col]]; mv=[num(v) for v in a[mlt_col]]
+                    value=100*sum(av)/sum(mv) if all(v is not None and v>=0 for v in av) and all(v is not None and v>0 for v in mv) else None
+                if value is not None: vals.append({"ano":year,"valor":round(value,3)})
+            current=next((v["valor"] for v in vals if v["ano"]==cutoff.year),None)
+            prev=[v["valor"] for v in vals if v["ano"]<cutoff.year]
+            avg=round(sum(prev)/len(prev),3) if prev else None
+            rows.append(dict(submercado=sub,atual=current,anos=vals,anos_anteriores=len(prev),
+                             media_5=avg,min_5=min(prev) if prev else None,max_5=max(prev) if prev else None,
+                             delta_pp=round(current-avg,3) if current is not None and avg is not None else None,
+                             posicao=1+sum(v>current for v in prev) if current is not None and prev else None))
+        result[key]={"data":ref,"metodo":"estoque na mesma data" if key=="ear" else "ENA/MLT ponderada desde o primeiro dia do mês até a data de corte",
+                     "anos_referencia":list(range(cutoff.year-5,cutoff.year)),"linhas":rows}
+    return result
+
+def structural_inputs(deck, asof):
+    """Primeiro componente (demanda do deck) e MMGD em separado.
+    Não inferir sobra de energia/contratos sem oferta comparável validada.
+    """
+    result={}
+    for g in deck.get("grupos",[]):
+        kind=g.get("tipo")
+        if kind not in ("mercado","mmgd"): continue
+        result[kind]={"referencia":g.get("atual",{}).get("referencia"),"arquivo":g.get("atual",{}).get("arquivo"),
+                      "unidade":g.get("unidade"),"anual":[a for a in g.get("anual",[]) if a.get("ano",0)>asof.year and a.get("meses_atual")==12]}
+    return result
+
 def build_inputs(root,pano,asof):
     nw=read_optional(root/"dados/newave_resumo.json")
     ep=read_optional(root/"graficos/ena_longo_prazo.json")
@@ -120,6 +185,7 @@ def build_inputs(root,pano,asof):
                 periodos={"curto":[monthfmt(start),monthfmt(start+2)],"medio":[monthfmt(start+3),monthfmt(start+11)],"longo":[monthfmt(start+12),None]},
                 pld_data=pano.get("pld_data"),pld_diario=pano.get("pld_diario",[]),pld_mtd=pano.get("pld_mtd",[]),
                 ear=pano.get("ear",{}),ena=pano.get("ena",{}),gsf=pano.get("gsf",{}),
+                hidrologia_historica=history_summary(root,pano,asof),estrutura=structural_inputs(deck,asof),
                 ipdo_data=pano.get("ipdo_data"),balanco=d.get("balanco",[]),destaques=d.get("destaques",[]),
                 demanda=d.get("demanda_maxima"),curtailment=d.get("curtailment_painel_ons"),termicas=d.get("termicas_por_motivo",{}).get("sin"),
                 modulacao=pano.get("modulacao",[]),mod_ate=pano.get("mod_ate"),
@@ -154,15 +220,28 @@ def rules(x):
     medium_vies=("Pressão sazonal de alta" if svals and mvals and sum(mvals)/len(mvals)>sum(svals)/len(svals) else "Cenário sazonal a confirmar")
     long_vies="Risco estrutural e dispersão"
     short_text=f'PLD SE/CO de {date_pt(x.get("pld_data"))}: R$ {fmt(spot,2)}/MWh. EAR SIN {fmt(e1)}%; ENA diária SIN {fmt(en)}% MLT.'
+    hist=x.get("hidrologia_historica",{})
+    eh=next((r for r in hist.get("ear",{}).get("linhas",[]) if r["submercado"]=="SIN"),{})
+    nh=next((r for r in hist.get("ena",{}).get("linhas",[]) if r["submercado"]=="SIN"),{})
+    if eh.get("anos_anteriores")==5 and eh.get("delta_pp") is not None:
+        short_text+=f' EAR SIN: {fmt(eh["atual"])}%, ante {fmt(eh["media_5"])}% na média da mesma data dos cinco anos anteriores.'
+    if nh.get("atual") is not None:
+        short_text+=f' ENA SIN média do mês até {date_pt(hist["ena"]["data"])}: {fmt(nh["atual"])}% MLT.'
     if short:short_text+=' Negócios recentes: '+ '; '.join(quote(r) for r in short[:2])+'.'
     if svals:short_text+=f' NEWAVE: médias mensais entre R$ {fmt(min(svals),2)} e {fmt(max(svals),2)}/MWh no horizonte.'
     medium_text=(f'NEWAVE: médias mensais entre R$ {fmt(min(mvals),2)} e {fmt(max(mvals),2)}/MWh nos meses disponíveis.' if mvals else 'Sem projeção mensal NEWAVE verificável neste horizonte.')
     if medium:medium_text+=' Negócios recentes: '+ '; '.join(quote(r) for r in medium[:2])+'.'
-    if num(gsf.get("projecao_mes")) is not None:medium_text+=f' GSF estimado no mês: {fmt(gsf["projecao_mes"])}%, não realizado.'
+    if num(gsf.get("projecao_mes")) is not None:medium_text+=f' Ajuste GSF estimado no mês: {fmt(gsf["projecao_mes"]-100)}% (fator {fmt(gsf["projecao_mes"])}%), não realizado.'
+    medium_text+=' O armazenamento que encerrar a estação úmida condiciona risco e despacho no período seco; revisões da hidrologia podem deslocar a curva futura.' 
     long_text='Negócios anuais: '+ '; '.join(quote(r) for r in long[:3])+'.' if long else 'Sem negócios anuais disponíveis para o horizonte.'
     if a:
         q=a[0];long_text+=f' NEWAVE {q["ano"]}: PLD médio SE/CO R$ {fmt(q["pld_seco"].get("media"),2)}/MWh.'
     if num(c.get("pct")) is not None:long_text+=f' Corte renovável de {fmt(c["pct"])}% na última leitura GNRa, não projeção.'
+    demand=x.get("estrutura",{}).get("mercado",{}).get("anual",[])
+    vals=[(r["ano"],next((v.get("atual") for v in r.get("linhas",[]) if v.get("nome")=="SIN"),None)) for r in demand]
+    vals=[(y,v) for y,v in vals if num(v) is not None]
+    if len(vals)>=2:
+        long_text+=f' Mercado do deck: {fmt(vals[0][1],0)} MWm em {vals[0][0]} e {fmt(vals[-1][1],0)} MWm em {vals[-1][0]}; sem oferta e contratação compatíveis, não é evidência de sobra ou sobrecontratação.'
     return [
       dict(id="curto",vies=short_vies,texto=short_text,atencao="Acompanhar chuvas, descolamento regional, restrições e risco de modulação horária."),
       dict(id="medio",vies=medium_vies,texto=medium_text,atencao="Acompanhar armazenamento ao fim do período úmido, GSF e revisões de ENA e PLD."),
@@ -183,3 +262,4 @@ def enrich(root,pano,asof):
                horizontes=rows if valid else rules(x),insumos_sha256=h,
                ultima_ia=note.get("data") if note.get("schema")==1 else None)
     return pano
+
