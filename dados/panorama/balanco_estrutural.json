@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "referencias": {
+    "gf": "2026-09-30",
+    "siga": "2026-12-01",
+    "ralie": "2026-12-21",
+    "plan": "2026-12-08"
+  },
+  "fontes": {
+    "gf": "https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-755/GarantiasFisicas_2026_10.xlsx",
+    "siga": "https://dadosabertos.aneel.gov.br/dataset/6d90b77c-c5f5-4d81-bdec-7bc619494bb9/resource/11ec447d-698d-4ab8-977f-b424d5deee6a/download/siga-empreendimentos-geracao.csv",
+    "ralie": "https://dadosabertos.aneel.gov.br/dataset/57e4b8b5-a5db-40e6-9901-27ca629d0477/resource/8a794ee4-3d41-4ce7-a80a-ae7702a16b7b/download/ralie-unidade-geradora-atual.csv",
+    "plan": "https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-305/topico-875/Apresentacao_Carga_PLAN%202027-2031.pdf"
+  },
+  "base_gf_mwmed": {
+    "Eólica": 16937.94,
+    "Solar": 6849.08,
+    "Biomassa": 2901.6,
+    "Nuclear": 1714.5,
+    "Térmica": 10794.41,
+    "Hidráulica": 58284.542
+  },
+  "expansao_gf_mwmed": 1692.95,
+  "gf_excluida_mwmed": {
+    "sem_correspondencia_siga": 111.13,
+    "sem_cronograma_validado": 1589.86
+  },
+  "ceg_atos_alternativos": 169,
+  "amplitude_atos_mwmed": 5264.3,
+  "linhas": [
+    {
+      "ano": 2027,
+      "carga_mwmed": 89268,
+      "geracao_por_fonte": {
+        "Hidráulica": 58350.007,
+        "Eólica": 17075.93,
+        "Solar": 7064.415,
+        "Biomassa": 2912.427,
+        "Térmica": 11088.236,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 9409,
+      "oferta_mwmed": 107614.515,
+      "saldo_mwmed": -18346.515,
+      "saldo_pct": -20.552,
+      "classificacao": "sobra"
+    },
+    {
+      "ano": 2028,
+      "carga_mwmed": 92538,
+      "geracao_por_fonte": {
+        "Hidráulica": 58406.422,
+        "Eólica": 17118.84,
+        "Solar": 7196.36,
+        "Biomassa": 2917.6,
+        "Térmica": 11286.055,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 10098,
+      "oferta_mwmed": 108737.777,
+      "saldo_mwmed": -16199.777,
+      "saldo_pct": -17.506,
+      "classificacao": "sobra"
+    },
+    {
+      "ano": 2029,
+      "carga_mwmed": 97686,
+      "geracao_por_fonte": {
+        "Hidráulica": 58436.567,
+        "Eólica": 17118.84,
+        "Solar": 7283.744,
+        "Biomassa": 2917.6,
+        "Térmica": 11320.928,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 10793,
+      "oferta_mwmed": 109585.179,
+      "saldo_mwmed": -11899.179,
+      "saldo_pct": -12.181,
+      "classificacao": "sobra"
+    },
+    {
+      "ano": 2030,
+      "carga_mwmed": 102577,
+      "geracao_por_fonte": {
+        "Hidráulica": 58748.042,
+        "Eólica": 17118.84,
+        "Solar": 7293.58,
+        "Biomassa": 2917.6,
+        "Térmica": 11334.81,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 11478,
+      "oferta_mwmed": 110605.372,
+      "saldo_mwmed": -8028.372,
+      "saldo_pct": -7.827,
+      "classificacao": "sobra"
+    },
+    {
+      "ano": 2031,
+      "carga_mwmed": 106239,
+      "geracao_por_fonte": {
+        "Hidráulica": 58749.892,
+        "Eólica": 17118.84,
+        "Solar": 7294.601,
+        "Biomassa": 2917.6,
+        "Térmica": 11347.763,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 12102,
+      "oferta_mwmed": 111245.196,
+      "saldo_mwmed": -5006.196,
+      "saldo_pct": -4.712,
+      "classificacao": "sobra"
+    }
+  ],
+  "metodo": "Carga global PLAN menos GF certificada de usinas em operação (SIGA), entradas novas com previsão completa RALIE ponderada por dias do ano, e MMGD total PLAN. Para atos alternativos de GF sem vigência explícita usa-se a menor GF; atos iguais de parcelas são somados. Cenário estático: não inclui GF não cadastrada, ampliação de usina já em operação, novas outorgas, desativações, revisões futuras ou restrições operativas; saldo indicativo, não garantia de suprimento nem contratação.",
+  "data_coleta": "2026-12-31"
+}

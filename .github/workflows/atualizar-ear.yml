@@ -30,6 +30,11 @@ on:
       - 'atualizar_modulacao.py'
       - 'atualizar_panorama.py'
       - 'panorama_analise.py'
+      - 'panorama_indicadores.py'
+      - 'atualizar_balanco_estrutural.py'
+      - 'dados/panorama/balanco_estrutural.json'
+      - 'dados/ipdo/curtailment_competencias.json'
+      - 'dados/ipdo/curtailment_historico.json'
       - 'dados/panorama/analise_ia.json'
       - 'tests/test_panorama_analise.py'
       - 'tests/test_modulacao.py'
@@ -162,6 +167,10 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_ipdo_agente.py'
           python atualizar_ipdo.py
+      - name: Atualizar balanço estrutural (fontes oficiais, cache semanal)
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python atualizar_balanco_estrutural.py
       - name: Calcular modulação horária e panorama diário
         run: |
           python -m unittest discover -s tests -p 'test_modulacao.py'
@@ -220,6 +229,8 @@ jobs:
           git add graficos/ena_longo_prazo.html graficos/ena_longo_prazo.json
           git add graficos/ipdo.html graficos/ipdo.json
           git add graficos/modulacao.html graficos/modulacao.json graficos/modulacao.csv graficos/panorama.html graficos/panorama.json
+          if [ -f dados/panorama/balanco_estrutural.json ]; then git add dados/panorama/balanco_estrutural.json; fi
+          if [ -f dados/ipdo/curtailment_competencias.json ]; then git add dados/ipdo/curtailment_competencias.json; fi
           if [ -f dados/ipdo/curtailment_historico.json ]; then git add dados/ipdo/curtailment_historico.json; fi
           if [ -f dados/ipdo/termicas_despacho_historico.json ]; then git add dados/ipdo/termicas_despacho_historico.json; fi
           if [ -f dados/ipdo/historico.json ]; then git add dados/ipdo/historico.json; fi

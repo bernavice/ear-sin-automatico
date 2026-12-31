@@ -514,10 +514,27 @@ def parse_ons_curtailment_csv(blob:bytes,fonte:str,com_denominador:bool=False):
     energy=defaultdict(float)
     expected=defaultdict(lambda:{'verificada_mwh':0.,'validos':0,'total':0})
     valid=0
+    # Em um CSV de operação completo, dia com 48 intervalos por ponto, geração
+    # verificada e nenhum motivo/minuto de corte é evidência de zero registrado,
+    # distinta de ausência de arquivo ou lacunas de dados. Não imputar zeros.
+    zero_days=defaultdict(lambda: {"intervalos":defaultdict(set),"gen":0.,"ok":True,"n":0})
+    can_zero={"id_ons","val_geracao","cod_razaorestricao","num_minutos_restricao"}.issubset(cols)
     for row in reader:
         day=str(row.get(cols['din_instante'],'')).strip()[:10]
         if not re.fullmatch(r'20\d\d-\d\d-\d\d',day):continue
         raw=str(row.get(cols['val_geracaonaorealizadaapurada'],'')).strip()
+        if can_zero:
+            z=zero_days[day]
+            instant=str(row.get(cols["din_instante"],"")).strip()
+            unit=str(row.get(cols["id_ons"],"")).strip()
+            flags=str(row.get(cols["cod_razaorestricao"],"")).strip()
+            minutes=str(row.get(cols["num_minutos_restricao"],"")).strip()
+            try:gen=float(str(row.get(cols["val_geracao"],"")).replace(",","."))
+            except ValueError:gen=-1
+            if raw not in ("","-","nan","NaN") or flags or minutes or not unit or not 0<=gen<1e7:
+                z["ok"]=False
+            z["intervalos"][unit].add(instant)
+            z["gen"]+=max(gen,0)*.5;z["n"]+=1
         if raw in ('','-','nan','NaN'):continue
         try:val=float(raw.replace(',','.'))
         except ValueError:continue
@@ -535,6 +552,10 @@ def parse_ons_curtailment_csv(blob:bytes,fonte:str,com_denominador:bool=False):
                     expected[key]['verificada_mwh']+=gv*.5
                     expected[key]['validos']+=1
             except ValueError:pass
+    for day,z in zero_days.items():
+        k=(day,fonte);intervalos=z["intervalos"]
+        if k not in energy and z["ok"] and intervalos and all(len(times)==48 for times in intervalos.values()) and z["n"]==48*len(intervalos):
+            energy[k]=0.;expected[k]={"verificada_mwh":z["gen"],"validos":z["n"],"total":z["n"]};valid+=z["n"]
     if valid<1:raise ValueError('Nenhum dado GNRa valido')
     if com_denominador:return energy,valid,dict(expected)
     return energy,valid

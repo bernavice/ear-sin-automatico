@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "data": "2026-12-31",
-  "insumos_sha256": "0b191e9f90616915aa4723aad65467d9ff5c9db402d25020f3a50d1dd86f3b61",
+  "insumos_sha256": "3ab1de345594ffa3e84aae71b2b77711e99a52ab6723f193c84ccb049d5dac30",
   "horizontes": [
     {
       "id": "curto",
-      "vies": "Hidrologia favorável, mas regionalmente desigual",
-      "texto": "O EAR SIN de 61,1% em 30/12 é o maior para essa data em 2021–2026 (média dos cinco anos anteriores: 49,5%). SE/CO está 15,0 p.p. acima da média; Sul tem 88,1%. A ENA de dezembro até dia 30 alcança 120,1% da MLT no SIN, 133,5% no SE/CO e 209,2% no Sul, contra 47,0% no NE e 44,8% no Norte. Estoque e afluências favorecem PLD baixo, mas condições regionais e limites de intercâmbio podem gerar descolamento. Q1/27 negociou R$ 132,41 em 30/12, enquanto as médias NEWAVE jan–mar são R$ 46,32–68,64. O prêmio indica risco percebido, não uma previsão certa. Uma estação úmida favorável pode reduzir o risco do segundo semestre e pressionar a curva futura.",
-      "atencao": "Monitorar ENA prevista: SE/CO cai de 96,7% MLT em jan/27 a 87,9% em mar; NE e N seguem abaixo da MLT. Verificar recuperação do EAR regional, restrições de transmissão, preços futuros e modulação."
+      "vies": "Hidrologia favorável; atenção ao Norte",
+      "texto": "EAR SIN 61,1% supera o máximo dos cinco anos anteriores para 30/12 (59,9%); ENA do mês 120,1% MLT também supera o máximo (88,6%). SE/CO e Sul sustentam PLD baixo (R$ 57,31/MWh); Norte está abaixo da faixa histórica de EAR. Chuva forte e corte renovável favorecem um spot baixo, mas limites de transmissão podem gerar descolamento.",
+      "atencao": "NE/N com ENA abaixo de 50% MLT; acompanhar intercâmbio e recuperação regional."
     },
     {
       "id": "medio",
-      "vies": "Risco de recomposição de preços no período seco",
-      "texto": "O ponto de partida hídrico confortável reduz o custo esperado de oportunidade da água, mas não elimina risco sazonal. NEWAVE Jan/27 indica EAR SIN médio de 77,6% em abril e 56,3% em setembro; o PLD médio SE/CO vai de R$ 136,04 a R$ 574,12. Q2, Q3 e Q4 negociaram R$ 202,00, 239,17 e 281,00 em 30/12, respectivamente: a curva embute alta apesar do spot baixo. O ajuste GSF realizado jan–nov é −12,13%; dezembro está estimado em −16,20% (ONS até 29/12). Estação úmida melhor que o cenário pode deslocar a curva para baixo; reversão das afluências ou restrições de oferta podem elevar preços e exposição no MRE.",
-      "atencao": "Comparar EAR ao término do período úmido com os cenários; acompanhar curvas NEWAVE/DECOMP, GSF, despacho térmico, limites de intercâmbio e necessidades de contratação. Não extrapolar o PLD spot como preço do ano."
+      "vies": "Estação úmida pode aliviar a curva",
+      "texto": "Q1/27 negocia a R$ 132,41/MWh contra NEWAVE de R$ 46–69/MWh; Q2–Q4 ficam em R$ 202–281/MWh. Boas afluências podem reduzir o risco de despacho térmico na seca e comprimir esses prêmios. GSF acumulado estimado de −13,04% mantém exposição ao MRE; cortes e modulação penalizam receitas renováveis.",
+      "atencao": "EAR ao fim da estação úmida, trajetória da ENA e revisões de PLD."
     },
     {
       "id": "longo",
-      "vies": "Expansão da demanda exige balanço de oferta firme",
-      "texto": "O deck SISTEMA Jan/27 projeta mercado SIN de 80.247 MWm em 2027 e 97.217 MWm em 2031 (+21,1%); C_ADIC projeta MMGD perto de 9.019 MWm. É necessário reconciliar definições antes de comparar carga e oferta. Corte GNRa de 15,2% em 29/12 e modulação solar SE/CO de −R$ 8,61/MWh evidenciam valor de perfil e flexibilidade, mas não provam sobra ou sobrecontratação. A curva anual (2028: R$ 255,25 em 23/12 versus média simulada R$ 404,82) incorpora risco, liquidez e expectativas. Hidrologia favorável hoje pode reprecificar anos futuros via prêmio e expectativas, mas o equilíbrio de longo prazo depende de expansão efetiva, carga, lastro e transmissão.",
-      "atencao": "Construir balanço anual SIN/submercado com oferta firme e entradas/saídas de usinas, carga comparável, MMGD sem dupla contagem, ACL/ACR e obrigações contratuais. Comparar cenários antes de concluir excesso ou déficit."
+      "vies": "Sobra estrutural indicativa em redução",
+      "texto": "GF certificada + MMGD frente à carga global indicam sobra de 18,3 GWm em 2027, reduzida a 5,0 GWm em 2031 no cenário estático. Cortes acumulados (eólica 18,2%; solar 8,5%) reforçam o risco de preço de captura. O spot baixo pode pressionar preços futuros, mas a expansão da carga reduz a folga; GF não prova sobrecontratação nem segurança.",
+      "atencao": "Entradas e saídas de geração, demanda, transmissão e contratações."
     }
   ]
 }

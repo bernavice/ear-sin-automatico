@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from panorama_indicadores import gsf_indicators, curtailment_indicators
+from atualizar_balanco_estrutural import annual_weight
 from panorama_analise import build_inputs, digest, enrich, delivery, market_curve, history_summary, structural_inputs
 
 class TestAnalise(unittest.TestCase):
@@ -58,6 +60,35 @@ class TestAnalise(unittest.TestCase):
         # Missing day and duplicate day are not silently replaced with zero.
         (self.root/"dados/ena_diaria.csv").write_text("\n".join(ena[:-2]))
         self.assertIsNone(history_summary(self.root,p,self.asof)["ena"]["linhas"][0]["atual"])
+    def test_gsf_current_ytd_and_forecast(self):
+        t={"meta":{"g_default":1,"gf_default":1},"tabelas":{"gsf":{"2026":{"1":-.2}},
+            "gf_aj":{"2026":{"1":100}},"gf_sem":{"2026":{str(m):200 for m in range(1,13)}}},
+            "ons":{"2026":{"2":180}}}
+        n={"periodos":[{"ano":2026,"mes":m,"realizado":False} for m in range(3,13)],
+           "mensal":{"GSF":[{"media":-10} for m in range(3,13)]}}
+        x=gsf_indicators(t,n,date(2026,2,15),date(2026,2,15))
+        self.assertAlmostEqual(x["mensal"],90)
+        self.assertAlmostEqual(x["ytd"],(80*100*31+90*200*15)/(100*31+200*15))
+        self.assertIsNotNone(x["fechamento"])
+        # No historic months -> no false cumulative / year close.
+        d=gsf_indicators(t,n,date(2026,12,31),date(2026,12,30))
+        self.assertIsNone(d["ytd"]);self.assertIsNone(d["fechamento"])
+    def test_december_and_rates(self):
+        t={"meta":{"g_default":1,"gf_default":1},"tabelas":{"gsf":{"2026":{str(i):-.1 for i in range(1,12)}},
+          "gf_aj":{"2026":{str(i):100 for i in range(1,12)}},"gf_sem":{"2026":{"12":200}}},
+          "ons":{"2026":{"12":160}}}
+        g=gsf_indicators(t,{},date(2026,12,31),date(2026,12,20))
+        self.assertAlmostEqual(g["mensal"],80)
+        self.assertEqual(g["ytd"],g["fechamento"])
+        # 2 days, different totals: ratio of energies, not mean of ratios.
+        series=[{"data":d,"fonte":f,"mwh":c} for d,c in [("2026-01-01",0),("2026-01-02",240)] for f in ("Eólica","Solar")]
+        daily=[["2026-01-01",0,10,10,0,0,0],["2026-01-02",0,30,30,0,0,0]]
+        result=curtailment_indicators(series,daily,date(2026,1,2))
+        self.assertAlmostEqual(result["linhas"][0]["mes"]["pct"],20)
+        self.assertEqual(result["linhas"][0]["ytd"]["dias"],2)
+        result=curtailment_indicators(series[2:],daily,date(2026,1,2))
+        self.assertIsNone(result["linhas"][0]["ytd"]["pct"])
+        self.assertEqual(annual_weight(2028,date(2028,7,1)),184/366)
     def test_structural_input_excludes_partial_years(self):
         g={"tipo":"mercado","unidade":"MWm","atual":{"referencia":"2027-01"},"anual":[{"ano":2026,"meses_atual":12},{"ano":2027,"meses_atual":12},{"ano":2028,"meses_atual":11}]}
         v=structural_inputs({"grupos":[g]},self.asof)

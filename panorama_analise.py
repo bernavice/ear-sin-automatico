@@ -186,6 +186,7 @@ def build_inputs(root,pano,asof):
                 pld_data=pano.get("pld_data"),pld_diario=pano.get("pld_diario",[]),pld_mtd=pano.get("pld_mtd",[]),
                 ear=pano.get("ear",{}),ena=pano.get("ena",{}),gsf=pano.get("gsf",{}),
                 hidrologia_historica=history_summary(root,pano,asof),estrutura=structural_inputs(deck,asof),
+                balanco_estrutural=read_optional(root/"dados/panorama/balanco_estrutural.json"),curtailment_periodos=pano.get("curtailment_periodos",{}),
                 ipdo_data=pano.get("ipdo_data"),balanco=d.get("balanco",[]),destaques=d.get("destaques",[]),
                 demanda=d.get("demanda_maxima"),curtailment=d.get("curtailment_painel_ons"),termicas=d.get("termicas_por_motivo",{}).get("sin"),
                 modulacao=pano.get("modulacao",[]),mod_ate=pano.get("mod_ate"),
@@ -200,52 +201,37 @@ def quote(r):
     return f'{r["produto"]}: R$ {fmt(r["preco"],2)}/MWh ({date_pt(r["data"])})'
 
 def rules(x):
-    """Leitura determinística de apoio, não rotulada como texto produzido por IA."""
-    p=next((r for r in x.get("pld_diario",[]) if r.get("submercado")=="SE/CO"),{})
-    e=x.get("ear",{});ena=x.get("ena",{});gsf=x.get("gsf",{})
-    m=x.get("mercado",[]);nw=x.get("newave",{});months=nw.get("mensal",[])
-    cur=x["periodos"]["curto"];med=x["periodos"]["medio"];lo=x["periodos"]["longo"][0]
-    short=[r for r in m if cur[0]<=r["inicio"]<=cur[1] and r["fim"]<=cur[1]]
-    medium=[r for r in m if med[0]<=r["inicio"]<=med[1] and r["fim"]<=med[1]]
-    long=[r for r in m if r["inicio"]>=lo and re.fullmatch("20\\d\\d",r["produto"])]
-    monthly_short=[r for r in months if cur[0]<=r["mes"]<=cur[1] and num(r.get("pld_seco",{}).get("media")) is not None]
-    monthly_med=[r for r in months if med[0]<=r["mes"]<=med[1] and num(r.get("pld_seco",{}).get("media")) is not None]
-    cut=(x.get("curtailment") or {}).get("fontes",[])
-    c=next((r for r in cut if r.get("fonte")=="Total"),{})
-    a=[r for r in nw.get("anual",[]) if str(r["ano"])>=lo[:4]]
-    svals=[r["pld_seco"]["media"] for r in monthly_short]
-    mvals=[r["pld_seco"]["media"] for r in monthly_med]
-    spot=num(p.get("media"));e1=num(e.get("earsin"));en=num(ena.get("enasinpp"))
-    short_vies=("Alívio no spot; prêmio futuro" if spot is not None and short and all(r["preco"]>spot for r in short) else "Monitorar reversões")
-    medium_vies=("Pressão sazonal de alta" if svals and mvals and sum(mvals)/len(mvals)>sum(svals)/len(svals) else "Cenário sazonal a confirmar")
-    long_vies="Risco estrutural e dispersão"
-    short_text=f'PLD SE/CO de {date_pt(x.get("pld_data"))}: R$ {fmt(spot,2)}/MWh. EAR SIN {fmt(e1)}%; ENA diária SIN {fmt(en)}% MLT.'
+    """Leitura sucinta de contingência, sem rótulo IA."""
     hist=x.get("hidrologia_historica",{})
     eh=next((r for r in hist.get("ear",{}).get("linhas",[]) if r["submercado"]=="SIN"),{})
     nh=next((r for r in hist.get("ena",{}).get("linhas",[]) if r["submercado"]=="SIN"),{})
-    if eh.get("anos_anteriores")==5 and eh.get("delta_pp") is not None:
-        short_text+=f' EAR SIN: {fmt(eh["atual"])}%, ante {fmt(eh["media_5"])}% na média da mesma data dos cinco anos anteriores.'
-    if nh.get("atual") is not None:
-        short_text+=f' ENA SIN média do mês até {date_pt(hist["ena"]["data"])}: {fmt(nh["atual"])}% MLT.'
-    if short:short_text+=' Negócios recentes: '+ '; '.join(quote(r) for r in short[:2])+'.'
-    if svals:short_text+=f' NEWAVE: médias mensais entre R$ {fmt(min(svals),2)} e {fmt(max(svals),2)}/MWh no horizonte.'
-    medium_text=(f'NEWAVE: médias mensais entre R$ {fmt(min(mvals),2)} e {fmt(max(mvals),2)}/MWh nos meses disponíveis.' if mvals else 'Sem projeção mensal NEWAVE verificável neste horizonte.')
-    if medium:medium_text+=' Negócios recentes: '+ '; '.join(quote(r) for r in medium[:2])+'.'
-    if num(gsf.get("projecao_mes")) is not None:medium_text+=f' Ajuste GSF estimado no mês: {fmt(gsf["projecao_mes"]-100)}% (fator {fmt(gsf["projecao_mes"])}%), não realizado.'
-    medium_text+=' O armazenamento que encerrar a estação úmida condiciona risco e despacho no período seco; revisões da hidrologia podem deslocar a curva futura.' 
-    long_text='Negócios anuais: '+ '; '.join(quote(r) for r in long[:3])+'.' if long else 'Sem negócios anuais disponíveis para o horizonte.'
-    if a:
-        q=a[0];long_text+=f' NEWAVE {q["ano"]}: PLD médio SE/CO R$ {fmt(q["pld_seco"].get("media"),2)}/MWh.'
-    if num(c.get("pct")) is not None:long_text+=f' Corte renovável de {fmt(c["pct"])}% na última leitura GNRa, não projeção.'
-    demand=x.get("estrutura",{}).get("mercado",{}).get("anual",[])
-    vals=[(r["ano"],next((v.get("atual") for v in r.get("linhas",[]) if v.get("nome")=="SIN"),None)) for r in demand]
-    vals=[(y,v) for y,v in vals if num(v) is not None]
-    if len(vals)>=2:
-        long_text+=f' Mercado do deck: {fmt(vals[0][1],0)} MWm em {vals[0][0]} e {fmt(vals[-1][1],0)} MWm em {vals[-1][0]}; sem oferta e contratação compatíveis, não é evidência de sobra ou sobrecontratação.'
+    e=num(eh.get("atual"));en=num(nh.get("atual"))
+    h=f'EAR SIN {fmt(e)}%'
+    if eh.get("anos_anteriores")==5 and e is not None:
+        h+=f' ({fmt(eh["min_5"])}–{fmt(eh["max_5"])}% nos cinco anos anteriores)'
+    h+=f'; ENA do mês {fmt(en)}% MLT'
+    if nh.get("anos_anteriores")==5 and en is not None:
+        h+=f' ({fmt(nh["min_5"])}–{fmt(nh["max_5"])}% anteriores)'
+    else:h+=' (faixa histórica indisponível)'
+    p=next((r for r in x.get("pld_diario",[]) if r.get("submercado")=="SE/CO"),{})
+    short=f'{h}. PLD SE/CO R$ {fmt(p.get("media"),2)}/MWh; hidrologia e intercâmbio condicionam o spot.'
+    market=x.get("mercado",[]);months=x.get("newave",{}).get("mensal",[]);med=x["periodos"]["medio"]
+    mvals=[r["pld_seco"]["media"] for r in months if med[0]<=r["mes"]<=med[1] and num(r.get("pld_seco",{}).get("media")) is not None]
+    medium=f'NEWAVE no médio prazo: R$ {fmt(min(mvals),2)}–{fmt(max(mvals),2)}/MWh.' if mvals else 'Sem projeção mensal verificável.'
+    gsf=x.get("gsf",{});g=num(gsf.get("ytd"))
+    if g is not None:medium+=f' Ajuste GSF acumulado {fmt(g-100,1)}%.'
+    medium+=' Recuperação dos reservatórios reduz risco do período seco e pode comprimir a curva futura; reversão das chuvas muda o cenário.'
+    rows=[r for r in x.get("balanco_estrutural",{}).get("linhas",[]) if num(r.get("saldo_mwmed")) is not None]
+    long='Saldo estrutural sem fontes comparáveis.'
+    if rows:
+        first,last=rows[0],rows[-1];long=f'Cenário GF/PLAN: {first["classificacao"]} de {fmt(abs(first["saldo_mwmed"]),0)} MWm em {first["ano"]} e {last["classificacao"]} de {fmt(abs(last["saldo_mwmed"]),0)} MWm em {last["ano"]}. Não equivale a sobrecontratação ou segurança de suprimento.'
+    cuts=x.get("curtailment_periodos",{}).get("linhas",[])
+    cvals=[f'{r["fonte"]} {fmt(r["ytd"]["pct"])}%' for r in cuts if num(r.get("ytd",{}).get("pct")) is not None]
+    if cvals:long+=' Corte acumulado: '+', '.join(cvals)+'.'
     return [
-      dict(id="curto",vies=short_vies,texto=short_text,atencao="Acompanhar chuvas, descolamento regional, restrições e risco de modulação horária."),
-      dict(id="medio",vies=medium_vies,texto=medium_text,atencao="Acompanhar armazenamento ao fim do período úmido, GSF e revisões de ENA e PLD."),
-      dict(id="longo",vies=long_vies,texto=long_text,atencao="Acompanhar expansão da oferta e transmissão, preço de captura, liquidez e cenários extremos.")
+      dict(id="curto",vies="Hidrologia e PLD",texto=short,atencao="Acompanhar chuvas e descolamentos regionais."),
+      dict(id="medio",vies="Transmissão do risco hídrico à curva",texto=medium,atencao="Acompanhar armazenamento ao fim da estação úmida."),
+      dict(id="longo",vies="Oferta energética e crescimento da carga",texto=long,atencao="Acompanhar entradas de usinas, transmissão, demanda e preço de captura.")
     ]
 
 def enrich(root,pano,asof):
@@ -255,7 +241,7 @@ def enrich(root,pano,asof):
     valid=(note.get("schema")==1 and note.get("insumos_sha256")==h and note.get("data")==asof.isoformat()
            and isinstance(rows,list) and len(rows)==3 and all(isinstance(r,dict) for r in rows)
            and tuple(r.get("id") for r in rows)==IDS
-           and all(isinstance(r.get(k),str) and 1<=len(r[k])<=lim for r in rows for k,lim in (("vies",90),("texto",850),("atencao",350))))
+           and all(isinstance(r.get(k),str) and 1<=len(r[k])<=lim for r in rows for k,lim in (("vies",90),("texto",430),("atencao",140))))
     pano["analise_insumos"]=x
     pano["analise_insumos_hash"]=h
     pano["analise_mercado"]=dict(origem="ia" if valid else "regras",data=asof.isoformat(),
