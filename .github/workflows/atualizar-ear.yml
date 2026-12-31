@@ -32,6 +32,8 @@ on:
       - 'panorama_analise.py'
       - 'panorama_indicadores.py'
       - 'atualizar_balanco_estrutural.py'
+      - 'atualizar_aba_balanco.py'
+      - 'dados/panorama/matriz_balanco_historico.json'
       - 'dados/panorama/balanco_estrutural.json'
       - 'dados/ipdo/curtailment_competencias.json'
       - 'dados/ipdo/curtailment_historico.json'
@@ -86,6 +88,8 @@ jobs:
       modulacao_csv_sha256: ${{ steps.status_publicacao.outputs.modulacao_csv_sha256 }}
       panorama_html_sha256: ${{ steps.status_publicacao.outputs.panorama_html_sha256 }}
       panorama_json_sha256: ${{ steps.status_publicacao.outputs.panorama_json_sha256 }}
+      balanco_estrutural_html_sha256: ${{ steps.status_publicacao.outputs.balanco_estrutural_html_sha256 }}
+      balanco_estrutural_json_sha256: ${{ steps.status_publicacao.outputs.balanco_estrutural_json_sha256 }}
     steps:
       - name: Baixar repositorio
         uses: actions/checkout@v4
@@ -177,6 +181,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_panorama_analise.py'
           python atualizar_modulacao.py
           python atualizar_panorama.py
+      - name: Gerar aba balanço estrutural e matriz histórica
+        run: python atualizar_aba_balanco.py
       - name: Conferir painel completo
         run: |
           python - <<'PYVALID'
@@ -204,8 +210,9 @@ jobs:
           assert 'botao-mre' in page
           assert 'botao-ena-lp' in page
           assert 'botao-modulacao' in page and 'botao-panorama' in page
-          for filename in ('modulacao.html','modulacao.json','modulacao.csv','panorama.html','panorama.json'):
+          for filename in ('modulacao.html','modulacao.json','modulacao.csv','panorama.html','panorama.json','balanco_estrutural.html','balanco_estrutural.json'):
               assert Path('graficos',filename).is_file()
+          assert 'botao-balanco_estrutural' in page
           assert 'botao-ipdo' in page
           assert Path('graficos/ipdo.html').exists()
           assert Path('graficos/ipdo.json').exists()
@@ -229,6 +236,7 @@ jobs:
           git add graficos/ena_longo_prazo.html graficos/ena_longo_prazo.json
           git add graficos/ipdo.html graficos/ipdo.json
           git add graficos/modulacao.html graficos/modulacao.json graficos/modulacao.csv graficos/panorama.html graficos/panorama.json
+          git add graficos/balanco_estrutural.html graficos/balanco_estrutural.json dados/panorama/matriz_balanco_historico.json
           if [ -f dados/panorama/balanco_estrutural.json ]; then git add dados/panorama/balanco_estrutural.json; fi
           if [ -f dados/ipdo/curtailment_competencias.json ]; then git add dados/ipdo/curtailment_competencias.json; fi
           if [ -f dados/ipdo/curtailment_historico.json ]; then git add dados/ipdo/curtailment_historico.json; fi
@@ -288,15 +296,19 @@ jobs:
           cp graficos/ipdo.html site/ipdo.html
           cp graficos/ipdo.json site/ipdo.json
           cp graficos/modulacao.html graficos/modulacao.json graficos/modulacao.csv graficos/panorama.html graficos/panorama.json site/
+          cp graficos/balanco_estrutural.html graficos/balanco_estrutural.json site/
           cp -r graficos/operacao_sin site/operacao_sin
       - name: Aplicar responsividade compartilhada ao site
         run: |
           python web_ui/preparar_responsivo.py site
           node --check site/assets/responsive.js
           node --check site/assets/navegacao.js
+          node --check site/assets/persistencia.js
           node web_ui/test_responsive.cjs
       - name: Testar navegação e legendas no navegador
         run: python web_ui/test_navegacao.py
+      - name: Validar matriz, balanço e persistência
+        run: python web_ui/test_balanco.py
       - name: Validar catálogo, PLD realizado e MTM Mercado
         run: python web_ui/test_mercado.py
       - name: Gerar marcador verificavel da publicacao
@@ -343,8 +355,11 @@ jobs:
           EXPECTED_MODULACAO_CSV_HASH: ${{ needs.atualizar-dados.outputs.modulacao_csv_sha256 }}
           EXPECTED_PANORAMA_HTML_HASH: ${{ needs.atualizar-dados.outputs.panorama_html_sha256 }}
           EXPECTED_PANORAMA_JSON_HASH: ${{ needs.atualizar-dados.outputs.panorama_json_sha256 }}
+          EXPECTED_BALANCO_ESTRUTURAL_HTML_HASH: ${{ needs.atualizar-dados.outputs.balanco_estrutural_html_sha256 }}
+          EXPECTED_BALANCO_ESTRUTURAL_JSON_HASH: ${{ needs.atualizar-dados.outputs.balanco_estrutural_json_sha256 }}
           PUBLIC_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 validar_publicacao.py public --url "$PUBLIC_URL"
+
 
 
 

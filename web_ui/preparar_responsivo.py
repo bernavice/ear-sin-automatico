@@ -10,7 +10,7 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
 assets = Path(__file__).resolve().parent
 dest = root / 'assets'
 dest.mkdir(parents=True, exist_ok=True)
-names = ('responsive.css', 'responsive.js', 'navegacao.js')
+names = ('responsive.css', 'responsive.js', 'navegacao.js', 'persistencia.js')
 version = sha256(b''.join((assets / name).read_bytes() for name in names)).hexdigest()[:12]
 for name in names:
     shutil.copyfile(assets / name, dest / name)
@@ -26,6 +26,7 @@ for page in sorted(root.rglob('*.html')):
     tags = (f'<!-- painel-responsivo:start -->\n'
             f'<link rel="stylesheet" href="{prefix}/responsive.css?v={version}">\n'
             f'<script defer src="{prefix}/responsive.js?v={version}"></script>\n'
+            f'<script defer src="{prefix}/persistencia.js?v={version}"></script>\n'
             f'<!-- painel-responsivo:end -->\n')
     text, n = re.subn(r'</head\s*>', lambda m: tags + m.group(0), text, count=1, flags=re.I)
     if n != 1:
@@ -57,3 +58,4 @@ for page in sorted(root.rglob('*.html')):
 if not count:
     raise ValueError('Nenhuma página preparada')
 print(f'Responsividade compartilhada: {count} páginas; versão {version}')
+

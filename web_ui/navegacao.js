@@ -57,7 +57,7 @@
   }
   f.dataset.estado='carregando';
   f.style.height=f.dataset.alturaInicial||'700px';
-  try{const url=new URL(location.href);url.searchParams.set('visao',kind);history.replaceState(null,'',url.href);}catch(_){}
+  try{const url=new URL(location.href);url.searchParams.set('visao',kind);history.replaceState(null,'',url.href);localStorage.setItem('painel-ons:ultima-aba:v1',kind);}catch(_){}
   // A aba precisa estar visível antes de iniciar o documento do gráfico.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(token!==generation||!activeFrame(f))return;
@@ -71,6 +71,8 @@
   height(f);
  });
  window.addEventListener('resize',()=>{const f=frames.get(active);if(f)height(f);},{passive:true});
- const initial=new URLSearchParams(location.search).get('visao');
+ let initial=new URLSearchParams(location.search).get('visao');
+ if(!frames.has(initial)){try{initial=localStorage.getItem('painel-ons:ultima-aba:v1')}catch(_){}}
  window.selecionar(frames.has(initial)?initial:(sections.find(s=>s.classList.contains('ativa'))?.id.slice(4)||frames.keys().next().value));
 })();
+

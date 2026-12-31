@@ -1,0 +1,1017 @@
+{
+  "schema": 1,
+  "data_coleta": "2026-12-31",
+  "matriz": [
+    {
+      "ano": 1974,
+      "fontes_mw": {
+        "Hidráulica": 13724.0,
+        "Térmica": 4409.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 18133.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1975,
+      "fontes_mw": {
+        "Hidráulica": 16316.0,
+        "Térmica": 4652.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 20968.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1976,
+      "fontes_mw": {
+        "Hidráulica": 17904.0,
+        "Térmica": 4680.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 22584.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1977,
+      "fontes_mw": {
+        "Hidráulica": 19396.0,
+        "Térmica": 4943.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 24339.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1978,
+      "fontes_mw": {
+        "Hidráulica": 21665.0,
+        "Térmica": 5307.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 26972.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1979,
+      "fontes_mw": {
+        "Hidráulica": 24235.0,
+        "Térmica": 5984.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 30219.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1980,
+      "fontes_mw": {
+        "Hidráulica": 27649.0,
+        "Térmica": 5823.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 33472.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1981,
+      "fontes_mw": {
+        "Hidráulica": 31173.0,
+        "Térmica": 6096.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 37269.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1982,
+      "fontes_mw": {
+        "Hidráulica": 33156.0,
+        "Térmica": 6190.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 39346.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1983,
+      "fontes_mw": {
+        "Hidráulica": 34178.0,
+        "Térmica": 6188.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 40366.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1984,
+      "fontes_mw": {
+        "Hidráulica": 34923.0,
+        "Térmica": 6173.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 0.0,
+        "Biomassa": null
+      },
+      "total_mw": 41096.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1985,
+      "fontes_mw": {
+        "Hidráulica": 37077.0,
+        "Térmica": 6373.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 44107.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1986,
+      "fontes_mw": {
+        "Hidráulica": 37786.0,
+        "Térmica": 6510.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 44953.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1987,
+      "fontes_mw": {
+        "Hidráulica": 40329.0,
+        "Térmica": 6575.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 47561.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1988,
+      "fontes_mw": {
+        "Hidráulica": 42228.0,
+        "Térmica": 6690.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 49575.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1989,
+      "fontes_mw": {
+        "Hidráulica": 44796.0,
+        "Térmica": 6672.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 52125.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1990,
+      "fontes_mw": {
+        "Hidráulica": 45558.0,
+        "Térmica": 6835.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 53050.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1991,
+      "fontes_mw": {
+        "Hidráulica": 46616.0,
+        "Térmica": 6868.0,
+        "Eólica": 0.0,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 54141.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1992,
+      "fontes_mw": {
+        "Hidráulica": 47709.0,
+        "Térmica": 6683.5,
+        "Eólica": 0.075,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 55049.575,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1993,
+      "fontes_mw": {
+        "Hidráulica": 48591.0,
+        "Térmica": 6974.5,
+        "Eólica": 0.075,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 56222.575,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1994,
+      "fontes_mw": {
+        "Hidráulica": 49921.0,
+        "Térmica": 7050.5,
+        "Eólica": 1.075,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 57629.575,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1995,
+      "fontes_mw": {
+        "Hidráulica": 51367.0,
+        "Térmica": 7096.5,
+        "Eólica": 1.075,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 59121.575,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1996,
+      "fontes_mw": {
+        "Hidráulica": 53119.0,
+        "Térmica": 7024.5,
+        "Eólica": 1.075,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 60801.575,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1997,
+      "fontes_mw": {
+        "Hidráulica": 54889.0,
+        "Térmica": 7425.5,
+        "Eólica": 1.075,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 62972.575,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1998,
+      "fontes_mw": {
+        "Hidráulica": 56759.0,
+        "Térmica": 7787.5,
+        "Eólica": 6.075,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 65209.575,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 1999,
+      "fontes_mw": {
+        "Hidráulica": 58997.0,
+        "Térmica": 8507.0,
+        "Eólica": 18.8,
+        "Solar": 0.0,
+        "Nuclear": 657.0,
+        "Biomassa": null
+      },
+      "total_mw": 68179.8,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 2000,
+      "fontes_mw": {
+        "Hidráulica": 61063.0,
+        "Térmica": 10623.0,
+        "Eólica": 19.025,
+        "Solar": 0.0,
+        "Nuclear": 1966.0,
+        "Biomassa": null
+      },
+      "total_mw": 73671.025,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 2001,
+      "fontes_mw": {
+        "Hidráulica": 62409.0,
+        "Térmica": 10481.0,
+        "Eólica": 21.0,
+        "Solar": 0.0,
+        "Nuclear": 1966.0,
+        "Biomassa": null
+      },
+      "total_mw": 74877.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 2002,
+      "fontes_mw": {
+        "Hidráulica": 64474.0,
+        "Térmica": 13813.0,
+        "Eólica": 22.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": null
+      },
+      "total_mw": 80316.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 2003,
+      "fontes_mw": {
+        "Hidráulica": 67698.0,
+        "Térmica": 16130.0,
+        "Eólica": 22.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": null
+      },
+      "total_mw": 85857.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 2004,
+      "fontes_mw": {
+        "Hidráulica": 69088.0,
+        "Térmica": 19556.0,
+        "Eólica": 29.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": null
+      },
+      "total_mw": 90680.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": false
+    },
+    {
+      "ano": 2005,
+      "fontes_mw": {
+        "Hidráulica": 71060.0,
+        "Térmica": 16431.6161,
+        "Eólica": 29.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": 3338.3839
+      },
+      "total_mw": 92866.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2006,
+      "fontes_mw": {
+        "Hidráulica": 73678.0,
+        "Térmica": 16669.6448,
+        "Eólica": 237.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": 3702.3552
+      },
+      "total_mw": 96294.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2007,
+      "fontes_mw": {
+        "Hidráulica": 76869.0,
+        "Térmica": 17125.811,
+        "Eólica": 247.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": 4103.189
+      },
+      "total_mw": 100352.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2008,
+      "fontes_mw": {
+        "Hidráulica": 77545.0,
+        "Térmica": 17944.8548,
+        "Eólica": 398.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": 5054.1452
+      },
+      "total_mw": 102949.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2009,
+      "fontes_mw": {
+        "Hidráulica": 78610.0,
+        "Térmica": 19633.8396,
+        "Eólica": 602.0,
+        "Solar": 0.0,
+        "Nuclear": 2007.0,
+        "Biomassa": 5717.2764
+      },
+      "total_mw": 106570.116,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2010,
+      "fontes_mw": {
+        "Hidráulica": 80703.0,
+        "Térmica": 21761.814,
+        "Eólica": 927.0,
+        "Solar": 0.8,
+        "Nuclear": 2007.0,
+        "Biomassa": 7927.186
+      },
+      "total_mw": 113326.8,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2011,
+      "fontes_mw": {
+        "Hidráulica": 82458.9,
+        "Térmica": 22215.0612,
+        "Eólica": 1424.9922,
+        "Solar": 0.8,
+        "Nuclear": 2007.0,
+        "Biomassa": 9027.7659
+      },
+      "total_mw": 117134.5193,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2012,
+      "fontes_mw": {
+        "Hidráulica": 84294.0,
+        "Térmica": 22855.0835,
+        "Eólica": 1891.8743,
+        "Solar": 2.082,
+        "Nuclear": 2007.0,
+        "Biomassa": 9922.9603
+      },
+      "total_mw": 120973.0,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2013,
+      "fontes_mw": {
+        "Hidráulica": 86018.1905,
+        "Térmica": 24927.2037,
+        "Eólica": 2201.744,
+        "Solar": 4.8923,
+        "Nuclear": 1990.0,
+        "Biomassa": 11601.2725
+      },
+      "total_mw": 126743.3031,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2014,
+      "fontes_mw": {
+        "Hidráulica": 89192.9622,
+        "Térmica": 25485.4776,
+        "Eólica": 4887.689,
+        "Solar": 15.0805,
+        "Nuclear": 1990.0,
+        "Biomassa": 12341.2924
+      },
+      "total_mw": 133912.5017,
+      "mmgd_mw": 0.0,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2015,
+      "fontes_mw": {
+        "Hidráulica": 91651.0264,
+        "Térmica": 26306.8471,
+        "Eólica": 7632.8564,
+        "Solar": 34.6293,
+        "Nuclear": 1990.0,
+        "Biomassa": 13258.8991
+      },
+      "total_mw": 140874.2584,
+      "mmgd_mw": 16.51,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2016,
+      "fontes_mw": {
+        "Hidráulica": 96929.4053,
+        "Térmica": 27127.9255,
+        "Eólica": 10124.1086,
+        "Solar": 80.6541,
+        "Nuclear": 1990.0,
+        "Biomassa": 14157.9166
+      },
+      "total_mw": 150410.0101,
+      "mmgd_mw": 72.433,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2017,
+      "fontes_mw": {
+        "Hidráulica": 100312.6908,
+        "Térmica": 27126.5185,
+        "Eólica": 12293.5275,
+        "Solar": 1109.8651,
+        "Nuclear": 1990.0,
+        "Biomassa": 14525.6886
+      },
+      "total_mw": 157358.2905,
+      "mmgd_mw": 246.1146,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2018,
+      "fontes_mw": {
+        "Hidráulica": 104198.2933,
+        "Térmica": 25736.8137,
+        "Eólica": 14400.6073,
+        "Solar": 2359.8953,
+        "Nuclear": 1990.0,
+        "Biomassa": 14824.0651
+      },
+      "total_mw": 163509.6747,
+      "mmgd_mw": 669.5948,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2019,
+      "fontes_mw": {
+        "Hidráulica": 109154.8576,
+        "Térmica": 26246.0758,
+        "Eólica": 15388.2137,
+        "Solar": 4465.4831,
+        "Nuclear": 1990.0,
+        "Biomassa": 15035.5088
+      },
+      "total_mw": 172280.139,
+      "mmgd_mw": 2162.1169,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2020,
+      "fontes_mw": {
+        "Hidráulica": 109294.0511,
+        "Térmica": 27756.7276,
+        "Eólica": 17146.1282,
+        "Solar": 7922.2194,
+        "Nuclear": 1990.0,
+        "Biomassa": 15395.6432
+      },
+      "total_mw": 179504.7694,
+      "mmgd_mw": 4768.2565,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2021,
+      "fontes_mw": {
+        "Hidráulica": 109413.2093,
+        "Térmica": 28972.3465,
+        "Eólica": 20786.1168,
+        "Solar": 13403.5657,
+        "Nuclear": 1990.0,
+        "Biomassa": 16009.2564
+      },
+      "total_mw": 190574.4948,
+      "mmgd_mw": 8964.7668,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2022,
+      "fontes_mw": {
+        "Hidráulica": 109806.7851,
+        "Térmica": 29703.8983,
+        "Eólica": 23761.3384,
+        "Solar": 24452.8554,
+        "Nuclear": 1990.0,
+        "Biomassa": 16736.3663
+      },
+      "total_mw": 206451.2434,
+      "mmgd_mw": 17324.6499,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2023,
+      "fontes_mw": {
+        "Hidráulica": 109922.339,
+        "Térmica": 30543.8035,
+        "Eólica": 28681.7815,
+        "Solar": 37843.0295,
+        "Nuclear": 1990.0,
+        "Biomassa": 16970.8814
+      },
+      "total_mw": 225951.8348,
+      "mmgd_mw": 26627.2623,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2024,
+      "fontes_mw": {
+        "Hidráulica": 109922.3578,
+        "Térmica": 29490.7564,
+        "Eólica": 29549.9843,
+        "Solar": 48468.3996,
+        "Nuclear": 1990.0,
+        "Biomassa": 16948.6724
+      },
+      "total_mw": 236370.1706,
+      "mmgd_mw": 36167.7984,
+      "biomassa_discriminada": true
+    },
+    {
+      "ano": 2025,
+      "fontes_mw": {
+        "Hidráulica": 110236.6813,
+        "Térmica": 31195.7421,
+        "Eólica": 34706.739,
+        "Solar": 64793.493,
+        "Nuclear": 1990.0,
+        "Biomassa": 18056.1266
+      },
+      "total_mw": 260978.782,
+      "mmgd_mw": 45040.0286,
+      "biomassa_discriminada": true
+    }
+  ],
+  "historico": [
+    {
+      "ano": 2000,
+      "carga_mwmed": 40733.576,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2001,
+      "carga_mwmed": 37725.29,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2002,
+      "carga_mwmed": 39663.273,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2003,
+      "carga_mwmed": 41759.746,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2004,
+      "carga_mwmed": 43726.728,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2005,
+      "carga_mwmed": 45708.353,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2006,
+      "carga_mwmed": 47465.799,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2007,
+      "carga_mwmed": 49724.935,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2008,
+      "carga_mwmed": 51002.303,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2009,
+      "carga_mwmed": 50592.302,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2010,
+      "carga_mwmed": 54209.841,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2011,
+      "carga_mwmed": 56075.567,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2012,
+      "carga_mwmed": 58239.843,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2013,
+      "carga_mwmed": 58607.759,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2014,
+      "carga_mwmed": 61581.463,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2015,
+      "carga_mwmed": 64625.166,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2016,
+      "carga_mwmed": 64612.663,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2017,
+      "carga_mwmed": 65585.01,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2018,
+      "carga_mwmed": 66558.995,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2019,
+      "carga_mwmed": 67835.285,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2020,
+      "carga_mwmed": 66838.851,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2021,
+      "carga_mwmed": 69529.117,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2022,
+      "carga_mwmed": 69778.818,
+      "geracao_por_fonte": null,
+      "mmgd_mwmed": null,
+      "oferta_mwmed": null,
+      "saldo_mwmed": null,
+      "tipo": "carga histórica"
+    },
+    {
+      "ano": 2023,
+      "carga_mwmed": 75906.014,
+      "geracao_por_fonte": {
+        "Hidráulica": 55044.055,
+        "Eólica": 12595.06,
+        "Solar": 1994.55,
+        "Biomassa": 2463.6,
+        "Térmica": 13316.21,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 3872.37,
+      "oferta_mwmed": 91000.345,
+      "saldo_mwmed": -15094.331,
+      "tipo": "histórico indicativo",
+      "gf_excluida_mwmed": 872.5,
+      "gf_ainda_nao_operacional_mwmed": 7588.55
+    },
+    {
+      "ano": 2024,
+      "carga_mwmed": 79992.47,
+      "geracao_por_fonte": {
+        "Hidráulica": 56916.759,
+        "Eólica": 13640.66,
+        "Solar": 3535.55,
+        "Biomassa": 2925.1,
+        "Térmica": 13444.51,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 5333.495,
+      "oferta_mwmed": 97510.574,
+      "saldo_mwmed": -17518.104,
+      "tipo": "histórico indicativo",
+      "gf_excluida_mwmed": 532.87,
+      "gf_ainda_nao_operacional_mwmed": 6716.24
+    },
+    {
+      "ano": 2025,
+      "carga_mwmed": 81838.105,
+      "geracao_por_fonte": {
+        "Hidráulica": 58064.412,
+        "Eólica": 16366.36,
+        "Solar": 4812.15,
+        "Biomassa": 3066.4,
+        "Térmica": 15158.61,
+        "Nuclear": 1714.5
+      },
+      "mmgd_mwmed": 6832.148,
+      "oferta_mwmed": 106014.58,
+      "saldo_mwmed": -24176.475,
+      "tipo": "histórico indicativo",
+      "gf_excluida_mwmed": 396.05,
+      "gf_ainda_nao_operacional_mwmed": 5146.78
+    }
+  ],
+  "referencia_siga": "2026-12-01",
+  "fontes": {
+    "ben": "https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-145/topico-515/Anexo%20I%20-%20Capacidade%20instalada.xlsx",
+    "carga": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_me/CARGA_MENSAL.csv",
+    "mmgd": "https://epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-305/topico-783/Apresenta%C3%A7%C3%B5es_Workshop%20da%20Previs%C3%A3o%20de%20Carga%20-%20PLAN%202026-2030.pdf",
+    "gf_historica": {
+      "2023": "https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-755/GarantiasFisicas_2024_01.xlsx",
+      "2024": "https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-755/GarantiasFisicas_2025_01.xlsx",
+      "2025": "https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-755/GarantiasFisicas_2026_01.xlsx"
+    },
+    "siga": "https://dadosabertos.aneel.gov.br/dataset/6d90b77c-c5f5-4d81-bdec-7bc619494bb9/resource/11ec447d-698d-4ab8-977f-b424d5deee6a/download/siga-empreendimentos-geracao.csv"
+  },
+  "estimativa_2026": {
+    "Eólica": 16937.94,
+    "Solar": 6849.08,
+    "Biomassa": 2901.6,
+    "Nuclear": 1714.5,
+    "Térmica": 10794.41,
+    "Hidráulica": 58284.542
+  }
+}

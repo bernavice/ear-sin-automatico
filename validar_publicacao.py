@@ -20,7 +20,7 @@ COLS = ["data", "hora", "submercado", "pld"]
 SUBS = {"N", "NE", "SE/CO", "SUL"}
 EXPECTED = {(h, s) for h in range(24) for s in SUBS}
 STATUS = "status-publicacao.json"
-EXTRA_FILES = ("modulacao.html","modulacao.json","modulacao.csv","panorama.html","panorama.json")
+EXTRA_FILES = ("modulacao.html","modulacao.json","modulacao.csv","panorama.html","panorama.json","balanco_estrutural.html","balanco_estrutural.json")
 def extra_key(name):
     return name.replace(".", "_") + "_sha256"
 
@@ -267,5 +267,6 @@ if __name__ == "__main__":
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
         print(f"::error title=Publicação não validada::{exc}", file=sys.stderr)
         sys.exit(1)
+
 
 
