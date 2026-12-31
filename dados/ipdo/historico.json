@@ -8432,22 +8432,56 @@
         "ear": 56.6
       }
     ],
-    "destaques": [],
-    "restricoes": [],
-    "ocorrencias": [],
-    "status_destaques": "Destaques completos aguardando validação na seção 4 do IPDO.",
-    "status_restricoes": "Restrições não recuperadas de forma verificável; não representa zero.",
-    "diagnostico_texto": {
-      "secao4_encontrada": true,
-      "paginas": [
-        3,
-        4
-      ],
-      "subsecoes_detectadas": [],
-      "destaques_extraidos": 0,
-      "restricoes_extraidas": 0,
-      "outras_ocorrencias_extraidas": 0
-    },
+    "destaques": [
+      "Sul: produção hidrelétrica abaixo da programação, em função da geração eólica acima do previsto no SIN.",
+      "Sudeste/Centro-Oeste: menor geração hidráulica diante da maior produção eólica do SIN; demanda acima da previsão. Itaipu aumentou a produção para o Brasil no setor de 50 Hz por otimização energética.",
+      "Nordeste: menor produção hidrelétrica, compensada pela geração eólica regional acima da previsão.",
+      "Norte: carga acima da previsão.",
+      "Intercâmbios: Sul abaixo da programação por menor geração hídrica; Nordeste acima por maior geração eólica; fluxo para o Norte superior ao programado pela combinação de menor geração térmica e maior carga.",
+      "Intercâmbio internacional: exportação brasileira para a Argentina via Garabi I aquém da programação, devido à demanda argentina inferior à expectativa."
+    ],
+    "restricoes": [
+      {
+        "subsistema": "SUL",
+        "maximo_mw": 652,
+        "periodo": "06:46–13:04",
+        "motivo": "Energético"
+      },
+      {
+        "subsistema": "SE/CO",
+        "maximo_mw": 915,
+        "periodo": "06:35–15:13",
+        "motivo": "Energético"
+      },
+      {
+        "subsistema": "NE",
+        "maximo_mw": 8447,
+        "periodo": "00:59–03:29 e 06:17–21:27",
+        "motivo": "Confiabilidade, elétrico e energético"
+      },
+      {
+        "subsistema": "N",
+        "maximo_mw": 220,
+        "periodo": "06:41–13:03",
+        "motivo": "Energético"
+      }
+    ],
+    "ocorrencias": [
+      {
+        "categoria": "ocorrencias",
+        "texto": "Nenhuma ocorrência informada pelo ONS nesta edição."
+      },
+      {
+        "categoria": "integracao",
+        "texto": "O ONS não registrou integração de novas instalações nesta edição."
+      },
+      {
+        "categoria": "adicionais",
+        "texto": "SE/CO estabeleceu recorde de carga média de 56.509 MWmed, ante 55.887 MWmed de 29/12/2026. Trata-se de carga média, não de pico instantâneo."
+      }
+    ],
+    "status_destaques": "Resumo das sete subseções da seção 4, conferidas nas páginas 3 e 4 do IPDO preliminar disponibilizado pelo ONS no endereço público; picos conferidos na seção 7.2 (pág. 13).",
+    "status_restricoes": "Quatro submercados com pico, intervalo e motivo de restrição informados no IPDO. Os picos são instantâneos e não representam energia cortada.",
     "capacidade_55": {
       "total": {
         "usina": "Total",
@@ -8570,9 +8604,17 @@
       "verificada_mw": 107336,
       "hora": "13:31",
       "recorde_mw": 112186,
-      "recorde_data": "14/12/2026",
-      "novo_recorde": false,
-      "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
+      "recorde_data": "2026-12-14",
+      "recorde_hora": "14:00",
+      "novo_recorde": null
+    },
+    "fontes_secoes": {
+      "destaques": "pdf-ons",
+      "restricoes": "pdf-ons",
+      "ocorrencias": "pdf-ons",
+      "status_destaques": "pdf-ons",
+      "status_restricoes": "pdf-ons",
+      "demanda_7": "pdf-ons"
     }
   }
 ]
