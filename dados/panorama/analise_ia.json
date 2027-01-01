@@ -1,25 +1,55 @@
 {
-  "schema": 1,
-  "data": "2026-12-31",
-  "insumos_sha256": "6452996f8433ba2f4f71f90a8b20b620c750ac3c7fae08e3c7b0199b53d99524",
+  "schema": 2,
+  "data": "2027-01-01",
+  "insumos_sha256": "279ad2521f5d1368bc71bcc52eb31bfb300c4709f54550fd70a2d95dd3378cd2",
+  "fundamentos": [
+    {
+      "id": "conjuntural",
+      "vies": "Hidrologia favorável no SIN, desigual regionalmente",
+      "texto": "Em 30/12, EAR SIN 61,3% (máximo anterior 60,0%) e ENA de dezembro 119,7% MLT (máximo anterior 88,6%) sustentam menor valor da água e PLD de R$ 46,32/MWh em 01/01. SE/CO e Sul têm ENA de 132,9% e 209,1% MLT; NE e N, 47,0% e 44,8%. O INMET (30/12) estima 81% de chance de El Niño forte/muito forte no 1º trimestre, com chuva favorecendo Sul/SE e parte do CO, mas risco de seca no N/NE. Calor previsto pode elevar carga e despacho, moderando a queda. Norte tem EAR 40,9%, abaixo da faixa histórica.",
+      "atencao": "Chuvas por bacia, revisão da ENA, carga e intercâmbio; maior restrição ou demanda pode reverter o viés baixista."
+    },
+    {
+      "id": "estrutural",
+      "vies": "Sobra energética indicativa, mas flexibilidade é escassa em certas horas",
+      "texto": "GF/PLAN indica sobra de 18.347 MWm em 2027, reduzindo a 5.006 MWm em 2031. Expansão renovável e MMGD deprimem carga líquida e custo marginal diurno, favorecendo preços baixos e cortes; no painel ONS de 29/12, corte GNRa total de 15,2%, sobretudo energético. Já rampas, transmissão e disponibilidade firme podem exigir térmicas e elevar preços em outras horas; a queda da sobra aumenta exposição de longo prazo. Não equivale a sobrecontratação comercial nem a garantia de potência.",
+      "atencao": "Entradas e atrasos de usinas, MMGD, carga líquida, transmissão, curtailment, GSF e modulação/preço de captura."
+    },
+    {
+      "id": "regulatorio",
+      "vies": "CVaR mantido; mudanças operativas efetivas e agenda de modelos",
+      "texto": "CMSE deliberou manter CVaR (15,40) para 2027 e ajustar marginalmente VMinOp dos REEs Norte e Nordeste a partir do PMO jan/27. A manutenção preserva a aversão a risco (sem choque paramétrico de CVaR); novos mínimos influenciam a preservação de estoques, intercâmbio, despacho e valor da água, com efeito regional no CMO/PLD dependente de simulação. O CMSE solicitou cronograma de aprimoramentos e avaliação de alternativas de modelos; solicitação não significa adoção. Mudanças de representação ou maior aversão a risco podem alterar preços mesmo sob hidrologia idêntica.",
+      "atencao": "Acompanhar CT PMO/PLD, CMSE, ONS e CCEE: versões, casos de teste, vigência, efeito no CMO/PLD e ESS."
+    }
+  ],
   "horizontes": [
     {
       "id": "curto",
-      "vies": "Hidrologia favorável; atenção ao Norte",
-      "texto": "EAR SIN 61,1% supera o máximo dos cinco anos anteriores para 30/12 (59,95%); ENA do mês 120,1% MLT também supera o máximo (88,6%). SE/CO e Sul sustentam PLD baixo (R$ 57,31/MWh); Norte está abaixo da faixa histórica de EAR. Chuva forte e corte renovável favorecem um spot baixo, mas limites de transmissão podem gerar descolamento.",
-      "atencao": "NE/N com ENA abaixo de 50% MLT; acompanhar intercâmbio e recuperação regional."
+      "vies": "Viés baixista no spot; curva acima do realizado",
+      "texto": "Condição operativa favorece PLD baixo: destaque para EAR acima do máximo dos cinco anos anteriores e ENA mensal de 119,7% MLT. DECOMP fevereiro VE R$ 46,32 e NEWAVE fev–abr médias SE/CO R$ 56,74–136,04/MWh; negócios de 30/12 para fev–abr a R$ 123,32–195,83/MWh mantêm prêmio sobre cenário central. Chuvas sustentadas podem comprimi-lo; calor, ENA fraca em NE/N e restrições regionais limitam a queda.",
+      "atencao": "Revisões hidrológicas, temperaturas, despacho por mérito, intercâmbio e novos negócios líquidos."
     },
     {
       "id": "medio",
-      "vies": "Estação úmida pode aliviar a curva",
-      "texto": "Q1/27 negocia a R$ 132,41/MWh (30/12) contra NEWAVE de R$ 46–69/MWh; Q2–Q4 ficam em R$ 202–281/MWh. Boas afluências podem reduzir o risco de despacho térmico na seca e comprimir esses prêmios. GSF acumulado −13,04% mantém exposição MRE; modulação solar SE/CO de −R$ 8,61/MWh reduz o preço de captura.",
-      "atencao": "EAR ao fim da estação úmida, trajetória da ENA e revisões de PLD."
+      "vies": "Curva sazonal de alta; risco de seca permanece",
+      "texto": "NEWAVE jan/27 projeta EAR SIN média de 77,6% em abril e 48,6% em novembro; PLD médio SE/CO de maio a jan/28 entre R$ 222 e 687/MWh. Q2–Q4 negociados em 30/12 a R$ 202–281/MWh, abaixo de grande parte das médias modeladas. Se a estação úmida recuperar estoques mais que o previsto, reduz necessidade térmica e pressão de preços; caso contrário, seca e risco de GSF (projeção, não realizado) podem elevar exposição. O ganho de renováveis não elimina risco de potência ou de rampas.",
+      "atencao": "EAR fim da estação úmida, revisões ENA/NEWAVE e CVaR de cauda; GSF e negócios recentes. Dados de GSF/modulação de janeiro ainda indisponíveis."
     },
     {
       "id": "longo",
-      "vies": "Sobra estrutural indicativa em redução",
-      "texto": "GF certificada + MMGD frente à carga global indicam sobra de 18,3 GWm em 2027, reduzida a 5,0 GWm em 2031 no cenário estático. Cortes acumulados (eólica 18,2%; solar 8,5%) reforçam o risco de preço de captura. O spot baixo pode pressionar preços futuros, mas a expansão da carga reduz a folga; GF não prova sobrecontratação nem segurança.",
-      "atencao": "Entradas e saídas de geração, demanda, transmissão e contratações."
+      "vies": "Sobra estrutural decrescente, preços futuros sujeitos a risco",
+      "texto": "Cenário GF/PLAN de sobra cai de 18,3 para 5,0 GW médios entre 2027 e 2031. Renováveis/MMGD pressionam preços de captura diurnos, enquanto crescimento da carga e necessidade de flexibilidade sustentam risco de alta em horas críticas. Negócios anuais de 2028 a 2031 (07–23/12) variam de R$ 210 a 255,25/MWh, abaixo das médias NEWAVE (R$ 331–451/MWh). Divergência não é garantia de arbitragem: cenários, risco, liquidez, expansão e futuros parâmetros dos modelos mudam a valoração.",
+      "atencao": "Revisões PLAN e GF, cronograma de transmissão/geração, liquidez da curva e agenda metodológica/regulatória."
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "INMET · Painel El Niño, boletim de 30/12/2026",
+      "url": "https://portal.inmet.gov.br/noticias/painel-el-ni%C3%B1o-boletim-de-dezembro-%C3%A9-divulgado"
+    },
+    {
+      "titulo": "MME · decisão CMSE para CVaR e VMinOp em 2027",
+      "url": "https://www.gov.br/mme/pt-br/assuntos/secretarias/secretaria-nacional-energia-eletrica/mais-noticias/cmse-define-os-parametros-do-nivel-de-aversao-ao-risco-dos-modelos-computacionais-para-2027-e-solicita-cronograma-de-aprimoramentos"
     }
   ]
 }

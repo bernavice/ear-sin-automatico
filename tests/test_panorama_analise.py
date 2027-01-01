@@ -29,8 +29,8 @@ class TestAnalise(unittest.TestCase):
         x=build_inputs(self.root,self.pano,self.asof)
         self.assertEqual(x["periodos"]["curto"],["2027-01","2027-03"])
         h=digest(x)
-        note={"schema":1,"data":self.asof.isoformat(),"insumos_sha256":h,"horizontes":[
-            {"id":i,"vies":"Viés","texto":"Análise","atencao":"Risco"} for i in ["curto","medio","longo"]]}
+        note={"schema":2,"data":self.asof.isoformat(),"insumos_sha256":h,"horizontes":[
+            {"id":i,"vies":"Viés","texto":"Análise","atencao":"Risco"} for i in ["curto","medio","longo"]], "fundamentos":[{"id":i,"vies":"Viés","texto":"Fundamento","atencao":"Risco"} for i in ["conjuntural","estrutural","regulatorio"]],"fontes":[]}
         path=self.root/"dados/panorama/analise_ia.json"
         path.write_text(json.dumps(note))
         self.assertEqual(enrich(self.root,copy.deepcopy(self.pano),self.asof)["analise_mercado"]["origem"],"ia")
@@ -39,6 +39,8 @@ class TestAnalise(unittest.TestCase):
         self.assertEqual(d["analise_mercado"]["origem"],"regras")
         self.assertNotEqual(d["analise_insumos_hash"],h)
         self.assertEqual(len(d["analise_mercado"]["horizontes"]),3)
+        self.assertEqual([r["id"] for r in d["analise_mercado"]["fundamentos"]],["conjuntural","estrutural","regulatorio"])
+        self.assertIn("não verificado",d["analise_mercado"]["fundamentos"][2]["vies"])
         self.assertEqual(enrich(self.root,copy.deepcopy(self.pano),date(2026,12,31))["analise_mercado"]["origem"],"regras")
     def test_history_same_cutoff_and_weighted_ena(self):
         ear=["data;earsin"]
@@ -101,4 +103,5 @@ class TestAnalise(unittest.TestCase):
         self.assertEqual(len(result["analise_mercado"]["horizontes"]),3)
 
 if __name__=="__main__":unittest.main()
+
 

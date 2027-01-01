@@ -14,6 +14,7 @@ import pandas as pd
 
 MONTHS = ("JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ")
 IDS = ("curto","medio","longo")
+DRIVERS = ("conjuntural","estrutural","regulatorio")
 
 def read_optional(path):
     try:
@@ -234,18 +235,55 @@ def rules(x):
       dict(id="longo",vies="Oferta energética e crescimento da carga",texto=long,atencao="Acompanhar entradas de usinas, transmissão, demanda e preço de captura.")
     ]
 
-def enrich(root,pano,asof):
-    x=build_inputs(root,pano,asof);h=digest(x)
-    f=root/"dados/panorama/analise_ia.json"; note=read_optional(f)
-    rows=note.get("horizontes",[])
-    valid=(note.get("schema")==1 and note.get("insumos_sha256")==h and note.get("data")==asof.isoformat()
-           and isinstance(rows,list) and len(rows)==3 and all(isinstance(r,dict) for r in rows)
-           and tuple(r.get("id") for r in rows)==IDS
-           and all(isinstance(r.get(k),str) and 1<=len(r[k])<=lim for r in rows for k,lim in (("vies",90),("texto",430),("atencao",140))))
+def fundamental_rules(x):
+    """Explicita a condição operativa e seu mecanismo de preço, sem notícias presumidas."""
+    hist=x.get("hidrologia_historica",{})
+    def row(kind,sub):
+        return next((r for r in hist.get(kind,{}).get("linhas",[]) if r.get("submercado")==sub),{})
+    ear,ena=row("ear","SIN"),row("ena","SIN")
+    e=num(ear.get("atual")); n=num(ena.get("atual"))
+    eavg=num(ear.get("media_5"))
+    est="não classificado" if e is None or eavg is None or ear.get("anos_anteriores")!=5 else ("acima" if e>eavg else "abaixo" if e<eavg else "em linha")+" da média histórica"
+    afl="sem ENA mensal verificável" if n is None else ("favoráveis" if n>100 else "desfavoráveis" if n<100 else "em linha com a MLT")
+    text=f'EAR SIN {fmt(e)}% ({est}); afluências {afl}, ENA {fmt(n)}% MLT.'
+    if n is not None:
+        text+=(" ENA acima da MLT tende a reduzir o custo de oportunidade da água e o PLD, se persistir." if n>100 else " ENA abaixo da MLT, se persistir, tende a elevar o valor da água e o risco de despacho térmico." if n<100 else " A direção do PLD depende da recuperação dos estoques, carga e restrições.")
+    regional=[f'{sub}: {fmt(row("ena",sub).get("atual"))}% MLT' for sub in ("SE/CO","Sul","Nordeste","Norte") if num(row("ena",sub).get("atual")) is not None]
+    if regional:text+=" "+ "; ".join(regional)+"."
+    text+=" Calor pode elevar a carga; clima/ENSO requer boletim oficial atualizado."
+    rows=[r for r in x.get("balanco_estrutural",{}).get("linhas",[]) if num(r.get("saldo_mwmed")) is not None]
+    st="Balanço estrutural sem dados comparáveis."
+    if rows:
+        a,b=rows[0],rows[-1]
+        st=f'Cenário GF/PLAN: {a["classificacao"]} de {fmt(abs(a["saldo_mwmed"]),0)} MWm em {a["ano"]} e {b["classificacao"]} de {fmt(abs(b["saldo_mwmed"]),0)} em {b["ano"]}.'
+    st+=" Renováveis e MMGD podem reduzir a carga líquida e o preço diurno, mas intermitência e gargalos exigem flexibilidade, podem elevar preços em rampas e restringir geração. Sobra indicativa não garante suprimento nem sobrecontratação."
+    return [
+        dict(id="conjuntural",vies="Condição operativa e hidrometeorologia",texto=text,atencao="Chuvas por bacia, ENA, armazenamento, carga, intercâmbio e despacho."),
+        dict(id="estrutural",vies="Oferta, demanda e flexibilidade",texto=st,atencao="Novas usinas, MMGD, transmissão, cortes e preço de captura."),
+        dict(id="regulatorio",vies="Status regulatório não verificado nesta leitura",texto="CVaR, mínimos operativos e demais parâmetros de NEWAVE/DECOMP/DESSEM podem modificar o valor da água, despacho e CMO/PLD. Maior aversão ao risco tende a favorecer preservação de estoques; efeito no preço depende das restrições e cenários. Não se presume alteração em vigor sem fonte oficial.",atencao="Deliberações CMSE, CT PMO/PLD, MME, ANEEL, ONS e CCEE; vigência e simulações.")
+    ]
+
+def valid_rows(rows, ids):
+    return (isinstance(rows,list) and len(rows)==len(ids) and all(isinstance(r,dict) for r in rows)
+            and tuple(r.get("id") for r in rows)==ids
+            and all(isinstance(r.get(k),str) and 1<=len(r[k])<=lim for r in rows for k,lim in (("vies",90),("texto",850),("atencao",350))))
+
+def valid_sources(sources):
+    return isinstance(sources,list) and len(sources)<=8 and all(
+        isinstance(s,dict) and isinstance(s.get("titulo"),str) and 1<=len(s["titulo"])<=180
+        and isinstance(s.get("url"),str) and re.fullmatch(r"https://[^\s<>]{1,1000}",s["url"])
+        for s in sources)
+
+def apply_analysis(pano,x,note,asof):
+    h=digest(x); rows=note.get("horizontes",[]); drivers=note.get("fundamentos",[]); sources=note.get("fontes",[])
+    valid=(note.get("schema")==2 and note.get("insumos_sha256")==h and note.get("data")==asof.isoformat()
+           and valid_rows(rows,IDS) and valid_rows(drivers,DRIVERS) and valid_sources(sources))
     pano["analise_insumos"]=x
     pano["analise_insumos_hash"]=h
     pano["analise_mercado"]=dict(origem="ia" if valid else "regras",data=asof.isoformat(),
-               horizontes=rows if valid else rules(x),insumos_sha256=h,
-               ultima_ia=note.get("data") if note.get("schema")==1 else None)
+               horizontes=rows if valid else rules(x), fundamentos=drivers if valid else fundamental_rules(x),
+               fontes=sources if valid else [],insumos_sha256=h,ultima_ia=note.get("data") if note.get("schema") in (1,2) else None)
     return pano
 
+def enrich(root,pano,asof):
+    return apply_analysis(pano,build_inputs(root,pano,asof),read_optional(root/"dados/panorama/analise_ia.json"),asof)
