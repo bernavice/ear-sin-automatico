@@ -180,7 +180,10 @@ def check_panorama(frame):
     assert 'IPDO' not in frame.locator('.head').inner_text()
     assert frame.locator('section.panel').filter(has_text='PLDs').locator('h2').first.inner_text()=='PLDs'
     assert 'NEWAVE · carga SIN' not in frame.locator('#panorama').inner_text()
-    assert frame.locator('#panorama-analise .horizonte').count()==3
+    assert frame.locator('#panorama-analise [data-horizonte]').count()==3
+    assert frame.locator('#panorama-analise [data-fundamento]').count()==3
+    assert [r['id'] for r in d['analise_mercado']['fundamentos']]==['conjuntural','estrutural','regulatorio']
+    assert all(frame.locator('table th, table td').evaluate_all("els=>els.map(e=>getComputedStyle(e).textAlign==='center')"))
     assert d['analise_mercado']['insumos_sha256']==d['analise_insumos_hash']
     assert [r['id'] for r in d['analise_mercado']['horizontes']]==['curto','medio','longo']
     assert ('Análise da IA' if d['analise_mercado']['origem']=='ia' else 'Leitura automática por regras') in frame.locator('#panorama-analise').inner_text()

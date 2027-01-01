@@ -1,12 +1,12 @@
 {
   "schema": 2,
   "data": "2027-01-01",
-  "insumos_sha256": "279ad2521f5d1368bc71bcc52eb31bfb300c4709f54550fd70a2d95dd3378cd2",
+  "insumos_sha256": "09403072f8120de7b96f3f6e0fd1156e277542a954016428f68cfea39d056283",
   "fundamentos": [
     {
       "id": "conjuntural",
       "vies": "Hidrologia favorável no SIN, desigual regionalmente",
-      "texto": "Em 30/12, EAR SIN 61,3% (máximo anterior 60,0%) e ENA de dezembro 119,7% MLT (máximo anterior 88,6%) sustentam menor valor da água e PLD de R$ 46,32/MWh em 01/01. SE/CO e Sul têm ENA de 132,9% e 209,1% MLT; NE e N, 47,0% e 44,8%. O INMET (30/12) estima 81% de chance de El Niño forte/muito forte no 1º trimestre, com chuva favorecendo Sul/SE e parte do CO, mas risco de seca no N/NE. Calor previsto pode elevar carga e despacho, moderando a queda. Norte tem EAR 40,9%, abaixo da faixa histórica.",
+      "texto": "Em 31/12, EAR SIN 61,3% (máximo anterior 59,9%) e ENA de dezembro 119,4% MLT (máximo anterior 89,0%) sustentam menor valor da água e PLD de R$ 46,32/MWh em 01/01. SE/CO e Sul: ENA 132,0% e 211,6%; NE e N: 46,9% e 45,3% MLT. IPDO 31/12: carga 90,5 GW médios, abaixo da programação (94,6); térmicas por mérito 550 MW médios. INMET (30/12): 81% de chance de El Niño forte/muito forte no 1º trimestre, chuva favorecendo Sul/SE e parte do CO, mas risco de seca no N/NE. Calor previsto pode elevar carga; EAR Norte 40,8%, abaixo da faixa histórica.",
       "atencao": "Chuvas por bacia, revisão da ENA, carga e intercâmbio; maior restrição ou demanda pode reverter o viés baixista."
     },
     {
@@ -26,7 +26,7 @@
     {
       "id": "curto",
       "vies": "Viés baixista no spot; curva acima do realizado",
-      "texto": "Condição operativa favorece PLD baixo: destaque para EAR acima do máximo dos cinco anos anteriores e ENA mensal de 119,7% MLT. DECOMP fevereiro VE R$ 46,32 e NEWAVE fev–abr médias SE/CO R$ 56,74–136,04/MWh; negócios de 30/12 para fev–abr a R$ 123,32–195,83/MWh mantêm prêmio sobre cenário central. Chuvas sustentadas podem comprimi-lo; calor, ENA fraca em NE/N e restrições regionais limitam a queda.",
+      "texto": "Condição operativa favorece PLD baixo: destaque para EAR acima do máximo dos cinco anos anteriores e ENA mensal de 119,4% MLT. DECOMP fevereiro VE R$ 46,32 e NEWAVE fev–abr médias SE/CO R$ 56,74–136,04/MWh; negócios de 30/12 para fev–abr a R$ 123,32–195,83/MWh mantêm prêmio sobre cenário central. Chuvas sustentadas podem comprimi-lo; calor, ENA fraca em NE/N e restrições regionais limitam a queda.",
       "atencao": "Revisões hidrológicas, temperaturas, despacho por mérito, intercâmbio e novos negócios líquidos."
     },
     {
