@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2027-01-01T18:59:53-03:00",
+  "gerado_em": "2027-01-02T00:32:44-03:00",
   "modo": "producao",
   "ipdo": {
     "data": "2026-12-31",
@@ -220,7 +220,7 @@
       "status": "A própria linha do IPDO pode conter recorde atualizado; igualdade exige série anterior para comprovar superação"
     }
   },
-  "dias_desatualizacao": 1,
+  "dias_desatualizacao": 2,
   "operacao": {
     "ultima_data": "2026-12-30",
     "series": [
@@ -50829,38 +50829,38 @@
       {
         "data": "2026-12-28",
         "fonte": "Eólica",
-        "mwh": 49303.61,
-        "mwmed": 2054.317,
-        "geracao_verificada_mwh": 101378.536,
-        "geracao_potencial_mwh": 150682.146,
-        "percentual_corte": 32.72
+        "mwh": 49717.63,
+        "mwmed": 2071.568,
+        "geracao_verificada_mwh": 101395.042,
+        "geracao_potencial_mwh": 151112.672,
+        "percentual_corte": 32.901
       },
       {
         "data": "2026-12-28",
         "fonte": "Solar",
-        "mwh": 26740.845,
-        "mwmed": 1114.202,
-        "geracao_verificada_mwh": 111353.495,
-        "geracao_potencial_mwh": 138094.34,
-        "percentual_corte": 19.364
+        "mwh": 26812.546,
+        "mwmed": 1117.189,
+        "geracao_verificada_mwh": 111366.715,
+        "geracao_potencial_mwh": 138179.261,
+        "percentual_corte": 19.404
       },
       {
         "data": "2026-12-29",
         "fonte": "Eólica",
-        "mwh": 90920.328,
-        "mwmed": 3788.347,
-        "geracao_verificada_mwh": 168974.921,
-        "geracao_potencial_mwh": 259895.249,
-        "percentual_corte": 34.983
+        "mwh": 91344.961,
+        "mwmed": 3806.04,
+        "geracao_verificada_mwh": 169000.47,
+        "geracao_potencial_mwh": 260345.431,
+        "percentual_corte": 35.086
       },
       {
         "data": "2026-12-29",
         "fonte": "Solar",
-        "mwh": 25905.208,
-        "mwmed": 1079.384,
-        "geracao_verificada_mwh": 118727.133,
-        "geracao_potencial_mwh": 144632.341,
-        "percentual_corte": 17.911
+        "mwh": 25921.3,
+        "mwmed": 1080.054,
+        "geracao_verificada_mwh": 118733.877,
+        "geracao_potencial_mwh": 144655.177,
+        "percentual_corte": 17.919
       },
       {
         "data": "2026-12-30",
@@ -67433,38 +67433,38 @@
       {
         "data": "2026-12-28",
         "fonte": "Eólica",
-        "mwh": 49303.61,
-        "mwmed": 2054.317,
-        "geracao_verificada_mwh": 101378.536,
-        "geracao_potencial_mwh": 150682.146,
-        "percentual_corte": 32.72
+        "mwh": 49717.63,
+        "mwmed": 2071.568,
+        "geracao_verificada_mwh": 101395.042,
+        "geracao_potencial_mwh": 151112.672,
+        "percentual_corte": 32.901
       },
       {
         "data": "2026-12-28",
         "fonte": "Solar",
-        "mwh": 26740.845,
-        "mwmed": 1114.202,
-        "geracao_verificada_mwh": 111353.495,
-        "geracao_potencial_mwh": 138094.34,
-        "percentual_corte": 19.364
+        "mwh": 26812.546,
+        "mwmed": 1117.189,
+        "geracao_verificada_mwh": 111366.715,
+        "geracao_potencial_mwh": 138179.261,
+        "percentual_corte": 19.404
       },
       {
         "data": "2026-12-29",
         "fonte": "Eólica",
-        "mwh": 90920.328,
-        "mwmed": 3788.347,
-        "geracao_verificada_mwh": 168974.921,
-        "geracao_potencial_mwh": 259895.249,
-        "percentual_corte": 34.983
+        "mwh": 91344.961,
+        "mwmed": 3806.04,
+        "geracao_verificada_mwh": 169000.47,
+        "geracao_potencial_mwh": 260345.431,
+        "percentual_corte": 35.086
       },
       {
         "data": "2026-12-29",
         "fonte": "Solar",
-        "mwh": 25905.208,
-        "mwmed": 1079.384,
-        "geracao_verificada_mwh": 118727.133,
-        "geracao_potencial_mwh": 144632.341,
-        "percentual_corte": 17.911
+        "mwh": 25921.3,
+        "mwmed": 1080.054,
+        "geracao_verificada_mwh": 118733.877,
+        "geracao_potencial_mwh": 144655.177,
+        "percentual_corte": 17.919
       },
       {
         "data": "2026-12-30",
